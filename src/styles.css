@@ -16,3 +16,11 @@
 .board{background:none}.cell{background:linear-gradient(to right,transparent calc(50% - .5px),#8b805e calc(50% - .5px),#8b805e calc(50% + .5px),transparent calc(50% + .5px)),linear-gradient(to bottom,transparent calc(50% - .5px),#8b805e calc(50% - .5px),#8b805e calc(50% + .5px),transparent calc(50% + .5px))}.cell.filled{background:linear-gradient(to right,transparent calc(50% - .5px),#8b805e calc(50% - .5px),#8b805e calc(50% + .5px),transparent calc(50% + .5px)),linear-gradient(to bottom,transparent calc(50% - .5px),#8b805e calc(50% - .5px),#8b805e calc(50% + .5px),transparent calc(50% + .5px))}
 
 @media(max-width:680px){.section-heading{display:block}.section-heading>p{max-width:none;padding-top:0;margin-top:10px;font-size:11px}.section-heading>p br{display:none}.section-heading h2{font-size:25px}}
+
+/* Public Hall and task release entry points. */
+.task-release{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-top:17px}.task-release .release-status{margin:0;font-size:8px}.task-download{display:inline-flex;align-items:center;gap:12px;color:var(--coral);font-size:11px;white-space:nowrap}.task-download:hover{text-decoration:underline}.hall-download{margin-top:23px}.connect-intro .download-meta{font-size:10px!important;line-height:1.9!important;margin-top:10px!important;color:#a4b3a8}.connect-intro .download-meta+.text-link{margin-top:19px;font-size:12px}.connect-steps code{font:11px ui-monospace,SFMono-Regular,Consolas,monospace;background:#29332c;border:1px solid #435246;padding:2px 5px;border-radius:3px;color:#e3e7dc;overflow-wrap:anywhere}.task-release a:focus-visible{outline-offset:4px}
+@media(max-width:850px) and (min-width:681px){.task-release{align-items:flex-start;flex-direction:column;gap:10px}.task-download{font-size:10px}}
+@media(max-width:680px){.task-release{grid-column:2;flex-wrap:wrap;justify-content:flex-start;gap:8px;margin-top:10px}.task-release .release-status{font-size:8px}.task-download{font-size:10px;gap:8px}.hall-download{margin-top:19px}.connect-intro .download-meta{font-size:10px!important}.connect-steps code{font-size:10px}}
+
+.download-meta a{color:#d4dfcf;text-decoration:underline;text-underline-offset:3px}.download-meta a:hover{color:var(--coral)}
+@media(max-width:680px){.connect-intro h2 br{display:block}}
