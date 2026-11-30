@@ -1,0 +1,12 @@
+{
+  "name": "arkarena-hub",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A public, Chinese-first ArkArena viewing and play hub.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "preview": "node scripts/preview.mjs"
+  }
+}
