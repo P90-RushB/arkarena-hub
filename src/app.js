@@ -1,4 +1,6 @@
 import { ROWS, COLS, createBoard, legalMoves, place, winningCells, chooseMove } from './game.js';
+import { translator } from './i18n.js';
+const t = translator(document.documentElement.lang);
 const $ = id => document.getElementById(id);
 let board = createBoard();
 let turn = 0;
@@ -35,19 +37,19 @@ function render() {
     const player = board[r][c];
     cell.className = 'cell' + (player ? ` filled player-${player}` : '') + (lastMove?.row === r && lastMove.column === c ? ' last' : '') + (winners.some(([wr, wc]) => wr === r && wc === c) ? ' winning' : '');
     cell.disabled = mode !== 'play' || ended || turn % 2 !== 0 || player !== 0;
-    cell.setAttribute('aria-label', `第 ${r + 1} 行，第 ${c + 1} 列：${player === 1 ? '珊瑚色' : player === 2 ? '薄荷色' : '空位'}`);
+    cell.setAttribute('aria-label', t('cell', { row: r + 1, column: c + 1, stone: t(player === 1 ? 'coral' : player === 2 ? 'mint' : 'empty') }));
   });
-  $('turn-counter').textContent = ended ? `${turn} 手 · 已结束` : `第 ${turn + 1} 手`;
+  $('turn-counter').textContent = t(ended ? 'finished' : 'turn', { turn: ended ? turn : turn + 1 });
   $('watch-mode').classList.toggle('selected', mode === 'watch');
   $('play-mode').classList.toggle('selected', mode === 'play');
   $('watch-mode').setAttribute('aria-pressed', String(mode === 'watch'));
   $('play-mode').setAttribute('aria-pressed', String(mode === 'play'));
-  $('player-one-name').textContent = mode === 'play' ? '你 / YOU' : 'CORAL';
-  $('player-one-detail').textContent = mode === 'play' ? '珊瑚色 · 你先手' : '进攻型规则机器人';
+  $('player-one-name').textContent = mode === 'play' ? t('you') : 'CORAL';
+  $('player-one-detail').textContent = t(mode === 'play' ? 'yourColor' : 'attacker');
   $('run-icon').textContent = mode === 'play' ? '↗' : ended ? '↻' : running ? 'Ⅱ' : '▶';
-  $('run-text').textContent = mode === 'play' ? ended ? '再来一局' : turn % 2 ? '对手回合' : '你的回合' : ended ? '再看一局' : running ? '暂停演示' : turn > 0 ? '继续演示' : '播放演示';
+  $('run-text').textContent = t(mode === 'play' ? ended ? 'playAgain' : turn % 2 ? 'opponentTurn' : 'yourTurn' : ended ? 'watchAgain' : running ? 'pause' : turn > 0 ? 'resume' : 'play');
   $('run-button').disabled = mode === 'play' && !ended;
-  $('mode-description').textContent = mode === 'play' ? '点击棋盘空位' : '浏览器内运行';
+  $('mode-description').textContent = t(mode === 'play' ? 'clickEmpty' : 'local');
   $('status-indicator').classList.toggle('mint', turn % 2 === 1);
 }
 function applyMove(row, column, reason) {
@@ -57,17 +59,17 @@ function applyMove(row, column, reason) {
   lastMove = move;
   turn++;
   winners = winningCells(board, player);
-  const name = player === 1 ? mode === 'play' ? '你' : 'CORAL' : 'MINT';
+  const name = player === 1 ? mode === 'play' ? t('you') : 'CORAL' : 'MINT';
   if (winners.length) {
     ended = true; running = false; cancelTimer();
-    setStatus(mode === 'play' ? player === 1 ? '你赢了！五子相连，漂亮的一局。' : 'MINT 连成五子。换个开局，再挑战一次？' : `${name} 连成五子，赢下这场本地演示。`);
+    setStatus(t(mode === 'play' ? player === 1 ? 'youWin' : 'youLose' : 'botWin', { name }));
   } else if (!legalMoves(board).length) {
     ended = true; running = false; cancelTimer();
-    setStatus('棋盘已满，这局平手。双方都守住了阵地。');
+    setStatus(t('draw'));
   } else if (mode === 'play' && player === 1) {
-    setStatus(`你落在第 ${row + 1} 行 ${column + 1} 列。MINT 正在选择落点…`);
+    setStatus(t('humanMove', { row: row + 1, column: column + 1 }));
   } else {
-    setStatus(`${name} → 第 ${row + 1} 行 ${column + 1} 列。${reason}${mode === 'play' ? ' 轮到你了。' : ''}`);
+    setStatus(t('botMove', { name, row: row + 1, column: column + 1, reason: t(reason), next: mode === 'play' ? t('nextTurn') : '' }));
   }
   render();
   return true;
@@ -87,7 +89,7 @@ function reset(nextMode = mode) {
   cancelTimer();
   mode = nextMode;
   board = createBoard(); turn = 0; running = false; ended = false; lastMove = null; winners = [];
-  setStatus(mode === 'play' ? '轮到你了。点击空位，放下你的珊瑚色棋子。' : '点击播放，观看两位规则机器人交锋。');
+  setStatus(t(mode === 'play' ? 'readyPlay' : 'readyWatch'));
   render();
 }
 function humanMove(row, column) {
@@ -97,7 +99,7 @@ function humanMove(row, column) {
 function startWatch() {
   if (mode !== 'watch' || ended) reset('watch');
   running = true;
-  setStatus('规则机器人正在选择落点。你可以随时暂停。');
+  setStatus(t('choosing'));
   render(); schedule();
 }
 $('watch-mode').addEventListener('click', () => { if (mode !== 'watch') reset('watch'); });
@@ -106,8 +108,8 @@ $('run-button').addEventListener('click', () => {
   if (mode === 'play' && ended) { reset('play'); return; }
   if (ended) { reset('watch'); startWatch(); return; }
   running = !running;
-  if (running) { setStatus('规则机器人正在选择落点。你可以随时暂停。'); schedule(); }
-  else { cancelTimer(); setStatus(`演示已暂停。当前共 ${turn} 手，可继续播放或重新开始。`); }
+  if (running) { setStatus(t('choosing')); schedule(); }
+  else { cancelTimer(); setStatus(t('paused', { turn })); }
   render();
 });
 $('reset-button').addEventListener('click', () => reset());
@@ -121,7 +123,7 @@ $('card-play').addEventListener('click', () => reset('play'));
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && mode === 'watch' && running) {
     running = false; cancelTimer();
-    setStatus('页面已切到后台，演示暂停。点击继续演示。'); render();
+    setStatus(t('background')); render();
   }
 });
 // A paused opening position lets a first visitor see the interaction at a glance.

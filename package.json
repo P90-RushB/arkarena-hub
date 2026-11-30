@@ -2,7 +2,7 @@
   "name": "arkarena-hub",
   "version": "0.1.0",
   "private": true,
-  "description": "A public, Chinese-first ArkArena viewing and play hub.",
+  "description": "A bilingual ArkArena viewing, play and SDK research hub.",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",

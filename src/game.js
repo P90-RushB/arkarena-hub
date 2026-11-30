@@ -35,7 +35,7 @@ function strength(board, row, column, player) {
 export function chooseMove(board, player, turn = 0) {
   const legal = legalMoves(board);
   if (!legal.length) return null;
-  if (legal.length === ROWS * COLS) return { row: 4, column: 4, reason: '从中央出发，保留多个延伸方向。' };
+  if (legal.length === ROWS * COLS) return { row: 4, column: 4, reason: 'reasonCenter' };
   const scores = legal.map(({ row, column }) => {
     const attack = strength(board, row, column, player);
     const defense = strength(board, row, column, 3 - player);
@@ -43,5 +43,5 @@ export function chooseMove(board, player, turn = 0) {
     return { row, column, score, attack, defense };
   }).sort((a, b) => b.score - a.score);
   const best = scores[0];
-  return { row: best.row, column: best.column, reason: best.attack.best >= 100000 ? '抓住机会，连成五子。' : best.defense.best >= 100000 ? '挡住对手即将连成的五子。' : best.defense.total > best.attack.total ? '拦住一条有威胁的线路。' : '延伸自己的棋形，寻找连线机会。' };
+  return { row: best.row, column: best.column, reason: best.attack.best >= 100000 ? 'reasonWin' : best.defense.best >= 100000 ? 'reasonBlock' : best.defense.total > best.attack.total ? 'reasonDefend' : 'reasonExtend' };
 }

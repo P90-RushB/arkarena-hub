@@ -1,6 +1,23 @@
 # ArkArena Hub
 
-A Chinese-first static public entry point for watching and playing with AI, with public SDK and research links. The original browser Gomoku illustration uses fixed local rules and is explicitly separate from published ArkArena tasks or model broadcasts.
+English | [简体中文](README.zh-CN.md)
+
+A static public entry point for watching and playing with AI. English is the default at `/`; `/zh/` provides the complete Chinese equivalent, including the interactive demo. Both pages work without JavaScript for navigation, downloads and documentation.
+
+## Two ways to get started
+
+| Audience | Windows x64 | Linux |
+| --- | --- | --- |
+| Beginners using the desktop Hall | Hall 0.1.0 is released with all three games included. Extract the full ZIP and launch `ArkArenaHall/ArkArenaHall.exe`. | No Linux desktop Hall release. |
+| Researchers using the Python SDK / API directly | Standalone runtime 0.1.1 ZIP for Windows x64. This path needs neither MCP nor a desktop AI app. | Standalone runtime 0.1.1 tar.gz for Linux x86-64, requiring glibc ≥ 2.38. |
+
+The Hall includes Gomoku 0.1.1, Bomberman 0.1.0 and Chinese Checkers 0.1.1. Ordinary Hall users do not need to download or import the separate packs. Those packs are for direct SDK `load_pack` or independent installation; importing the same IDs into the Hall would conflict with its existing games.
+
+The site links to versioned releases on ModelScope and a release manifest containing SHA-256 checksums. The release owner verifies anonymous artifact availability before deployment. Technical artifact filenames retain their published compatibility identifiers; product names remain ArkArena.
+
+The independent research runtimes are available for [Windows x64](https://modelscope.cn/datasets/P90RushB/ArkArena-Releases/resolve/master/env/0.1.1/windows-x64/ArkArena-Runtime-0.1.1-Windows-x64.zip) and [Linux x86-64](https://modelscope.cn/datasets/P90RushB/ArkArena-Releases/resolve/master/env/0.1.1/linux-x64/ArkArena-Runtime-0.1.1-Linux-x64.tar.gz), with a [separate manifest and SHA-256 checksums](https://modelscope.cn/datasets/P90RushB/ArkArena-Releases/resolve/master/env/0.1.1/manifest.json). The Linux archive is a research runtime, not a desktop Hall. The release owner publishes these links only after platform validation and anonymous download verification.
+
+For direct access, read the [English SDK/API guide](https://github.com/P90-RushB/ArkArena/blob/main/docs/SDK.md) or its [complete Chinese equivalent](https://github.com/P90-RushB/ArkArena/blob/main/docs/SDK.zh-CN.md). The public project also has an [English README](https://github.com/P90-RushB/ArkArena#readme) and [Chinese README](https://github.com/P90-RushB/ArkArena/blob/main/README.zh-CN.md).
 
 ## Build and preview
 
@@ -12,17 +29,16 @@ npm run build
 npm run preview
 ```
 
-The preview binds to loopback port 4321. Set `PORT` to change it. Deploy `dist/` to any static host; the site uses relative assets and works at a project subpath. Build output is tracked for simple static deployment. Site hosting configuration is maintained separately from application code.
+The preview binds to loopback port 4321. Set `PORT` to change it. Deploy `dist/` to a static host. Relative assets and language links support a project subpath. Build output is generated and ignored by Git; the Pages workflow tests and builds it from source. Hosting configuration is maintained separately from application code.
 
-## Content boundaries
+## Content and implementation
 
-- Public task catalog: Gomoku 0.1.1, Bomberman 0.1.0, Chinese Checkers 0.1.1. Each links to a pinned Godot 4.6.3 task ZIP on ModelScope.
-- The in-browser 9×9 freestyle Gomoku example is not a packaged task, benchmark, live model service, or evaluation result.
-- The primary newcomer flow links to the Windows x64 Hall 0.1.0 ZIP, then explains the verified `ArkArenaHall/ArkArenaHall.exe` launcher, AI connection and local participation. The Hall already includes all three games; separate task ZIPs are for SDK or independent installation. A version manifest provides published SHA-256 checksums. SDK and getting-started skill links point to the canonical public repository. The release owner verifies anonymous artifact availability before deployment.
-- No accounts, analytics, model APIs, credentials, persistence, or remote assets are used.
-- Copy and public links live in `src/index.html`; interaction is in `src/app.js`; the local demo rules are in `src/game.js`.
-- Original CSS/SVG presentation and all example code are authored for this site. The previous AgentArk Hub was consulted only for product structure and static-hosting precedent.
+- `src/index.html` is the English default; `src/zh/index.html` is the full Chinese page. Keep their sections, release links and platform status equivalent.
+- `src/i18n.js` contains both complete sets of interactive strings, including accessible board labels, moves, pauses and results. `src/app.js` selects the page language; `src/game.js` implements the independent local rules.
+- The 9×9 freestyle Gomoku demo uses fixed rule bots. It is not a packaged ArkArena task, a live model broadcast, a benchmark or an evaluation result.
+- The website has no accounts, analytics, model API calls, credentials, persistence or remote visual assets. Real matches run separately in the local Hall or through the SDK.
+- Original CSS/SVG presentation and example code were authored for this site. The previous AgentArk Hub was consulted only for product structure and static-hosting precedent.
 
 ## Verification
 
-`npm test` covers illegal moves, four winning directions, immediate attack/defense, complete deterministic rule-bot games, local asset/fragment resolution, exact three-game catalog membership, and pinned Hall/task download destinations. It checks link structure, not remote availability. Browser UI checks remain a separate visual and interaction check.
+`npm test` checks illegal moves, all four winning directions, immediate attack and defense, complete deterministic bot games, bilingual key/parameter completeness, both pages’ local assets and fragments, exact three-game membership, and pinned Hall/task downloads. It checks link structure, not remote availability. Visual and interaction checks in a browser remain a separate verification step.
