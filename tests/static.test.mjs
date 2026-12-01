@@ -5,7 +5,7 @@ const root = new URL('../src/',import.meta.url);
 const pages = await Promise.all(['index.html','zh/index.html'].map(async path => ({path, url:new URL(path,root),html:await readFile(new URL(path,root),'utf8')})));
 const releaseOrigin='https://modelscope.cn/datasets/P90RushB/ArkArena-Releases/resolve/master/';
 const taskReleases=[['gomoku','0.1.1'],['bomberman_ffa','0.1.0'],['chinese_checkers','0.1.1']].map(([task,version])=>[task,releaseOrigin+`tasks/${task}/${version}/ArkArena-Task-${task}-${version}-godot4.6.3.zip`]);
-const hallRelease=releaseOrigin+'env/0.1.0/windows-x64/ArkArena-Hall-0.1.0-Windows-x64.zip';
+const hallRelease=releaseOrigin+'env/0.1.3/windows-x64/ArkArena-Hall-Portable-x64.zip';
 const approved=new Set([
   'https://github.com/P90-RushB/ArkArena',
   'https://github.com/P90-RushB/ArkArena#readme',
@@ -14,10 +14,10 @@ const approved=new Set([
   'https://github.com/P90-RushB/ArkArena/blob/main/docs/SDK.zh-CN.md',
   'https://github.com/P90-RushB/ArkArena/blob/main/skills/arkarena-get-started/SKILL.md',
   'https://github.com/P90-RushB/ArkArena/blob/main/skills/arkarena-get-started/references/zh-CN.md',
-  releaseOrigin+'env/0.1.1/manifest.json',
-  releaseOrigin+'env/0.1.1/windows-x64/ArkArena-Runtime-0.1.1-Windows-x64.zip',
-  releaseOrigin+'env/0.1.1/linux-x64/ArkArena-Runtime-0.1.1-Linux-x64.tar.gz',
-  releaseOrigin+'env/0.1.0/manifest.json',hallRelease,...taskReleases.map(([,url])=>url),
+  releaseOrigin+'env/0.1.3/manifest.json',
+  releaseOrigin+'env/0.1.3/windows-x64/ArkArena-Runtime-0.1.3-Windows-x64.zip',
+  releaseOrigin+'env/0.1.3/linux-x64/ArkArena-Runtime-0.1.3-Linux-x64.tar.gz',
+  hallRelease,...taskReleases.map(([,url])=>url),
 ]);
 for(const {path,url,html} of pages){
   test(`${path}: local assets, fragments and language routes resolve`,async()=>{

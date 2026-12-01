@@ -8,14 +8,14 @@ A static public entry point for watching and playing with AI. English is the def
 
 | Audience | Windows x64 | Linux |
 | --- | --- | --- |
-| Beginners using the desktop Hall | Hall 0.1.0 is released with all three games included. Extract the full ZIP and launch `ArkArenaHall/ArkArenaHall.exe`. | No Linux desktop Hall release. |
-| Researchers using the Python SDK / API directly | Standalone runtime 0.1.1 ZIP for Windows x64. This path needs neither MCP nor a desktop AI app. | Standalone runtime 0.1.1 tar.gz for Linux x86-64, requiring glibc ≥ 2.38. |
+| Beginners using the desktop Hall | Hall 0.1.3 is released with all three games included. Extract the full ZIP and launch `ArkArenaHall/ArkArenaHall.exe`. | No Linux desktop Hall release. |
+| Researchers using the Python SDK / API directly | Standalone runtime 0.1.3 ZIP for Windows x64. This path needs neither MCP nor a desktop AI app. | Standalone runtime 0.1.3 tar.gz for Linux x86-64, requiring glibc ≥ 2.38. |
 
 The Hall includes Gomoku 0.1.1, Bomberman 0.1.0 and Chinese Checkers 0.1.1. Ordinary Hall users do not need to download or import the separate packs. Those packs are for direct SDK `load_pack` or independent installation; importing the same IDs into the Hall would conflict with its existing games.
 
 The site links to versioned releases on ModelScope and a release manifest containing SHA-256 checksums. The release owner verifies anonymous artifact availability before deployment. Technical artifact filenames retain their published compatibility identifiers; product names remain ArkArena.
 
-The independent research runtimes are available for [Windows x64](https://modelscope.cn/datasets/P90RushB/ArkArena-Releases/resolve/master/env/0.1.1/windows-x64/ArkArena-Runtime-0.1.1-Windows-x64.zip) and [Linux x86-64](https://modelscope.cn/datasets/P90RushB/ArkArena-Releases/resolve/master/env/0.1.1/linux-x64/ArkArena-Runtime-0.1.1-Linux-x64.tar.gz), with a [separate manifest and SHA-256 checksums](https://modelscope.cn/datasets/P90RushB/ArkArena-Releases/resolve/master/env/0.1.1/manifest.json). The Linux archive is a research runtime, not a desktop Hall. The release owner publishes these links only after platform validation and anonymous download verification.
+The independent research runtimes are available for [Windows x64](https://modelscope.cn/datasets/P90RushB/ArkArena-Releases/resolve/master/env/0.1.3/windows-x64/ArkArena-Runtime-0.1.3-Windows-x64.zip) and [Linux x86-64](https://modelscope.cn/datasets/P90RushB/ArkArena-Releases/resolve/master/env/0.1.3/linux-x64/ArkArena-Runtime-0.1.3-Linux-x64.tar.gz), with a [release manifest and SHA-256 checksums](https://modelscope.cn/datasets/P90RushB/ArkArena-Releases/resolve/master/env/0.1.3/manifest.json). The Linux archive is a research runtime, not a desktop Hall. The release owner publishes these links only after platform validation and anonymous download verification.
 
 For direct access, read the [English SDK/API guide](https://github.com/P90-RushB/ArkArena/blob/main/docs/SDK.md) or its [complete Chinese equivalent](https://github.com/P90-RushB/ArkArena/blob/main/docs/SDK.zh-CN.md). The public project also has an [English README](https://github.com/P90-RushB/ArkArena#readme) and [Chinese README](https://github.com/P90-RushB/ArkArena/blob/main/README.zh-CN.md).
 
