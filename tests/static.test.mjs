@@ -36,8 +36,12 @@ for(const {path,url,html} of pages){
     assert.ok(html.includes('data-runtime="linux"'));
     assert.ok(html.includes('Linux x86-64 · glibc ≥ 2.38'));
   });
-  test(`${path}: catalog contains exactly the three pinned game downloads`,()=>{
+  test(`${path}: three Hall games and researcher-only pinned task downloads`,()=>{
     assert.equal((html.match(/class="catalog-game"/g)||[]).length,3);
+    const catalog=html.slice(html.indexOf('id="games"'),html.indexOf('id="connect"'));
+    const research=html.slice(html.indexOf('id="research"'));
+    assert.ok(!catalog.includes('data-task='),'Normal Hall catalog offers no extra pack installation');
+    assert.equal((research.match(/data-task=/g)||[]).length,3);
     assert.deepEqual([...html.matchAll(/data-task="([^"]+)"/g)].map(m=>m[1]),taskReleases.map(([task])=>task));
     for(const [task,link] of taskReleases) assert.ok(html.includes(`data-task="${task}" href="${link}"`));
     assert.ok(html.includes(`id="hall-download" href="${hallRelease}"`));
@@ -45,6 +49,15 @@ for(const {path,url,html} of pages){
     assert.ok(!html.includes('id="task-import-instructions"'));
     const visibleText=html.replace(/<[^>]+>/g,'');
     assert.ok(!/Godot/i.test(visibleText),'Product prose stays engine-neutral');
+  });
+  test(`${path}: web quick play and generic AI onboarding use the published Hall`,()=>{
+    assert.ok(html.includes('href="#arena" id="hero-play"'));
+    assert.ok(html.includes('href="#connect" id="hero-model"'));
+    assert.ok(html.includes('href="#arena" id="nav-web-play"'));
+    assert.ok(html.includes('href="#connect" id="nav-model-play"'));
+    assert.ok(html.includes('id="ai-client-options"'));
+    for(const name of ['Codex','ChatGPT','WorkBuddy','豆包工作','Streamable HTTP MCP']) assert.ok(html.includes(name),name);
+    assert.ok(!html.includes('127.0.0.1:'),'Use the Hall’s actual address rather than a fixed web instruction');
   });
 }
 test('English is default and complete Chinese page has the same sections and controls',()=>{
@@ -55,7 +68,7 @@ test('English is default and complete Chinese page has the same sections and con
   assert.ok(zh.includes('href="../" lang="en"'));
   const ids=html=>[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]).sort();
   assert.deepEqual(ids(en),ids(zh));
-  assert.ok(!/\p{Script=Han}/u.test(en.replaceAll('中文','')),'No untranslated Chinese in English page');
+  assert.ok(!/\p{Script=Han}/u.test(en.replaceAll('中文','').replaceAll('豆包工作','')),'Only the language label and client brand use Chinese in English copy');
   assert.ok(en.includes('not a model broadcast'));
   assert.ok(zh.includes('非模型直播'));
   assert.ok(en.includes('Normal play needs no separate pack download or import'));

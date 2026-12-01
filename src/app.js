@@ -118,8 +118,8 @@ $('rules-button').addEventListener('click', () => {
   $('rules-panel').hidden = !open;
   $('rules-button').setAttribute('aria-expanded', String(open));
 });
-['hero-watch', 'card-watch'].forEach(id => $(id).addEventListener('click', startWatch));
-$('card-play').addEventListener('click', () => reset('play'));
+$('card-watch').addEventListener('click', startWatch);
+['hero-play', 'nav-web-play', 'card-play'].forEach(id => $(id).addEventListener('click', () => reset('play')));
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && mode === 'watch' && running) {
     running = false; cancelTimer();
