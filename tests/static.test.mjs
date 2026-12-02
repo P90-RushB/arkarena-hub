@@ -4,8 +4,8 @@ import { readFile, access } from 'node:fs/promises';
 const root = new URL('../src/',import.meta.url);
 const pages = await Promise.all(['index.html','zh/index.html'].map(async path => ({path, url:new URL(path,root),html:await readFile(new URL(path,root),'utf8')})));
 const releaseOrigin='https://modelscope.cn/datasets/P90RushB/ArkArena-Releases/resolve/master/';
-const taskReleases=[['gomoku','0.1.1'],['bomberman_ffa','0.1.0'],['chinese_checkers','0.1.1']].map(([task,version])=>[task,releaseOrigin+`tasks/${task}/${version}/ArkArena-Task-${task}-${version}-godot4.6.3.zip`]);
-const hallRelease=releaseOrigin+'env/0.1.3/windows-x64/ArkArena-Hall-Portable-x64.zip';
+const taskReleases=[['gomoku','0.1.2'],['bomberman_ffa','0.1.1'],['chinese_checkers','0.1.4'],['junqi','0.1.1'],['chess','0.1.2'],['xiangqi','0.1.2'],['doudizhu','0.2.0'],['go','0.1.2'],['agentank_duel','0.1.1']].map(([task,version])=>[task,releaseOrigin+`tasks/${task}/${version}/ArkArena-Task-${task}-${version}-godot4.6.3.zip`]);
+const hallRelease=releaseOrigin+'env/0.1.4/windows-x64/ArkArena-Hall-Portable-x64.zip';
 const approved=new Set([
   'https://github.com/P90-RushB/ArkArena',
   'https://github.com/P90-RushB/ArkArena#readme',
@@ -14,9 +14,9 @@ const approved=new Set([
   'https://github.com/P90-RushB/ArkArena/blob/main/docs/SDK.zh-CN.md',
   'https://github.com/P90-RushB/ArkArena/blob/main/skills/arkarena-get-started/SKILL.md',
   'https://github.com/P90-RushB/ArkArena/blob/main/skills/arkarena-get-started/references/zh-CN.md',
-  releaseOrigin+'env/0.1.3/manifest.json',
-  releaseOrigin+'env/0.1.3/windows-x64/ArkArena-Runtime-0.1.3-Windows-x64.zip',
-  releaseOrigin+'env/0.1.3/linux-x64/ArkArena-Runtime-0.1.3-Linux-x64.tar.gz',
+  releaseOrigin+'env/0.1.4/manifest.json',
+  releaseOrigin+'env/0.1.4/windows-x64/ArkArena-Runtime-0.1.4-Windows-x64.zip',
+  releaseOrigin+'env/0.1.4/linux-x64/ArkArena-Runtime-0.1.4-Linux-x64.tar.gz',
   hallRelease,...taskReleases.map(([,url])=>url),
 ]);
 for(const {path,url,html} of pages){
@@ -36,12 +36,13 @@ for(const {path,url,html} of pages){
     assert.ok(html.includes('data-runtime="linux"'));
     assert.ok(html.includes('Linux x86-64 · glibc ≥ 2.38'));
   });
-  test(`${path}: three Hall games and researcher-only pinned task downloads`,()=>{
-    assert.equal((html.match(/class="catalog-game"/g)||[]).length,3);
+  test(`${path}: nine Hall games and researcher-only pinned task downloads`,()=>{
+    assert.equal((html.match(/class="catalog-game"/g)||[]).length,9);
+    assert.deepEqual([...html.matchAll(/data-game="([^"]+)"/g)].map(m=>m[1]),taskReleases.map(([task])=>task));
     const catalog=html.slice(html.indexOf('id="games"'),html.indexOf('id="connect"'));
     const research=html.slice(html.indexOf('id="research"'));
     assert.ok(!catalog.includes('data-task='),'Normal Hall catalog offers no extra pack installation');
-    assert.equal((research.match(/data-task=/g)||[]).length,3);
+    assert.equal((research.match(/data-task=/g)||[]).length,9);
     assert.deepEqual([...html.matchAll(/data-task="([^"]+)"/g)].map(m=>m[1]),taskReleases.map(([task])=>task));
     for(const [task,link] of taskReleases) assert.ok(html.includes(`data-task="${task}" href="${link}"`));
     assert.ok(html.includes(`id="hall-download" href="${hallRelease}"`));
