@@ -59,31 +59,27 @@ async function interact(page, id, next) {
   await screenshot(page, stills[id]);
   await page.keyboard.press('Escape');
   const art = page.locator('dialog .cast-art');
-  if (illustratedReview) {
-    await page.locator('.hub-footer [data-cast]').click();
-    await art.evaluate(img => img.decode());
-    await page.locator('dialog [data-cast]:enabled').first().click();
-    await art.evaluate(img => img.decode());
-    await page.locator('dialog .hub-close').click();
-  }
+  await page.locator('.hub-footer [data-cast]').click();
+  await art.evaluate(img => img.decode());
+  await page.locator('dialog [data-cast]:enabled').first().click();
+  await art.evaluate(img => img.decode());
+  await page.locator('dialog .hub-close').click();
   const featured = page.locator('[data-detail="biohazard"]').first();
   assert.ok((await featured.innerText()).includes(name));
   await featured.click();
   assert.match(await page.locator('dialog').innerText(), /仅观战|Spectate only/i);
   assert.equal(await page.locator('dialog h2').textContent(),name);
-  if (illustratedReview) {
-    await page.locator('dialog [data-cast="biohazard"]').click();
-    await art.evaluate(img=>img.decode());
-    assert.equal(await art.getAttribute('src'),'/covers/biohazard-poster.webp');
-    await page.locator('dialog [data-poster]').click();
-    await art.evaluate(img=>img.decode());
-    assert.equal(await art.getAttribute('src'),'/covers/biohazard.webp');
-    assert.equal(await page.locator('dialog [data-watch]').count(),0);
-    await page.locator('dialog [data-cast="skydeck"]').click();
-    assert.equal(await art.getAttribute('src'),'/covers/skydeck.webp');
-    await page.locator('dialog [data-cast="biohazard"]').click();
-    await page.locator('dialog [data-detail="biohazard"]').click();
-  }
+  await page.locator('dialog [data-cast="biohazard"]').click();
+  await art.evaluate(img=>img.decode());
+  assert.equal(await art.getAttribute('src'),'/covers/biohazard-poster.webp');
+  await page.locator('dialog [data-poster]').click();
+  await art.evaluate(img=>img.decode());
+  assert.equal(await art.getAttribute('src'),'/covers/biohazard.webp');
+  assert.equal(await page.locator('dialog [data-watch]').count(),0);
+  await page.locator('dialog [data-cast="skydeck"]').click();
+  assert.equal(await art.getAttribute('src'),'/covers/skydeck.webp');
+  await page.locator('dialog [data-cast="biohazard"]').click();
+  await page.locator('dialog [data-detail="biohazard"]').click();
   await page.locator('dialog a[href="#play"]').click();
   assert.equal(new URL(page.url()).hash, '#play');
   assert.equal(await page.locator('[data-mode="watch"]').getAttribute('aria-pressed'), 'true');

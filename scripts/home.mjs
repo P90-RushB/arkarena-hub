@@ -146,7 +146,7 @@ export function home(ctx, design, links = replays) {
     </details>
   </section>
 </main>
-<footer class="hub-footer"><a href="${ctx.home}">AI Player ↑</a>${ctx.cast?`<button data-cast="${ctx.designId}" aria-haspopup="dialog">${t('Illustrations & credits','角色插画与署名')}</button>`:''}<a href="${deploy}">${t('Setup guide','新手指南')}</a><a href="/llms.txt">llms.txt</a><a href="${git}">GitHub ↗</a><a href="${locale}">${t('中文','English')}</a></footer>
+<footer class="hub-footer"><a href="${ctx.home}">AI Player ↑</a><button data-cast="${ctx.designId}" aria-haspopup="dialog">${t('Illustrations & credits','角色插画与署名')}</button><a href="${deploy}">${t('Setup guide','新手指南')}</a><a href="/llms.txt">llms.txt</a><a href="${git}">GitHub ↗</a><a href="${locale}">${t('中文','English')}</a></footer>
 ${ctx.gallery ? ctx.gallery(t,games,matches) : ''}
 <dialog class="hub-modal" id="hub-dialog" aria-labelledby="hub-modal-title">
   <button type="button" class="hub-close" aria-label="${t('Close','关闭')}">×</button>

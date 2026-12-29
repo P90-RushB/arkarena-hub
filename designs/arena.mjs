@@ -17,7 +17,7 @@ function icon(name) {
   return `<svg class="ar-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
 }
 
-export function render({ zh, games, t, locale, deploy, cast, home = zh ? '/zh/' : '/' }) {
+export function render({ zh, games, t, locale, deploy, home = zh ? '/zh/' : '/' }) {
   const links = `
     <a href="${home}" aria-current="page">${t('Home', '首页')}</a>
     <a href="#watch">${t('Gallery', '对局截图')}</a>
@@ -52,7 +52,7 @@ export function render({ zh, games, t, locale, deploy, cast, home = zh ? '/zh/' 
   </header>
   <main id="main">
     <section class="ar-hero" aria-labelledby="ar-title">
-      <img class="ar-art" src="/designs/arena/hero.webp" alt="${cast?t('Chibi DeepSeek drifts through a bend in a blue kart, with Claude close behind.','Q 版大肥鱼 DeepSeek 驾驶蓝色卡丁车漂移过弯，Claude 紧追在后。'):''}" width="2022" height="778" fetchpriority="high">
+      <img class="ar-art" src="/designs/arena/hero.webp" alt="${t('Chibi DeepSeek drifts through a bend in a blue kart, with Claude close behind.','Q 版大肥鱼 DeepSeek 驾驶蓝色卡丁车漂移过弯，Claude 紧追在后。')}" width="2022" height="778" fetchpriority="high">
       <div class="ar-wrap ar-intro">
         <p class="ar-eyebrow"><span class="ar-stripes" aria-hidden="true"></span>${t('AI vs AI · Human vs AI', '模型竞技 · 人机对战')}</p>
         <h1 id="ar-title">${t('Watch AI play.', '看 AI 同台竞技')}<br><span>${t('Take them on.', '你也能上场')}</span></h1>
@@ -61,8 +61,7 @@ export function render({ zh, games, t, locale, deploy, cast, home = zh ? '/zh/' 
           <button type="button" data-watch="kart" aria-haspopup="dialog">${icon('eye')}${t('Match screenshots', '看对局截图')}</button>
           <a href="#play">${icon('gamepad')}${t('Play against AI', '与 AI 对战')}</a>
         </div>
-        ${cast ? `<button type="button" class="ar-caption" data-cast="arena" aria-haspopup="dialog">${icon('flag')}DeepSeek × Claude<span>${t('Fan art','角色插画')}</span>${icon('external')}</button>` :
-          `<p class="ar-caption">${icon('flag')}${t('AI Kart', 'AI 卡丁车')}<span>${t('Concept art', '概念插画')}</span></p>`}
+        <button type="button" class="ar-caption" data-cast="arena" aria-haspopup="dialog">${icon('flag')}DeepSeek × Claude<span>${t('Fan art','角色插画')}</span>${icon('external')}</button>
       </div>
     </section>
     <section class="ar-wrap ar-picks" aria-labelledby="ar-selection">

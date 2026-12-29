@@ -120,7 +120,7 @@ test('release files pinned to the published checksums',async()=>{
     assert.ok(row.bytes>0);
   }
 });
-test('Pages output excludes local artwork and review routes',async()=>{
+test('Pages includes the selected illustrations, poster and credits without other review designs',async()=>{
   const dist = new URL('../dist/',import.meta.url);
   const list = (await readdir(dist,{recursive:true})).map(f=>f.replaceAll('\\','/'));
   assert.deepEqual(list.filter(f=>f.endsWith('.html')).sort(),
@@ -129,7 +129,13 @@ test('Pages output excludes local artwork and review routes',async()=>{
     assert.doesNotMatch(f,/(^|\/)(cast|broadcast|arcade|review|references)(\/|$)/);
     if(f.endsWith('.html')) {
       const html = await readFile(new URL(f,dist),'utf8');
-      assert.doesNotMatch(html,/data-cast|bilibili\.com\/opus|cast-source|class="cast-art|127\.0\.0\.1:/);
+      assert.doesNotMatch(html,/data-cast="(?:broadcast|arcade)"|127\.0\.0\.1:|\/review\//);
+      if(!f.includes('deploy/')) {
+        for(const id of ['arena','kart','skydeck','biohazard','werewolf']) {
+          assert.ok(html.includes('id="cast-'+id+'"'),id);
+        }
+        for(const credit of ['ZipZipPipe','上善无形','CC BY-NC-SA 4.0','/covers/biohazard-poster.webp']) assert.ok(html.includes(credit), credit);
+      }
       assert.ok(html.includes(download) && html.includes('deploy/SKILL.md'));
       const dir = f.startsWith('zh/') ? 'zh/' : '';
       assert.ok(setupRequest(html).includes('https://aiplayer.party/'+dir+'deploy/SKILL.md\n'));
@@ -140,18 +146,9 @@ test('Pages output excludes local artwork and review routes',async()=>{
       assert.ok(publicArt.equals(original),f);
     }
   }
-  assert.ok(!list.includes('covers/biohazard-poster.webp'));
-  if (!illustratedReview) {
-    for(const file of list.filter(f => f.endsWith('.webp'))) {
-      assert.ok((await readFile(new URL(file,root))).equals(await readFile(new URL(file,dist))),file);
-    }
-    return;
-  }
-  for(const name of ['arena','broadcast','arcade','kart','skydeck','biohazard','biohazard-poster','werewolf']) {
-    const file = ['arena','broadcast','arcade'].includes(name) ? 'designs/'+name+'/hero.webp' : 'covers/'+name+'.webp';
-    const art = await readFile(new URL('../designs/cast/'+name+'.webp',import.meta.url));
-    assert.ok(art.equals(await readFile(new URL(file,root))),file);
-    if(list.includes(file)) assert.ok(!art.equals(await readFile(new URL(file,dist))),file);
+  assert.ok(list.includes('covers/biohazard-poster.webp'));
+  for(const file of list.filter(f => f.endsWith('.webp'))) {
+    assert.ok((await readFile(new URL(file,root))).equals(await readFile(new URL(file,dist))),file);
   }
 });
 test('domain leads to setup, private seat flow, checksums and SDK',async()=>{

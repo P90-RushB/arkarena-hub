@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { catalog, languages } from './catalog.mjs';
 import { home, watchList } from './home.mjs';
 import { guide, skill, llms } from './deploy.mjs';
+import { gallery } from '../designs/gallery.mjs';
 import { gameHall, tagline } from './brand.mjs';
 
 const review = process.argv.includes('--review');
@@ -13,7 +14,7 @@ const src = new URL('../src/', import.meta.url);
 const cast = new URL('../designs/cast/', import.meta.url);
 // Optional local artwork and alternative layouts are not part of a public checkout.
 const illustratedReview = review && existsSync(new URL('gallery.mjs',cast));
-const gallery = illustratedReview ? (await import(new URL('gallery.mjs',cast))).gallery : null;
+const localGallery = illustratedReview ? (await import(new URL('gallery.mjs',cast))).gallery : null;
 const designs = illustratedReview ? ['arena','broadcast','arcade'] : ['arena'];
 await rm(site, {recursive:true, force:true});
 async function put(file, content = new URL(file,src)) {
@@ -25,12 +26,8 @@ async function put(file, content = new URL(file,src)) {
 // Publish only known static assets. Local QA runs and design documents stay out.
 for (const file of ['CNAME','favicon.svg','hub.css','hub.js','guide.css','releases/hall.json','releases/sdk.json']) await put(file);
 const en = languages(false);
-// Fan art belongs to the local review only. The public build always uses src/.
-const illustrated = new Set(['kart','biohazard','skydeck','werewolf']);
-for (const g of catalog(en.t)) {
-  const cover = illustratedReview && illustrated.has(g.id) ? new URL(g.id+'.webp',cast) : undefined;
-  await put(g.art.slice(1),cover);
-}
+for (const g of catalog(en.t)) await put(g.art.slice(1));
+await put('covers/biohazard-poster.webp');
 for (const {still} of watchList(en.t)) await put(still.slice(1));
 
 function page(ctx,design,id,content,isGuide=false) {
@@ -74,7 +71,7 @@ ${content}
 for (const id of designs) {
   const design = await import('../designs/'+id+'.mjs');
   const path = id==='arena' ? '' : id+'/';
-  await put('designs/'+id+'/hero.webp',illustratedReview ? new URL(id+'.webp',cast) : undefined);
+  await put('designs/'+id+'/hero.webp',id==='arena' ? undefined : new URL(id+'.webp',cast));
   for (const file of ['style.css','script.js']) {
     const asset = 'designs/'+id+'/'+file;
     if (file!=='script.js' || existsSync(new URL(asset,src))) await put(asset);
@@ -83,8 +80,7 @@ for (const id of designs) {
     const ctx = languages(zh);
     // An agent receiving copied instructions or a file may be on a different machine.
     ctx.origin = review ? '' : origin;
-    ctx.cast = illustratedReview;
-    ctx.gallery = gallery;
+    ctx.gallery = id==='arena' ? gallery : localGallery;
     ctx.designId = id;
     ctx.home = ctx.root+path;
     ctx.locale = languages(!zh).root+path;
@@ -98,7 +94,6 @@ for (const id of designs) {
 }
 await put('llms.txt',llms(origin));
 if (illustratedReview) {
-  await put('covers/biohazard-poster.webp',new URL('biohazard-poster.webp',cast));
   await put('review/index.html',new URL('../designs/review.html',import.meta.url));
 }
 console.log('Built '+site.pathname);

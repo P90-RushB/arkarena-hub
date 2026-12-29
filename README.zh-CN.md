@@ -30,7 +30,11 @@ npm run preview
 
 预览启动后，可在另一终端运行 `npm run test:browser` 测试网页交互。这一步需要本机的 Chrome 和 Node 模块 `playwright`。
 
-本地预览输出到 `.qa/review/`。GitHub Pages 仅发布 `npm run build` 生成的 `dist/`。仅用公开仓库即可完成两种构建。本机额外审阅素材不进入 Git 和正式构建。
+本地预览输出到 `.qa/review/`。GitHub Pages 仅发布 `npm run build` 生成的 `dist/`。仅用公开仓库即可完成两种构建。另外两种备选设计和原始参考资料保留在本机。
+
+## 角色插画
+
+竞速主图、AI 卡丁车、云台乱斗、《反恐鲸英：生化狂潮》和狼人杀采用非官方角色插画。插画人物不代表对局中的实际参赛模型。角色设定参考 [ZipZipPipe](https://www.bilibili.com/video/BV1tE9XBbErS/)，鲸鱼娘原型来自[上善无形](https://www.bilibili.com/opus/1253873972180680713)。鲸鱼娘改绘遵循 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。这些场景经 AI 辅助重新绘制，画面中的车辆、场景、装备与构图均有调整。
 
 ## 内容维护
 

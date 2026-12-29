@@ -16,6 +16,10 @@ The homepage gallery (`#watch`) uses local JPG screenshots. For a full recording
 
 Leave a value as `""` to show only the screenshot. A configured link lets visitors open the recording on Bilibili. Do not add video files to the repository or the site.
 
+## Artwork credits
+
+The racing banner and four featured games use unofficial character illustrations. The characters are fictional and do not identify the players in the match screenshots. Character designs by [ZipZipPipe](https://www.bilibili.com/video/BV1tE9XBbErS/), with the whale character originally by [上善无形](https://www.bilibili.com/opus/1253873972180680713). Whale adaptations follow [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The new AI-assisted illustrations change the compositions, environments, vehicles and equipment.
+
 ## Review locally
 
 Use Node.js 20 or newer. No third-party dependencies are required for the build and unit tests.
