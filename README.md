@@ -42,3 +42,5 @@ With the preview running, use `npm run test:browser` in a second terminal for op
 - `scripts/home.mjs` and `designs/*.mjs` render the localized homepages. `scripts/deploy.mjs` generates the guides at `/deploy/` and `/zh/deploy/`, their `SKILL.md` files, and `/llms.txt`.
 - In local previews, copied instructions include the public Hall download, manifest URL and SHA-256 so the agent needs no access to the preview server. The Pages build links to the localized public skill. Attach the downloaded `SKILL.md` if the agent cannot read links.
 - The build uses an asset allowlist. Keep private packs, credentials, original match logs, invitations and unpublished game sources out of the website.
+
+Developer reference: [AI character visual conventions and provenance](.agents/skills/arkarena-ai-character-style/SKILL.md). Reference portraits are maintained separately, not distributed with source.

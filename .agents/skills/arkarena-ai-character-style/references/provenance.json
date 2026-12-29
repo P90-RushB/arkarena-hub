@@ -1,0 +1,224 @@
+{
+  "schema": "arkarena.character-art-provenance/1",
+  "version": "1.0",
+  "verified_on": "2026-12-30",
+  "owner_approved_visual_direction": "2026-12-04: ZipZipPipe main series; normal-proportioned DeepSeek whale maid; short hair red scarf Doubao; aesthetic approval is not rights approval",
+  "primary_source": {
+    "author": "ZipZipPipe",
+    "title": "大AI和小AI们",
+    "url": "https://www.bilibili.com/video/BV1tE9XBbErS/"
+  },
+  "deepseek_original": {
+    "author": "上善无形",
+    "character": "溟月",
+    "statement": "https://www.bilibili.com/opus/1253873972180680713",
+    "license": "CC BY-NC-SA 4.0 for the whale-girl design; noncommercial only",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+  },
+  "local_portrait_reference": {
+    "privacy": "owner-private developer reference; exclude from source, public release and website unless separately authorized",
+    "credits_file": "credits.json",
+    "credits_sha256": "6f2330922ecffa439032d2c7500cf82b2eb646a047031a02e0551944c63b1efb",
+    "portraits": [
+      {
+        "family": "claude",
+        "filename": "claude.png",
+        "sha256": "9b124e7cf5b8d6300dd8878825306569bce39c49d16f3888323770772eb47c32",
+        "bytes": 52869,
+        "width": 160,
+        "height": 160,
+        "recorded_credit": {
+          "artist": "Claude · ZipZipPipe",
+          "source": "https://www.bilibili.com/video/BV1tE9XBbErS/?t=17",
+          "license": "作者视频画面"
+        },
+        "usage_status": "private_reference_only",
+        "rights_notes": "Video-frame reference; no separate redistribution license verified"
+      },
+      {
+        "family": "deepseek",
+        "filename": "deepseek.png",
+        "sha256": "5185b85e53fcfaf2b694534bdc92d35da11cb541ecdf62ef6ca0b6b7765a9564",
+        "bytes": 59043,
+        "width": 160,
+        "height": 160,
+        "recorded_credit": {
+          "artist": "DeepSeek · 上善无形（原型）、ZipZipPipe（女仆版）",
+          "source": "https://www.bilibili.com/video/BV1tE9XBbErS/?t=5",
+          "license": "CC BY-NC-SA 4.0"
+        },
+        "usage_status": "private_reference_only",
+        "rights_notes": "CC BY-NC-SA 4.0; non-commercial, attribution, share-alike; check derivative and intended use"
+      },
+      {
+        "family": "doubao",
+        "filename": "doubao.png",
+        "sha256": "3f50295851accd33c7d68e27ad88fbbe439b783fe9e068ffdfa0d1e88c8c3268",
+        "bytes": 26799,
+        "width": 160,
+        "height": 160,
+        "recorded_credit": {
+          "artist": "豆包 / 字节跳动",
+          "source": "https://www.doubao.com/",
+          "license": "官方头像"
+        },
+        "usage_status": "private_reference_only",
+        "rights_notes": "Official product avatar; no blanket redistribution license verified"
+      },
+      {
+        "family": "gemini",
+        "filename": "gemini.png",
+        "sha256": "6d5bb1c126a38326d32bdd6f9c04c38b60950b191cf76916ffff5c1b902f0e08",
+        "bytes": 63083,
+        "width": 160,
+        "height": 160,
+        "recorded_credit": {
+          "artist": "Gemini · ZipZipPipe",
+          "source": "https://www.bilibili.com/video/BV1tE9XBbErS/?t=11",
+          "license": "作者视频画面"
+        },
+        "usage_status": "private_reference_only",
+        "rights_notes": "Video-frame reference; no separate redistribution license verified"
+      },
+      {
+        "family": "gpt",
+        "filename": "gpt.png",
+        "sha256": "23bbdf52ab338b379d13ffc124e2d4045d8a4ed400997e4ad7d1795e04554d02",
+        "bytes": 46389,
+        "width": 160,
+        "height": 160,
+        "recorded_credit": {
+          "artist": "GPT · ZipZipPipe",
+          "source": "https://www.bilibili.com/video/BV1tE9XBbErS/?t=23",
+          "license": "作者视频画面"
+        },
+        "usage_status": "private_reference_only",
+        "rights_notes": "Video-frame reference; no separate redistribution license verified"
+      },
+      {
+        "family": "grok",
+        "filename": "grok.png",
+        "sha256": "2aadaf74263386884399e62261bffca94f8202cedde74a557a7663af89ad5dae",
+        "bytes": 69651,
+        "width": 160,
+        "height": 160,
+        "recorded_credit": {
+          "artist": "Grok · ZipZipPipe",
+          "source": "https://www.bilibili.com/video/BV1tE9XBbErS/?t=29",
+          "license": "作者视频画面"
+        },
+        "usage_status": "private_reference_only",
+        "rights_notes": "Video-frame reference; no separate redistribution license verified"
+      },
+      {
+        "family": "kimi",
+        "filename": "kimi.png",
+        "sha256": "f44ecd0efd8be8a8b0d462689ae81ac1aa954eb6192360124166cfe4fcd6516d",
+        "bytes": 59269,
+        "width": 160,
+        "height": 160,
+        "recorded_credit": {
+          "artist": "Kimi · ZipZipPipe",
+          "source": "https://www.bilibili.com/video/BV1tE9XBbErS/?t=41",
+          "license": "作者视频画面"
+        },
+        "usage_status": "private_reference_only",
+        "rights_notes": "Video-frame reference; no separate redistribution license verified"
+      },
+      {
+        "family": "qwen",
+        "filename": "qwen.png",
+        "sha256": "4a7572368b794313fe5529b1e66404c09fa05ca899342b3c142c248238a9175c",
+        "bytes": 52138,
+        "width": 160,
+        "height": 160,
+        "recorded_credit": {
+          "artist": "Qwen · ZipZipPipe",
+          "source": "https://www.bilibili.com/video/BV1tE9XBbErS/?t=53",
+          "license": "作者视频画面"
+        },
+        "usage_status": "private_reference_only",
+        "rights_notes": "Video-frame reference; no separate redistribution license verified"
+      }
+    ],
+    "note": "Reference images are not included. Exact content digests and original source credits are recorded for traceability only."
+  },
+  "website": {
+    "repo": "https://github.com/P90-RushB/arkarena-hub.git",
+    "commit": "dc6aef2c87d893d9806f943c723c6772c0105b5c",
+    "art_introduction_commit": "0bdd6dbdf4fec41da835a6c174af78d0ff3198c9",
+    "credits_paths": [
+      "README.md",
+      "README.zh-CN.md",
+      "designs/gallery.mjs"
+    ],
+    "art_files": [
+      {
+        "path": "src/designs/arena/hero.webp",
+        "sha256": "3465785527f15c288426732983af03e58c18cf441fcd021004a5c792180ac91a",
+        "bytes": 313880,
+        "width": 2041,
+        "height": 770,
+        "status": "published_as_illustration_in_website_at_pinned_commit",
+        "note": "AI-assisted scene adaptation; not a match screenshot or an official model avatar"
+      },
+      {
+        "path": "src/covers/kart.webp",
+        "sha256": "a749be92a271bdf6bfbbabe1a94f78e52190d0d96ee92bc6755719315ce27a4b",
+        "bytes": 100268,
+        "width": 800,
+        "height": 446,
+        "status": "published_as_illustration_in_website_at_pinned_commit",
+        "note": "AI-assisted scene adaptation; not a match screenshot or an official model avatar"
+      },
+      {
+        "path": "src/covers/skydeck.webp",
+        "sha256": "98960efb79666441f9834dde660587bb90c2a9cf0a3dfeaf28088fe8ad9c6baf",
+        "bytes": 337636,
+        "width": 1672,
+        "height": 941,
+        "status": "published_as_illustration_in_website_at_pinned_commit",
+        "note": "AI-assisted scene adaptation; not a match screenshot or an official model avatar"
+      },
+      {
+        "path": "src/covers/biohazard.webp",
+        "sha256": "1d13c7b5d6ebca269444aef3865d800c9f85067ec94fbbb013517e68900a8c39",
+        "bytes": 386848,
+        "width": 1672,
+        "height": 941,
+        "status": "published_as_illustration_in_website_at_pinned_commit",
+        "note": "AI-assisted scene adaptation; not a match screenshot or an official model avatar"
+      },
+      {
+        "path": "src/covers/biohazard-poster.webp",
+        "sha256": "37ad0f7677d279f623c351ccada5bc7cc8349793fe2156707b2958314a1607c9",
+        "bytes": 319686,
+        "width": 1070,
+        "height": 1470,
+        "status": "published_as_illustration_in_website_at_pinned_commit",
+        "note": "AI-assisted scene adaptation; not a match screenshot or an official model avatar"
+      },
+      {
+        "path": "src/covers/werewolf.webp",
+        "sha256": "f2d6a9fa40d537b5a2fea17022526331bc36bb3dd470e536ca55421172ed0c1b",
+        "bytes": 91616,
+        "width": 800,
+        "height": 446,
+        "status": "published_as_illustration_in_website_at_pinned_commit",
+        "note": "AI-assisted scene adaptation; not a match screenshot or an official model avatar"
+      }
+    ]
+  },
+  "public_hall": {
+    "version": "0.1.7",
+    "source_commit": "50c7091c9cf7aa21752270c22f4f1d9067e80da8",
+    "archive_sha256": "46a94fe877801ea37386eaea58e140bb6d8d4e01d3ce3ca0ce5346f9d49a8d3c",
+    "reference_portraits_included": false
+  },
+  "optional_3d_candidate": {
+    "family": "deepseek",
+    "url": "https://github.com/tegnike/deepseek-chan-vrm",
+    "license_reported": "CC BY-NC-SA 4.0",
+    "status": "earlier Blender preview only; not an installed official task asset; verify rig/animations and terms before reuse"
+  }
+}
