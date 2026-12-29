@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { readFile, stat, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { base, download, manifest, release, sdk, languages } from '../scripts/catalog.mjs';
+import { base, download, manifest, release, sdk, languages, hallEntry } from '../scripts/catalog.mjs';
 
 const root = new URL('../.qa/review/', import.meta.url);
 const preview = 'http://127.0.0.1:'+Number(process.env.PORT || 4321);
@@ -42,11 +42,34 @@ for (const path of pages) {
     if (path.includes('deploy')) {
       assert.ok(html.includes('data-size="'+release.hall.bytes+'" data-sha256="'+release.hall.sha256+'"'));
       assert.doesNotMatch(html,/check_connection|arkarena-get-started|MCP server ID/);
-      assert.ok(html.includes(release.hall.executable));
-      assert.ok(html.includes(dir?'连接 ArkArena':'Connect ArkArena'));
+      const {launcher,folder,connectButton} = hallEntry(languages(!!dir).t);
+      const install = html.match(/<section id="install">([\s\S]*?)<\/section>/)[1];
+      assert.ok(install.includes(launcher));
+      assert.ok(install.includes(folder));
+      assert.ok(install.includes('Godot.exe'));
+      assert.doesNotMatch(install,/verify|checksum|sha-256|校验|PowerShell/i);
+      const connect = html.match(/<section id="connect">([\s\S]*?)<\/section>/)[1];
+      assert.ok(connect.includes(connectButton));
+      assert.ok(connect.includes(dir?'右上角':'top right'));
+      assert.ok(connect.includes(dir?'你使用的软件':'Your AI app'));
+      assert.ok(connect.includes(dir?'复制连接测试':'Copy connection test'));
+      assert.ok(connect.includes(dir?'本次连接测试已通过':'This connection test passed'));
+      assert.ok(connect.includes(dir?'连接 WorkBuddy':'Connect WorkBuddy'));
+      const agent = html.match(/<section id="agent">([\s\S]*?)<\/section>/)[1];
+      assert.ok(agent.includes('<details class="gd-verification">'));
+      assert.ok(agent.includes('Get-FileHash'));
     } else {
       const steps = html.match(/<ol class="hub-steps">([\s\S]*?)<\/ol>/)[1];
-      assert.doesNotMatch(steps,/ArkArena|MCP|SDK|PowerShell|API/);
+      assert.doesNotMatch(steps,/MCP|SDK|PowerShell|API|verify|checksum|sha-256|校验/i);
+      const {launcher,folder,connectButton} = hallEntry(languages(!!dir).t);
+      assert.ok(steps.includes(launcher));
+      assert.ok(steps.includes(folder));
+      assert.ok(steps.includes('Godot.exe'));
+      assert.ok(steps.includes(connectButton));
+      assert.ok(steps.includes(dir?'右上角':'top right'));
+      assert.ok(steps.includes(dir?'复制连接测试':'Copy connection test'));
+      const human = html.match(/<section class="hub-block" id="play"([\s\S]*?)<\/section>/)[1];
+      assert.doesNotMatch(human,/verify|checksum|sha-256|校验/i);
     }
     for (const label of ['ArkArena Python SDK','agentark-godot','import agentark_godot']) {
       assert.ok(html.includes(label),label);
@@ -107,6 +130,18 @@ for (const path of pages) {
     assert.ok(!html.includes(base+release.tasks.at(-1).hall_file));
   });
 }
+
+test('Hall entry copy follows the pinned launcher in both languages',()=>{
+  for(const zh of [false,true]) {
+    const {t} = languages(zh);
+    const legacy = hallEntry(t,{executable:'ArkArenaHall/ArkArenaHall.exe'});
+    assert.deepEqual(legacy,{launcher:'ArkArenaHall.exe',folder:'ArkArenaHall',pluginName:'ArkArena',
+      connectButton:zh?'连接 ArkArena':'Connect ArkArena'});
+    const renamed = hallEntry(t,{executable:'AIPlayer/AIPlayer.exe'});
+    assert.deepEqual(renamed,{launcher:'AIPlayer.exe',folder:'AIPlayer',pluginName:'AI Player',
+      connectButton:zh?'连接 AI Player':'Connect AI Player'});
+  }
+});
 
 test('release files pinned to the published checksums',async()=>{
   assert.equal(createHash('sha256').update(await read('releases/hall.json')).digest('hex'),'13fe9cec33bd8835b9c40cf19a83809fac1b1142fa8c0e26705560725035fce3');

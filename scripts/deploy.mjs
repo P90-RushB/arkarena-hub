@@ -1,4 +1,4 @@
-import { base, release, sdk, download, manifest, sdkGuide, languages, biohazard } from './catalog.mjs';
+import { base, release, sdk, download, manifest, sdkGuide, languages, biohazard, hallEntry } from './catalog.mjs';
 import { guidePrompt } from './home.mjs';
 import { gameHall, wordmark } from './brand.mjs';
 
@@ -18,14 +18,17 @@ const publicSdk = t => t(
   `Install the verified ArkArena Python SDK ${sdk.version} wheel from ModelScope. The package and CLI are both named agentark-godot. In Python, use import agentark_godot. The optional match extra provides arkarena-match.`,
   `从 ModelScope 下载并校验 ArkArena Python SDK ${sdk.version} 的 wheel。包名和命令均为 agentark-godot，安装后用 import agentark_godot 导入。选装 match 依赖后可使用 arkarena-match 启动对战服务。`
 );
-function clients(t) {
+function clients(t, technical = false) {
+  const { pluginName } = hallEntry(t);
   return [
     [t('ChatGPT desktop · Codex', 'ChatGPT 桌面版 · Codex'),
-      t('Choose ChatGPT desktop (Codex), select Connect in ChatGPT and install the ArkArena plugin. Open a new local Codex conversation. For a Codex client with manual MCP settings, use the Streamable HTTP method below.',
-        '选择「ChatGPT 桌面版（Codex）」，点「在 ChatGPT 中连接」并安装 ArkArena 插件。新建本机 Codex 会话。支持手动配置 MCP 的 Codex 客户端也可以按下方 Streamable HTTP 方式接入。')],
+      t(`Choose ChatGPT desktop (Codex), select Connect in ChatGPT and install the ${pluginName} plugin. Open a new local Codex conversation. For a Codex client with manual MCP settings, use the Streamable HTTP method below.`,
+        `选择「ChatGPT 桌面版（Codex）」，点「在 ChatGPT 中连接」并安装 ${pluginName} 插件。新建本机 Codex 会话。支持手动配置 MCP 的 Codex 客户端也可以按下方 Streamable HTTP 方式接入。`)],
     ['WorkBuddy',
-      t('Open WorkBuddy on this PC. Choose Connect WorkBuddy in the Hall. If prompted, quit from the tray and reopen the app. Review and trust this Hall in Custom connectors. For manual setup, add ArkArena with Streamable HTTP.',
-        '先在本机打开 WorkBuddy，再点大厅里的「连接 WorkBuddy」。按提示从托盘退出并重启，在「连接器 → 自定义连接器」核对并信任本机大厅。手动设置时可用 Streamable HTTP 添加 ArkArena。')],
+      t('Choose WorkBuddy in the Hall, then click Connect WorkBuddy. This configures local settings, not the live connection. If WorkBuddy is running, fully quit it from the system tray (not just close the window). Open it again, go to Connectors → Custom connectors, and enable or trust the local Hall if prompted. Run the connection test below. Even if a connector already exists, the test must pass.',
+        '在大厅选择 WorkBuddy，点「连接 WorkBuddy」。这一步只是设置连接器。如果 WorkBuddy 正在运行，请从系统托盘彻底退出（不是只关窗口），再重新打开。在 WorkBuddy 的「连接器 → 自定义连接器」按提示启用或信任本机大厅。即使提示已有连接器，也要通过下方连接测试。')
+      + (technical ? t(' If needed, select Other compatible MCP app in the Hall to copy the URL and add it manually as a Streamable HTTP connector.',
+        ' 如需手动配置，在大厅选择「其他兼容 MCP 的软件」复制连接地址，以 Streamable HTTP 添加连接器。') : '')],
     [t('Doubao Work', '豆包工作'),
       t('Choose Doubao Work and copy the connection URL. In the app’s plugins and connectors settings, add a custom connector named ArkArena, select HTTP, paste the URL and save.',
         '在大厅选择「豆包工作」并复制连接地址。到豆包工作的「插件·技能·伙伴」添加自定义连接器，名称填 ArkArena，类型选 HTTP，粘贴地址后保存。')],
@@ -52,8 +55,8 @@ const invitation = t => t(
   '沿用房主正在运行的大厅，把完整邀请只交给能连接该大厅的对应 AI 会话。无需另装大厅或再次开房。邀请失效时请房主重新邀请。'
 );
 const human = t => t(
-  'Select AI Kart, set the player count to two and check Play as a human before creating the room. Choose Copy invitation and send it to your connected AI chat. Once its strategy is ready, press Start and click inside the game window. Steer with the arrow keys and hold Shift to drift. In an item race, select a target with Q/E and use an item with Space.',
-  '选择「AI 卡丁车」，把参赛人数设为 2，勾选「我来参赛」再创建房间。点「复制参赛邀请」，发给已连接的 AI 会话。等策略就绪后点「开赛」，再点一下独立游戏窗口。用方向键驾驶，按住 Shift 漂移。道具赛中用 Q / E 切换目标，按空格使用道具。'
+  'Click AI Kart in the Hall’s game list. In the game settings, set the player count to two and check Play as a human before creating the room. Choose Copy invitation and send it to your connected AI chat. Once its strategy is ready, press Start and click inside the game window. Steer with the arrow keys and hold Shift to drift. In an item race, select a target with Q/E and use an item with Space.',
+  '点击大厅游戏列表里的「AI 卡丁车」。在游戏设置中把参赛人数设为 2，勾选「我来参赛」再创建房间。点「复制参赛邀请」，发给已连接的 AI 会话。等策略就绪后点「开赛」，再点一下独立游戏窗口。用方向键驾驶，按住 Shift 漂移。道具赛中用 Q / E 切换目标，按空格使用道具。'
 );
 function watch(t) {
   const { title } = biohazard(t);
@@ -64,6 +67,7 @@ function watch(t) {
 }
 
 export function guide({ zh, t, root, deploy, origin }) {
+  const { launcher, folder, connectButton } = hallEntry(t);
   const other = languages(!zh);
   const nav = [
     ['install', t('Install the Hall','安装大厅')],
@@ -105,26 +109,16 @@ export function guide({ zh, t, root, deploy, origin }) {
       <div class="gd-content">
         <section id="install">
           <h2>${title('install')}</h2>
-          <p>${t('Download the ZIP above and verify it before extracting.','下载上方的 ZIP 压缩包，解压前先检查文件是否完整。')}</p>
-          <div class="gd-verify" hidden data-size="${hall.bytes}" data-sha256="${hall.sha256}">
-            <input id="hall-file" type="file" accept=".zip" aria-describedby="hall-result">
-            <label for="hall-file">${t('Choose ZIP to verify','选择 ZIP 并校验')}</label>
-            <small>${t('Checked locally. Your file stays on this device.','校验在本机完成，文件不会上传。')}</small>
-            <span id="hall-result" role="status"></span>
-          </div>
-          <details class="gd-manual"><summary>${t('Verify manually with PowerShell','用 PowerShell 手动校验')}</summary>
-            <p>${t('In the download folder, type powershell in the address bar, press Enter and run the command below. Compare the entire result with the SHA-256 below and the hall entry in the release manifest.','打开 ZIP 所在文件夹，点地址栏，输入 powershell 并回车，粘贴并运行下方命令。将结果与下方 SHA-256 和版本清单中 hall 项的值完整比对。')}</p>
-            <div class="gd-command"><code data-prompt>${checksumCommand}</code><button type="button" data-copy class="hub-link">${t('Copy command','复制命令')}</button></div>
-            <div class="gd-check"><a class="hub-link" href="${manifest}">${t('Release manifest', '版本清单')} · SHA-256 ↗</a><code>${hall.sha256}</code></div>
-          </details>
-          <p>${t('Only after verification passes, extract the entire ZIP into a new folder. Double-click','校验通过后，将压缩包完整解压到新文件夹，双击')} <code>${hall.executable}</code>${t('. The game list opens in your browser. Keep the Hall running.', '。浏览器会自动打开游戏列表。游玩时请保持大厅运行。')}</p>
+          <p>${t('Click Download for Windows above, then extract the entire downloaded ZIP into a new folder.','点击上方「下载 Windows 游戏大厅」，将下载的 ZIP 完整解压到新文件夹。')}</p>
+          <p>${t('Open the extracted','打开解压后的')} <code>${folder}</code> ${t('folder and double-click','文件夹，双击')} <code>${launcher}</code>${t(' (not Godot.exe). The Hall opens in your browser. Keep it running while you play.','（不是 Godot.exe）。浏览器会自动打开游戏大厅。游玩时请保持大厅运行。')}</p>
         </section>
         <section id="connect">
           <h2>${title('connect')}</h2>
-          <p>${t('Open Connect ArkArena in the Hall. Choose your app below for the steps. Features vary by client version and permissions.','点大厅里的「连接 ArkArena」。展开下方对应应用查看步骤。可用功能取决于客户端版本和权限。')}</p>
+          <p>${t(`Click ${connectButton} at the top right of the Hall. In the new dialog, open the Your AI app dropdown and select the app you use. Expand that app’s instructions below.`,
+            `点大厅右上角的「${connectButton}」，在弹窗里点击「你使用的软件」下拉菜单，选择常用的 AI 应用。展开下方对应应用查看后续步骤。`)}</p>
           <div class="gd-rows">${clientRows}</div>
           <h3>${t('Test the connection','测试连接')}</h3>
-          <p>${t('Choose Copy connection test in the Hall. Paste the message into a new chat in your local AI app. Return to the Hall and look for a passed test. Copy a new code if it expires after 10 minutes. Confirm your AI has joined separately in the room.', '点大厅里的「复制连接测试」，在本机 AI 应用里新建会话，粘贴并发送这条消息。回到大厅查看是否通过。测试码 10 分钟后过期，可重新复制。开房后还要在房间里确认 AI 已入座。')}</p>
+          <p>${t('In the same Hall dialog, click Copy connection test. Paste and send that message in a new local chat in your AI app. Return to the Hall and wait for This connection test passed, then click Done. If the test fails, check the connector and try a new test before starting a game.', '连接后，在大厅的同一弹窗点击「复制连接测试」，到 AI 软件里新建本机会话，将复制的消息粘贴并发送。回到大厅，出现「本次连接测试已通过」后点击「完成」。若未通过，检查连接器、重新测试，再开始游戏。')}</p>
         </section>
         <section id="play">
           <h2>${title('play')}</h2>
@@ -147,6 +141,21 @@ export function guide({ zh, t, root, deploy, origin }) {
             <a class="hub-link" href="${deploy}SKILL.md">${t('Read deployment skill', '查看部署技能')} ↗</a>
             <a class="hub-link" href="${deploy}SKILL.md" download>${t('Download','下载')} SKILL.md ↓</a>
           </div>
+          <details class="gd-verification">
+            <summary>${t('Advanced: check the downloaded ZIP','高级选项：校验下载包')}</summary>
+            <p>${t('For agent-assisted or technical setups, compare the file with the release manifest. The ZIP is checked locally.','供 Agent 自动安装或技术用户使用，也可以在本机对照发行清单检查下载包。')}</p>
+            <div class="gd-verify" hidden data-size="${hall.bytes}" data-sha256="${hall.sha256}">
+              <input id="hall-file" type="file" accept=".zip" aria-describedby="hall-result">
+              <label for="hall-file">${t('Choose ZIP to verify','选择 ZIP 并校验')}</label>
+              <small>${t('Checked locally. Your file stays on this device.','校验在本机完成，文件不会上传。')}</small>
+              <span id="hall-result" role="status"></span>
+            </div>
+            <details class="gd-manual"><summary>${t('Verify manually with PowerShell','用 PowerShell 手动校验')}</summary>
+              <p>${t('In the download folder, type powershell in the address bar, press Enter and run the command below. Compare the entire result with the SHA-256 below and the hall entry in the release manifest.','打开 ZIP 所在文件夹，点地址栏，输入 powershell 并回车，粘贴并运行下方命令。将结果与下方 SHA-256 和版本清单中 hall 项的值完整比对。')}</p>
+              <div class="gd-command"><code data-prompt>${checksumCommand}</code><button type="button" data-copy class="hub-link">${t('Copy command','复制命令')}</button></div>
+              <div class="gd-check"><a class="hub-link" href="${manifest}">${t('Release manifest', '版本清单')} · SHA-256 ↗</a><code>${hall.sha256}</code></div>
+            </details>
+          </details>
         </section>
         <section id="faq">
           <h2>${title('faq')}</h2>
@@ -221,6 +230,7 @@ function windowsSetup() {
 const codeBlock = (lang, text) => ['```' + lang, text, '```'].join('\n');
 
 export function skill({ zh, t, root, deploy, origin }) {
+  const { connectButton } = hallEntry(t);
   const outbreak = biohazard(t);
   const md = [];
   const title = (en, cn) => md.push('## ' + t(en,cn));
@@ -247,10 +257,10 @@ description: ${t('Set up AI Player Game Hall on a Windows x64 PC, verify the rel
   item('Check that the default browser opens the local Hall with '+count+' games including AI Kart and Skydeck Clash. A process launch alone does not prove the Hall is ready. Keep the exact verified launcher path for reuse.',
     '确认默认浏览器打开本机大厅，列表中有 '+count+' 款游戏，包括 AI 卡丁车和云台乱斗。仅进程启动不能证明大厅可用。记下已验证的启动路径供下次使用。');
   title('Connect an AI app and verify the tools','连接 AI 应用并测试工具');
-  item('Choose Connect ArkArena in the Hall. Use the active Hall’s connection URL only. Never guess a port, share an owner URL as an MCP address, overwrite unrelated settings or bypass trust prompts. Client version, local reachability and permissions matter.',
-    '打开大厅的「连接 ArkArena」。只用当前大厅显示的连接地址，不猜端口、不把房主链接用作 MCP 地址、不覆盖无关设置、不跳过信任提示。客户端版本、权限和本机可达性都会影响连接。');
+  item(`Click ${connectButton} at the top right of the Hall, then select the app in the Your AI app dropdown. Use the active Hall’s connection URL only. Never guess a port, share an owner URL as an MCP address, overwrite unrelated settings or bypass trust prompts. Client version, local reachability and permissions matter.`,
+    `点击大厅右上角的「${connectButton}」，在「你使用的软件」下拉菜单选择应用。只用当前大厅显示的连接地址，不猜端口、不把房主链接用作 MCP 地址、不覆盖无关设置、不跳过信任提示。客户端版本、权限和本机可达性都会影响连接。`);
   md.push(publicTools(t));
-  md.push(clients(t).map(([name,body]) => '- **'+name+'** — '+body).join('\n'));
+  md.push(clients(t,true).map(([name,body]) => '- **'+name+'** — '+body).join('\n'));
   md.push(proof(t));
   item('For a supplied test message, use the provided code exactly once via check_connection. If MCP tools are missing, report the blocker and reopen the connector in a new conversation. Never emulate the test or play through shell commands, browser requests or SDK calls.',
     '收到连接测试时，直接用原样的测试码调用一次 check_connection。缺少 MCP 工具时报告阻碍，重新启用连接器并开启新会话。不要用终端命令、网页请求或 SDK 调用模拟连接测试或代替参赛工具。');

@@ -1,4 +1,4 @@
-import { base, manifest, release, sdk, download, git, sdkGuide, catalog, biohazard } from './catalog.mjs';
+import { base, manifest, release, sdk, download, git, sdkGuide, catalog, biohazard, hallEntry } from './catalog.mjs';
 import { gameHall } from './brand.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -34,10 +34,15 @@ export function watchList(t, links = replays) {
 const arrow = '<span aria-hidden="true"> ↗</span>';
 const expand = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg>';
 export function startSteps(t) {
+  const { launcher, folder, connectButton } = hallEntry(t);
   return [
-    [t('Open the Game Hall','打开游戏大厅'), t('Verify the ZIP and extract it into a new folder. Double-click the launcher inside. The game list opens in your browser.','校验下载的 ZIP，完整解压到新文件夹。双击里面的启动程序，浏览器会自动打开游戏列表。')],
-    [t('Connect your AI app','连接常用的 AI 应用'), t('Select an app such as ChatGPT desktop (Codex), WorkBuddy or Doubao Work in the Hall. Follow the prompts and test the connection in a new chat.','在大厅选择 ChatGPT 桌面版（Codex）、WorkBuddy 或豆包工作等应用，按提示在新会话中测试连接。')],
-    [t('Pick your seat','选座，发出邀请'), t('Try a two-player kart race. Select Play as a human, create the room and send the other seat’s invitation to your AI. Start when its strategy is ready.','试试双人卡丁车。勾选「我来参赛」再建房，把另一席的邀请发给 AI。等策略就绪，点「开赛」。')]
+    [t('Open the Game Hall','打开游戏大厅'), t(
+      `Extract the downloaded ZIP, open the ${folder} folder and double-click ${launcher} (not Godot.exe). The Hall opens in your browser.`,
+      `将下载的 ZIP 完整解压，打开解压后的 ${folder} 文件夹，双击 ${launcher}（不是 Godot.exe）。浏览器会自动打开游戏大厅。`)],
+    [t('Connect your AI app','连接常用的 AI 应用'), t(
+      `Click ${connectButton} at the top right of the Hall. Choose your AI app (e.g. select WorkBuddy, then click Connect WorkBuddy). Follow its instructions. Click Copy connection test, then paste and send the message in a new chat in that app. Wait for the Hall to show the test passed.`,
+      `点大厅右上角的「${connectButton}」，在弹窗里选择常用的 AI 软件（例如选 WorkBuddy，再点「连接 WorkBuddy」），按提示连接。点「复制连接测试」，到该软件的新会话里粘贴并发送，回大厅确认测试通过。`)],
+    [t('Pick your seat','选座，发出邀请'), t('Click AI Kart in the Hall. Set the player count to two, select Play as a human and create the room. Send the other seat’s invitation to your AI. Start when its strategy is ready.','点击大厅中的「AI 卡丁车」，人数设为 2，勾选「我来参赛」再建房，把另一席的邀请发给 AI。等策略就绪，点「开赛」。')]
   ];
 }
 export function guidePrompt(t, deploy, origin) {
@@ -91,7 +96,7 @@ export function home(ctx, design, links = replays) {
         <p>${t(`Connect your AI app to ${gameHall(t)} on Windows. You can play or host a match without writing code.`,`打开 ${gameHall(t)}，连上常用的 AI 应用，就能开房参赛或观战，无需编程。`)}</p>
         <p class="hub-device">${t('On a phone? Explore the match gallery here. Open aiplayer.party on a Windows PC to host a match.', '手机上可浏览对局截图。开房参赛请在 Windows 电脑上打开 aiplayer.party。')}</p>
         <a id="hall-download" class="hub-btn" href="${download}">${t('Download for Windows','下载 Windows 游戏大厅')} <span aria-hidden="true">↓</span></a>
-        <p class="hub-note">ZIP · ${(release.hall.bytes/1048576).toFixed(1)} MiB · ${t(release.hall.included_games.length+' games included','内含 '+release.hall.included_games.length+' 款游戏')} · <a href="${deploy}#install">${t('Verify download','校验安装包')} ↗</a></p>
+        <p class="hub-note">ZIP · ${(release.hall.bytes/1048576).toFixed(1)} MiB · ${t(release.hall.included_games.length+' games included','内含 '+release.hall.included_games.length+' 款游戏')}</p>
       </div>
       <div>
         <div class="hub-filters hub-modes" hidden>

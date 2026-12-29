@@ -13,6 +13,9 @@
 .gd-front p {margin:17px 0 25px;max-width:30em}
 .gd-front small {display:block;margin-top:15px;color:var(--muted)}
 .gd-front .hub-device {font-size:14px;color:var(--ink);margin:0 0 18px}
+.gd-verification {margin-top:20px;padding:15px 18px;border:1px solid var(--line);border-radius:var(--radius);color:var(--muted);font-size:15px}
+.gd-verification>summary {font-weight:650;cursor:pointer;color:var(--accent)}
+.gd-verification[open]>summary {margin-bottom:12px}
 .gd-verify {position:relative;margin-top:15px}
 .gd-verify input {position:absolute;width:1px;height:1px;clip-path:inset(50%)}
 .gd-verify label {display:inline-block;padding:10px 16px;border-radius:9px;color:var(--accent);background:var(--surface);border:1px solid var(--line);cursor:pointer;font-weight:650}

@@ -6,6 +6,20 @@ export const sdk = load('sdk.json');
 export const base = 'https://modelscope.cn/datasets/P90RushB/ArkArena-Releases/resolve/master/';
 export const manifest = base + 'env/' + release.version + '/manifest.json';
 export const download = base + release.hall.file;
+
+// Human instructions name the controls in the actually downloadable Hall.
+// When the public release switches launchers, both languages follow its manifest.
+export function hallEntry(t, hall = release.hall) {
+  const parts = hall.executable.split('/');
+  const launcher = parts.pop();
+  const folder = parts.join('/');
+  const branded = launcher === 'AIPlayer.exe';
+  return {
+    launcher, folder,
+    pluginName: branded ? 'AI Player' : 'ArkArena',
+    connectButton: branded ? t('Connect AI Player', '连接 AI Player') : t('Connect ArkArena', '连接 ArkArena')
+  };
+}
 export const git = 'https://github.com/P90-RushB/ArkArena';
 export const sdkGuide = zh => git + '/blob/main/docs/SDK' + (zh ? '.zh-CN' : '') + '.md';
 export const languages = zh => ({

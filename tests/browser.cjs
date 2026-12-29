@@ -127,6 +127,23 @@ async function check(browser) {
         if (path === 'deploy/') {
           assert.ok(await page.locator('a[href*="SKILL.md"]').count());
           assert.equal(await page.locator('#sdk .hub-files[open]').count(),0);
+          const zh = lang === '/zh/';
+          const {hall} = require('../src/releases/hall.json');
+          const launcher = hall.executable.split('/').at(-1);
+          const label = launcher === 'AIPlayer.exe' ? 'AI Player' : 'ArkArena';
+          const install = await page.locator('#install').innerText();
+          assert.ok(install.includes(launcher));
+          assert.ok(install.includes('Godot.exe'));
+          assert.doesNotMatch(install,/verify|checksum|sha-256|校验/i);
+          assert.ok((await page.locator('#connect').innerText()).includes((zh?'连接 ':'Connect ')+label));
+          const workbuddy = page.locator('#connect details').filter({hasText:'WorkBuddy'});
+          await workbuddy.locator('summary').click();
+          assert.match(await workbuddy.innerText(),/Connect WorkBuddy|连接 WorkBuddy/);
+          assert.match(await workbuddy.innerText(),/system tray|系统托盘/);
+          assert.match(await workbuddy.innerText(),/Custom connectors|自定义连接器/);
+          assert.ok(!(await page.locator('.gd-verify label').isVisible()));
+          assert.ok(!(await page.locator('.gd-manual summary').isVisible()));
+          await page.locator('#agent .gd-verification>summary').click();
           assert.ok(await page.locator('.gd-verify label').isVisible());
           await page.locator('#hall-file').setInputFiles({name:'incomplete.zip',mimeType:'application/zip',buffer:Buffer.from('partial')});
           assert.equal(await page.locator('#hall-result').getAttribute('data-state'),'fail');
@@ -142,7 +159,7 @@ async function check(browser) {
           await page.locator('#hall-file').setInputFiles(fixture('abd'));
           await page.locator('#hall-result[data-state="fail"]').waitFor();
           await page.locator('.gd-manual summary').click();
-          await page.locator('[data-copy]').first().click();
+          await page.locator('.gd-manual [data-copy]').click();
           assert.match(await page.evaluate(()=>window.lastCopy), /Get-FileHash/);
           await copySetup(page);
           await page.locator('#sdk .hub-files summary').click();
