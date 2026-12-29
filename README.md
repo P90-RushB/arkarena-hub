@@ -4,7 +4,7 @@ A bilingual static site for aiplayer.party. Browse match screenshots, explore th
 
 ## Game Hall and developer tools
 
-The Windows x64 Game Hall v0.1.6 includes 31 games. You can take a human seat in 21 of them and watch AI matches in all 31. For installation and setup, see the [player guide](https://aiplayer.party/deploy/). The Python SDK is for developers and researchers.
+The Windows x64 Game Hall v0.1.7 includes 31 games. You can take a human seat in 21 of them and watch AI matches in all 31. For installation and setup, see the [player guide](https://aiplayer.party/deploy/). The Python SDK is for developers and researchers.
 
 Extract the entire `AIPlayer-Windows-x64.zip` archive and run `AIPlayer/AIPlayer.exe`. Use the browser to pick a game, configure a room, invite players and check results. A separate game window opens automatically for both human and AI-only rooms. Play, watch and use supported in-game chat in that window. After an AI-only match you can inspect the final position until you close the room in the Hall.
 

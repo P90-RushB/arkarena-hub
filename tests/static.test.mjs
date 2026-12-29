@@ -151,14 +151,14 @@ test('Hall entry copy follows the pinned launcher in both languages',()=>{
 });
 
 test('release files pinned to the published checksums',async()=>{
-  assert.equal(createHash('sha256').update(await read('releases/hall.json')).digest('hex'),'07243a7c2b29fe3df72c5526b46766115e0586911d59b176fc24e6fd89238ffd');
+  assert.equal(createHash('sha256').update(await read('releases/hall.json')).digest('hex'),'2ee5f6ee863023f6a920838e9a4cea4d81f7bd093c6e739c0bdc5d8b824484d4');
   assert.equal(createHash('sha256').update(await read('releases/sdk.json')).digest('hex'),'c1d5464d4bc0616075e9664eae32c49458323a22c141a4cd7799dc92f9f00fac');
-  assert.equal(release.version,'0.1.6');
+  assert.equal(release.version,'0.1.7');
   assert.equal(release.sdk.version,sdk.version);
   assert.deepEqual(release.research_runtimes.map(r=>r.version),['0.1.4','0.1.4']);
-  assert.equal(release.hall.bytes,71987917);
+  assert.equal(release.hall.bytes,72007097);
   assert.equal(release.hall.executable,'AIPlayer/AIPlayer.exe');
-  assert.equal(release.hall.sha256,'04964ba551bc600d0b280c359b5470c4eb02f6ab8398df83fe0ed985de9575c6');
+  assert.equal(release.hall.sha256,'46a94fe877801ea37386eaea58e140bb6d8d4e01d3ce3ca0ce5346f9d49a8d3c');
   assert.deepEqual(release.tasks.map(t=>t.id),release.hall.included_games);
   for(const [id,chat] of Object.entries({mahjong:true,football:true,draw_guess:false,contract_bridge:false})) {
     assert.equal(release.tasks.find(t=>t.id===id).chat,chat,id);

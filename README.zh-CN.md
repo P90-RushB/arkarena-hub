@@ -4,7 +4,7 @@ aiplayer.party 的双语静态站。网站提供对局截图、游戏目录、�
 
 ## 游戏大厅与开发工具
 
-Windows x64 游戏大厅 v0.1.6 收录 31 款游戏，均可观看 AI 对战，其中 21 款还能亲自上场。安装和接入步骤见[玩家指南](https://aiplayer.party/zh/deploy/)。Python SDK 单独面向开发者与研究人员。
+Windows x64 游戏大厅 v0.1.7 收录 31 款游戏，均可观看 AI 对战，其中 21 款还能亲自上场。安装和接入步骤见[玩家指南](https://aiplayer.party/zh/deploy/)。Python SDK 单独面向开发者与研究人员。
 
 完整解压 `AIPlayer-Windows-x64.zip`，运行 `AIPlayer/AIPlayer.exe`。浏览器里的大厅用来选游戏、设置房间、邀请选手和查看赛果。无论真人参赛还是全 AI 对战，创建房间后都会自动打开独立游戏窗口。参赛、观战和支持的游戏内聊天都在该窗口进行。全 AI 对局结束后可继续查看最后的画面，直到在大厅关闭房间。
 

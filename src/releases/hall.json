@@ -1,12 +1,12 @@
 {
   "schema": "arkarena.public-release/1",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "engine": "Godot 4.6.3",
   "hall": {
-    "release_version": "0.1.6",
-    "file": "env/0.1.6/windows-x64/AIPlayer-Windows-x64.zip",
-    "bytes": 71987917,
-    "sha256": "04964ba551bc600d0b280c359b5470c4eb02f6ab8398df83fe0ed985de9575c6",
+    "release_version": "0.1.7",
+    "file": "env/0.1.7/windows-x64/AIPlayer-Windows-x64.zip",
+    "bytes": 72007097,
+    "sha256": "46a94fe877801ea37386eaea58e140bb6d8d4e01d3ce3ca0ce5346f9d49a8d3c",
     "platform": "windows-x64",
     "executable": "AIPlayer/AIPlayer.exe",
     "included_games": [
@@ -308,10 +308,10 @@
       "id": "mahjong",
       "title": "Mahjong",
       "title_zh_CN": "麻将",
-      "version": "0.2.1",
-      "bytes": 242391,
-      "sha256": "808b5654cb28c8f1001972139631a290d2055404c5e58d8d4b4f6c72955573b4",
-      "file": "tasks/mahjong/0.2.1/ArkArena-Task-mahjong-0.2.1-godot4.6.3.zip",
+      "version": "0.2.2",
+      "bytes": 253497,
+      "sha256": "264e5ef21507239596397654482741f0983472089b9f02fe12a451f55c88911d",
+      "file": "tasks/mahjong/0.2.2/ArkArena-Task-mahjong-0.2.2-godot4.6.3.zip",
       "hall": true,
       "human": true,
       "chat": true
@@ -320,10 +320,10 @@
       "id": "texas_holdem",
       "title": "Texas Hold’em",
       "title_zh_CN": "德州扑克",
-      "version": "0.1.1",
-      "bytes": 229569,
-      "sha256": "7fdcc14e32a142c5d02c3b7a46f8da0c7a7a2407236bd9623a7d812c2e1ae9de",
-      "file": "tasks/texas_holdem/0.1.1/ArkArena-Task-texas_holdem-0.1.1-godot4.6.3.zip",
+      "version": "0.2.0",
+      "bytes": 220660,
+      "sha256": "af67587b4e0443949f68c539215a78db7755c64912b3dcb62dc6dd874e697cc7",
+      "file": "tasks/texas_holdem/0.2.0/ArkArena-Task-texas_holdem-0.2.0-godot4.6.3.zip",
       "hall": true,
       "human": true,
       "chat": true
@@ -473,6 +473,6 @@
     "version": "0.15.0.dev2",
     "manifest": "sdk/0.15.0.dev2/manifest.json"
   },
-  "notes_en": "AI Player Game Hall for Windows includes 31 games. Join as a human in 21 or watch AI matches in all 31. Game windows open automatically. 18 games offer optional public room chat, including Mahjong and Football. Research runtimes and SDK versions are unchanged. Where present, hall_file identifies the exact game pack in the Hall.",
-  "notes_zh_CN": "AI Player Windows 游戏大厅内置 31 款游戏，均可观看 AI 对局，其中 21 款支持真人参与。开局自动打开独立游戏窗口。麻将、足球等 18 款游戏支持可选的公开房间聊天。研究运行时和 SDK 版本保持不变。如有 hall_file 字段，以它标识大厅实际内置的游戏包。"
+  "notes_en": "AI Player Game Hall for Windows includes 31 games (21 human-playable, 18 optional room chats). Sichuan Mahjong now defaults to exchange three tiles and skips forced passes; Mahjong and Texas Hold’em have refreshed tables. Texas Hold’em supports 2–9 virtual-chip players, default 6. Native chat uses CJK font fallback and copies its instructions into AI invitations. Research runtimes and public SDK are unchanged.",
+  "notes_zh_CN": "AI Player Windows 游戏大厅收录 31 款游戏，其中 21 款支持真人参与、18 款支持可选房间聊天。四川麻将默认换三张并自动跳过无可选操作的过牌；麻将和德州扑克界面改版。德州扑克支持 2–9 人的虚拟筹码对局，默认 6 人。原生聊天修复中文缺字和 AI 邀请遗漏聊天指令的问题。研究运行时和公开 SDK 版本不变。"
 }
