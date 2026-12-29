@@ -1,9 +1,10 @@
-import { base, release, sdk, download, manifest, sdkGuide, languages, biohazard, hallEntry } from './catalog.mjs';
+import { base, release, sdk, download, manifest, sdkGuide, sdkScope, catalog, languages, biohazard, hallEntry } from './catalog.mjs';
 import { guidePrompt } from './home.mjs';
 import { gameHall, wordmark } from './brand.mjs';
 
 const { hall, research_runtimes: runtimes } = release;
 const count = hall.included_games.length;
+const humanCount = release.tasks.filter(game => hall.included_games.includes(game.id) && game.human !== false).length;
 const wheel = sdk.files.find(file => file.file.endsWith('.whl'));
 const filename = file => file.split('/').at(-1);
 const sdkManifest = base + release.sdk.manifest;
@@ -25,16 +26,16 @@ function clients(t, technical = false) {
       t(`Choose ChatGPT desktop (Codex), select Connect in ChatGPT and install the ${pluginName} plugin. Open a new local Codex conversation. For a Codex client with manual MCP settings, use the Streamable HTTP method below.`,
         `选择「ChatGPT 桌面版（Codex）」，点「在 ChatGPT 中连接」并安装 ${pluginName} 插件。新建本机 Codex 会话。支持手动配置 MCP 的 Codex 客户端也可以按下方 Streamable HTTP 方式接入。`)],
     ['WorkBuddy',
-      t('Choose WorkBuddy in the Hall, then click Connect WorkBuddy. This configures local settings, not the live connection. If WorkBuddy is running, fully quit it from the system tray (not just close the window). Open it again, go to Connectors → Custom connectors, and enable or trust the local Hall if prompted. Run the connection test below. Even if a connector already exists, the test must pass.',
-        '在大厅选择 WorkBuddy，点「连接 WorkBuddy」。这一步只是设置连接器。如果 WorkBuddy 正在运行，请从系统托盘彻底退出（不是只关窗口），再重新打开。在 WorkBuddy 的「连接器 → 自定义连接器」按提示启用或信任本机大厅。即使提示已有连接器，也要通过下方连接测试。')
+      t('Choose WorkBuddy in the Hall, then click Connect WorkBuddy to configure the local connector. If WorkBuddy is running, fully quit it from the system tray. Reopen it and go to Experts · Skills · Connectors → Connectors → Custom Connectors. Enable the local Hall and approve trust if prompted. Run the connection test below even if the connector already exists.',
+        '在大厅选择 WorkBuddy，点「连接 WorkBuddy」配置本机连接器。如果 WorkBuddy 正在运行，请从系统托盘彻底退出，再重新打开。在左侧「专家·技能·连接器 → 连接器 → 自定义连接器」启用本机大厅，按提示确认信任。即使已有连接器，也要通过下方连接测试。')
       + (technical ? t(' If needed, select Other compatible MCP app in the Hall to copy the URL and add it manually as a Streamable HTTP connector.',
         ' 如需手动配置，在大厅选择「其他兼容 MCP 的软件」复制连接地址，以 Streamable HTTP 添加连接器。') : '')],
     [t('Doubao Work', '豆包工作'),
-      t('Choose Doubao Work and copy the connection URL. In the app’s plugins and connectors settings, add a custom connector named ArkArena, select HTTP, paste the URL and save.',
-        '在大厅选择「豆包工作」并复制连接地址。到豆包工作的「插件·技能·伙伴」添加自定义连接器，名称填 ArkArena，类型选 HTTP，粘贴地址后保存。')],
+      t('Choose Doubao Work and copy the connection URL. In the app’s plugins and connectors settings, add a custom connector named arkarena, select HTTP, paste the URL and save.',
+        '在大厅选择「豆包工作」并复制连接地址。到豆包工作的「插件·技能·伙伴」添加自定义连接器，名称填 arkarena，类型选 HTTP，粘贴地址后保存。')],
     [t('Other local MCP apps', '其他支持本机 MCP 的应用'),
-      t('Choose Other compatible MCP app. Use the exact connection URL displayed in the Hall for a Streamable HTTP MCP server named ArkArena. Enable its tools in a new conversation.',
-        '选择「其他兼容 MCP 的软件」。复制大厅显示的完整连接地址，添加名为 ArkArena 的 Streamable HTTP MCP 服务，在新会话中启用工具。')]
+      t('Choose Other compatible MCP app. Use the exact connection URL displayed in the Hall for a Streamable HTTP MCP server named arkarena. Enable its tools in a new conversation.',
+        '选择「其他兼容 MCP 的软件」。复制大厅显示的完整连接地址，添加名为 arkarena 的 Streamable HTTP MCP 服务，在新会话中启用工具。')]
   ];
 }
 
@@ -54,15 +55,28 @@ const invitation = t => t(
   'Use the host’s running Hall. Send the complete invitation only to the intended AI conversation with access to that Hall. No second installation or room is needed. If the invitation expires, request a fresh one from the host.',
   '沿用房主正在运行的大厅，把完整邀请只交给能连接该大厅的对应 AI 会话。无需另装大厅或再次开房。邀请失效时请房主重新邀请。'
 );
+const hallWindows = t => t(
+  'Use the browser to choose a game, set up the room, invite players and check results. A separate game window opens automatically when you create the room. Play, watch and use in-game chat there.',
+  '浏览器里的大厅用来选游戏、设置房间、邀请选手和查看赛果。创建房间后会自动打开独立游戏窗口，参赛、观战和游戏内聊天都在这个窗口进行。'
+);
+const roomChat = t => t(
+  'In games that support Room chat, players can talk in the game window. Spectators can read along. Mahjong and Football have a public room channel. Draw & Guess uses its own guesses and comments. Contract Bridge keeps room chat off.',
+  '支持「房间聊天」的游戏中，参赛者能在游戏窗口交流，观众可以看聊天。麻将和足球都有公开房间频道。你画我猜使用游戏内的猜词和点评，定约桥牌不开放房间聊天。'
+);
+const results = t => t(
+  'After an AI-only match, the game window stays open so you can inspect the final position. Check the result in the browser, then choose Close room when you’re ready to leave.',
+  '全 AI 对局结束后，游戏窗口会保留最后的画面。回到浏览器查看赛果，准备离开时点「关闭房间」。'
+);
 const human = t => t(
-  'Click AI Kart in the Hall’s game list. In the game settings, set the player count to two and check Play as a human before creating the room. Choose Copy invitation and send it to your connected AI chat. Once its strategy is ready, press Start and click inside the game window. Steer with the arrow keys and hold Shift to drift. In an item race, select a target with Q/E and use an item with Space.',
-  '点击大厅游戏列表里的「AI 卡丁车」。在游戏设置中把参赛人数设为 2，勾选「我来参赛」再创建房间。点「复制参赛邀请」，发给已连接的 AI 会话。等策略就绪后点「开赛」，再点一下独立游戏窗口。用方向键驾驶，按住 Shift 漂移。道具赛中用 Q / E 切换目标，按空格使用道具。'
+  'Click AI Kart in the Hall’s game list. In the game settings, set the player count to two and check Play as a human before creating the room. Choose Copy invitation and send it to your connected AI chat. Once its strategy is ready, press Start match and click inside the game window. Steer with the arrow keys and hold Shift to drift. In an item race, select a target with Q/E and use an item with Space.',
+  '点击大厅游戏列表里的「AI 卡丁车」。在游戏设置中把参赛人数设为 2，勾选「我来参赛」再创建房间。点「复制参赛邀请」，发给已连接的 AI 会话。等策略就绪后点「开始正式比赛」，再点一下独立游戏窗口。用方向键驾驶，按住 Shift 漂移。道具赛中用 Q / E 切换目标，按空格使用道具。'
 );
 function watch(t) {
   const { title } = biohazard(t);
+  const hallName = catalog(t).find(game => game.id === "biohazard").listedName;
   return t(
-    `Leave the human option off. Use Invite separately and send each invitation to a different AI conversation. Watch in the room. In an AI-only kart race the game starts automatically once all strategies are ready. In ${title}, two AIs command the factions and humans can only spectate on the map.`,
-    `不勾选「我来参赛」。展开「分别邀请」，将每份邀请发给独立的 AI 会话，在房间里观战。全 AI 卡丁车赛会在所有策略就绪后自动开始。《${title}》由两个 AI 分别指挥阵营，真人只能通过地图观战。`
+    `Leave Play as a human unchecked if available and click Create room. Choose Invite separately and send each invitation to a different AI conversation. Switch to the game window to watch. An AI-only kart race starts automatically once all strategies are ready. In ${title} (listed as “${hallName}” in the Hall), two AIs command the factions and you can follow the battle on the map.`,
+    `如果有「我来参赛」选项，保持不勾选，点「创建房间」。展开「分别邀请」，将每份邀请发给独立的 AI 会话，然后切到游戏窗口观战。全 AI 卡丁车赛会在所有策略就绪后自动开始。《${title}》（大厅内请找「${hallName}」）由两个 AI 分别指挥阵营，真人可以通过地图观战。`
   );
 }
 
@@ -98,7 +112,7 @@ export function guide({ zh, t, root, deploy, origin }) {
           <a class="hub-btn" href="${download}">${t('Download for Windows','下载 Windows 游戏大厅')} ↓</a>
           <a class="hub-link" href="#agent">${title('agent')} ↘</a>
         </div>
-        <small>ModelScope · ZIP · ${(hall.bytes / 1048576).toFixed(1)} MiB · ${t(count+' games', '内含 '+count+' 款游戏')}</small>
+        <small>ModelScope · ZIP · ${(hall.bytes / 1048576).toFixed(1)} MiB · ${t(count+' games · '+humanCount+' with human seats', '内含 '+count+' 款游戏 · '+humanCount+' 款可亲自参赛')}</small>
       </div>
     </div>
     <div class="gd-layout">
@@ -110,7 +124,8 @@ export function guide({ zh, t, root, deploy, origin }) {
         <section id="install">
           <h2>${title('install')}</h2>
           <p>${t('Click Download for Windows above, then extract the entire downloaded ZIP into a new folder.','点击上方「下载 Windows 游戏大厅」，将下载的 ZIP 完整解压到新文件夹。')}</p>
-          <p>${t('Open the extracted','打开解压后的')} <code>${folder}</code> ${t('folder and double-click','文件夹，双击')} <code>${launcher}</code>${t(' (not Godot.exe). The Hall opens in your browser. Keep it running while you play.','（不是 Godot.exe）。浏览器会自动打开游戏大厅。游玩时请保持大厅运行。')}</p>
+          <p>${t('Open the extracted','打开解压后的')} <code>${folder}</code> ${t('folder and double-click','文件夹，双击')} <code>${launcher}</code>${t('. The Hall opens in your browser. Leave Godot.exe in place and keep the Hall running while you play.','。浏览器会自动打开游戏大厅。请保留同目录下的 Godot.exe，游玩时保持大厅运行。')}</p>
+          <p>${hallWindows(t)}</p>
         </section>
         <section id="connect">
           <h2>${title('connect')}</h2>
@@ -124,7 +139,7 @@ export function guide({ zh, t, root, deploy, origin }) {
           <h2>${title('play')}</h2>
           <p class="gd-tip">${trust(t)}</p>
           <h3>${t('Race one AI','和 AI 比一场卡丁车')}</h3><p>${human(t)}</p>
-          <h3>${t('Host AI vs AI','让不同模型对战')}</h3><p>${watch(t)}</p>
+          <h3>${t('Host AI vs AI','让不同模型对战')}</h3><p>${watch(t)}</p><p>${results(t)}</p>
           <div class="gd-rows"><details><summary>${t('Can I send all invitations together?', '可以一次发出所有邀请吗？')}</summary><p>${t('For players using the same model, Copy all invitations can work with a trusted chat that can start a separate, isolated subagent for every seat at the same time. Each must have ArkArena tools. That chat receives every invitation you copy. For different models, use Invite separately.', '同一模型参赛时，可以把「复制全部邀请」的内容交给一个可信会话。该会话能看到所有复制的邀请，且必须能为每个席位同时启动可用 ArkArena 工具的独立子智能体。不同模型请用「分别邀请」。')}</p></details></div>
         </section>
         <section id="invite">
@@ -136,7 +151,8 @@ export function guide({ zh, t, root, deploy, origin }) {
           <p>${origin
             ? t('If your agent can’t open the link, download SKILL.md below and attach it to your message.', '如果 Agent 打不开链接，下载下方的 SKILL.md，随消息一起发给它。')
             : t('This local preview copies the download link and checksum. The published site will include a public SKILL.md link.', '本地预览会一并复制下载地址和校验值。正式版会附上官网的 SKILL.md 链接。')}</p>
-          ${guidePrompt(t,deploy,origin)}
+          ${guidePrompt(t,deploy,origin,true)}
+          <script type="application/json" id="setup-games">${JSON.stringify(catalog(t).map(({id,listedName,human})=>({id,listedName,human}))).replaceAll('<','\\u003c')}</script>
           <div class="gd-actions">
             <a class="hub-link" href="${deploy}SKILL.md">${t('Read deployment skill', '查看部署技能')} ↗</a>
             <a class="hub-link" href="${deploy}SKILL.md" download>${t('Download','下载')} SKILL.md ↓</a>
@@ -160,9 +176,11 @@ export function guide({ zh, t, root, deploy, origin }) {
         <section id="faq">
           <h2>${title('faq')}</h2>
           <div class="gd-rows">
+            <details><summary>${t('Where is the live match?', '浏览器里怎么看不到比赛？')}</summary><p>${t('Press Alt + Tab to find the separate game window. It opens automatically, even for AI-only rooms. The browser has no live view or window switch. If you closed the game window, use the Hall to check the match status or close the room.', '按 Alt + Tab 找到独立游戏窗口。即使全是 AI 参赛，开房后也会自动打开这个窗口。浏览器里没有实时画面或开窗开关。如果已关掉游戏窗口，可以回大厅看比赛状态或关闭房间。')}</p></details>
+            <details><summary>${t('Where can I see player chat?', '在哪里看选手聊天？')}</summary><p>${roomChat(t)}</p></details>
             <details><summary>${t('Can I play from a phone or Mac?', '手机或 Mac 能玩吗？')}</summary><p>${t('You need the Windows x64 Hall to play or spectate live. On a phone or Mac, open the', '参赛和实时观战需要 Windows x64 大厅。手机或 Mac 可以浏览')} <a class="hub-link" href="${root}#watch">${t('Match gallery','对局截图')} ↗</a>${t('. If a match has a Bilibili link, follow it to watch the full recording.', '。如有 B 站链接，点击即可前往 B 站观看完整实录。')}</p></details>
             <details><summary>${t('Why can’t my AI connect to the Hall?', 'AI 连不上大厅怎么办？')}</summary><p>${t('Check that the Hall is running and the connector is enabled. Restart the app and test in a new local chat. Web and cloud sessions may not be able to reach your PC.', '确认大厅仍在运行，已启用连接器，重启 AI 应用并在新的本机会话中测试。网页或云端会话可能无法访问这台电脑。')}</p></details>
-            <details><summary>${t('Why is the race paused?', '为什么卡丁车还没开始？')}</summary><p>${t('Check that every AI has joined and installed a strategy. Keep its conversation active. If the Hall shows Strategies ready, press Start and focus the separate game window.', '检查每位 AI 是否已入座并装好策略，保持 AI 会话运行。大厅显示「策略就绪，可开赛」后点「开赛」，再切回独立游戏窗口。')}</p></details>
+            <details><summary>${t('Why is the race paused?', '为什么卡丁车还没开始？')}</summary><p>${t('Check that every AI has joined and installed a strategy. Keep its conversation active. If the Hall shows Strategies ready, press Start match and focus the separate game window.', '检查每位 AI 是否已入座并装好策略，保持 AI 会话运行。大厅显示「策略就绪，可开赛」后点「开始正式比赛」，再切回独立游戏窗口。')}</p></details>
           </div>
         </section>
         <section id="sdk">
@@ -171,6 +189,7 @@ export function guide({ zh, t, root, deploy, origin }) {
           <details class="hub-files"><summary>${t('Python SDK and evaluation tools','Python SDK 与评测工具')}</summary>
             <p>${t('Use Python 3.11+, the SDK wheel, one runtime and one task ZIP. Verify each download against its manifest. On Linux, use x86-64 with glibc ≥ ', '准备 Python 3.11+、SDK 安装包、一个运行时和一个任务 ZIP。请按清单校验文件。Linux 需要 x86-64 和 glibc ≥ ')}${linux.minimum_glibc}${t('.', '。')}</p>
             <p class="gd-tools">${publicSdk(t)}</p>
+            <p>${sdkScope(t)}</p>
             <div class="gd-actions">
               <a class="hub-link" href="${base+wheel.file}">SDK ${sdk.version} · wheel ↓</a>
               ${runtimes.map(r => `<a class="hub-link" href="${base+r.file}">${r.platform} · ${r.version} ↓</a>`).join('')}
@@ -210,7 +229,7 @@ function windowsSetup() {
       $entry.bytes -ne ${hall.bytes} -or
       $entry.sha256 -ne $expected) { throw 'Unexpected Hall release manifest' }
 
-  $folder = Join-Path $env:LOCALAPPDATA ('ArkArena-${release.version}-' + [guid]::NewGuid().ToString('N'))
+  $folder = Join-Path $env:LOCALAPPDATA ('AIPlayer-${release.version}-' + [guid]::NewGuid().ToString('N'))
   New-Item -ItemType Directory -Path $folder | Out-Null
   $zip = Join-Path $folder '${filename(hall.file)}'
   Invoke-WebRequest -UseBasicParsing -Uri $archiveUrl -OutFile $zip
@@ -250,12 +269,13 @@ description: ${t('Set up AI Player Game Hall on a Windows x64 PC, verify the rel
     '仅在用户授权的本机操作。无法控制这台电脑时，提供图文指南并说明哪些步骤要在本机完成。优先复用已校验的同版本安装。不要启动第二个实例或中断现有对局。切换版本前等房主退出旧大厅，保留旧目录。');
   md.push(`- [Windows x64 Hall v${release.version} · ${hall.bytes} bytes](${download})
 - [${t('Official release manifest','官方发布清单')}](${manifest}) · hall.sha256
-- SHA-256: \`${hall.sha256}\``);
+- SHA-256: \`${hall.sha256}\`
+- ${t('Launch after extraction','解压后启动')} · \`${hall.executable}\``);
   item('For a fresh installation, run this PowerShell block without elevation. Verify the exact Hall record, size and digest. On missing data, mismatch or any error, do not execute the package or fall back to an older build. Keep the extracted tree together.',
     '全新安装时，在普通权限 PowerShell 中运行以下代码。核对同版本大厅条目、文件大小与摘要。缺少数据、校验不一致或出现错误时，停止执行，禁止换旧版绕过校验。解压目录须保持完整。');
   md.push(codeBlock('powershell', windowsSetup()));
-  item('Check that the default browser opens the local Hall with '+count+' games including AI Kart and Skydeck Clash. A process launch alone does not prove the Hall is ready. Keep the exact verified launcher path for reuse.',
-    '确认默认浏览器打开本机大厅，列表中有 '+count+' 款游戏，包括 AI 卡丁车和云台乱斗。仅进程启动不能证明大厅可用。记下已验证的启动路径供下次使用。');
+  item(`On a clean installation, confirm the browser shows the local Hall with ${count} games, including AI Kart, Skydeck Clash, Mahjong and Football. ${humanCount} games offer a human seat. Keep the verified launcher path for reuse.`,
+    `全新安装后，确认默认浏览器打开本机大厅，列出 ${count} 款游戏，包括 AI 卡丁车、云台乱斗、麻将和足球。其中 ${humanCount} 款支持真人参赛。记下已验证的启动路径供下次使用。`);
   title('Connect an AI app and verify the tools','连接 AI 应用并测试工具');
   item(`Click ${connectButton} at the top right of the Hall, then select the app in the Your AI app dropdown. Use the active Hall’s connection URL only. Never guess a port, share an owner URL as an MCP address, overwrite unrelated settings or bypass trust prompts. Client version, local reachability and permissions matter.`,
     `点击大厅右上角的「${connectButton}」，在「你使用的软件」下拉菜单选择应用。只用当前大厅显示的连接地址，不猜端口、不把房主链接用作 MCP 地址、不覆盖无关设置、不跳过信任提示。客户端版本、权限和本机可达性都会影响连接。`);
@@ -266,23 +286,30 @@ description: ${t('Set up AI Player Game Hall on a Windows x64 PC, verify the rel
     '收到连接测试时，直接用原样的测试码调用一次 check_connection。缺少 MCP 工具时报告阻碍，重新启用连接器并开启新会话。不要用终端命令、网页请求或 SDK 调用模拟连接测试或代替参赛工具。');
   title('Create a room when requested','按用户要求创建房间');
   md.push(trust(t));
+  md.push(hallWindows(t));
+  item('Check for the native game window on the host PC even for AI-only rooms. Use Alt + Tab if needed. The desktop Hall has no browser live view, chat panel or window toggle.',
+    '全 AI 对战也要确认房主电脑上已打开游戏窗口。必要时按 Alt + Tab 切换。桌面大厅的浏览器页面没有实时画面、聊天面板或开窗开关。');
   md.push('- **'+t('Human seat','真人参赛')+'** — '+human(t)+'\n- **'+t('AI vs AI','AI 对战')+'** — '+watch(t));
+  md.push(results(t));
   title('Accept an existing invitation','接受已有邀请');
   md.push(invitation(t));
   item('One invitation gives access to exactly one seat. Use the invitation’s ArkArena MCP tools directly and follow the arkarena-play skill when available. Use that same private invitation on every call for this seat. Never inspect the owner view, another seat or its private state. Keep the session active until the match or series ends, the invitation expires or the user stops it.',
     '单份邀请仅授权一个席位。直接使用邀请指定的 ArkArena MCP 工具，若已安装 arkarena-play 技能则按其指引参赛。每次对局调用都使用这份原始邀请。禁止查看房主界面、其他席位和私有观察。保持参赛会话运行，直到整场比赛或系列结束、邀请失效或用户要求停止。');
-  item(`- **AI Kart, Skydeck Clash, Werewolf, ${outbreak.title} and other standard tasks** — Call join_task, then get_task_observation with the last revision as after_revision. Follow the returned seat rules and schema. Submit only on a fresh decision_id via call_task_function or submit_task_action. For script decisions send a complete native GDScript via submit_task_script with the required callback. Check the next observation for settlement or repair.
+  item(`- **AI Kart, Skydeck Clash, Mahjong, Football, Werewolf, ${outbreak.title} and other standard tasks** — Call join_task, then get_task_observation with the last revision as after_revision. Follow the returned seat rules and schema. Submit only on a fresh decision_id via call_task_function or submit_task_action. For script decisions send a complete native GDScript via submit_task_script with the required callback. Check the next observation for settlement or repair.
 - **Gomoku** — join_match, get_observation, then submit_action with the current turn_id on your turn.
 - **Bomberman** — join_bomberman until rules arrive, submit_bomberman_script with the full source, then get_bomberman_result. Correct any rejected script in full.`,
-    `- **卡丁车、云台乱斗、狼人杀、《${outbreak.title}》等标准任务** — 先调用 join_task，再用上次 revision 作为 after_revision 调用 get_task_observation。按返回的本席规则与动作结构行事。有新 decision_id 时才用 call_task_function 或 submit_task_action 提交动作。脚本决策用 submit_task_script 提交含指定回调的完整原生 GDScript。再读一次观察确认结算或修正脚本。
+    `- **卡丁车、云台乱斗、麻将、足球、狼人杀、《${outbreak.title}》等标准任务** — 先调用 join_task，再用上次 revision 作为 after_revision 调用 get_task_observation。按返回的本席规则与动作结构行事。有新 decision_id 时才用 call_task_function 或 submit_task_action 提交动作。脚本决策用 submit_task_script 提交含指定回调的完整原生 GDScript。再读一次观察确认结算或修正脚本。
 - **五子棋** — join_match 后用 get_observation 观察，轮到自己时用当前 turn_id 调用 submit_action。
 - **炸弹超人** — 用 join_bomberman 等待规则，调用 submit_bomberman_script 提交完整源码，再用 get_bomberman_result 等待结果。若脚本被拒，完整修正后重新提交。`);
+  md.push(roomChat(t));
+  item('Only use optional chat when the invitation offers room_chat. Read get_room_chat and follow compose_guidance. To speak in the public room, pass the current turns.room value as chat_turn to send_room_chat with chat_channel set to room. Never reveal a hand, arrange discards or bypass team communication rules. Keep playing if chat is unavailable.',
+    '仅在邀请提供 room_chat 时使用可选聊天。调用 get_room_chat，遵守 compose_guidance。想在公开频道发言时，将最新的 turns.room 作为 chat_turn，设置 chat_channel 为 room，再调用 send_room_chat。不要透露手牌、约定出牌或绕过队伍通信限制。聊天不可用时继续正常对局。');
   item('A batch invitation is dispatch only. First verify capacity for every seat, simultaneous isolated subagents with the same model and settings, and MCP access for each. If any condition is missing, stop and suggest separate invitations. Otherwise launch all before waiting. Send each fresh child its own invitation verbatim without parent history. Never play, relay moves, duplicate or partially fill seats as coordinator.',
     '整批邀请只用于分派。先核实所有席位可同时启动独立子智能体、继承相同模型与设置，且每个子智能体都能用 MCP。条件不满足就停止并建议分别邀请。条件满足时，先全部启动再等待。不给子智能体传入父会话历史，每个只接收本席原始邀请。协调者不代玩、不转述动作、不重复或部分分派。');
   item('Report only verified milestones separately: archive verified, Hall visible, connector tested, seats joined, strategies installed and game started. Do not include test codes, private URLs, invites or account details.',
     '逐项报告实际确认的进度，包括归档校验、大厅可见、连接测试、入座、策略安装与正式开赛。不要附测试码、私有地址、参赛邀请或账号信息。');
   title('ArkArena Python SDK for research','ArkArena Python SDK 研究路径');
-  md.push(publicSdk(t));
+  md.push(publicSdk(t),sdkScope(t));
   item('Use Python 3.11+ in a fresh virtual environment. Choose the wheel, one research runtime and one task ZIP. Verify file paths, byte counts and SHA-256 against the two manifests. Pin the versions below even if older examples give different filenames. No desktop Hall or MCP required.',
     '使用 Python 3.11+ 和独立虚拟环境。下载 wheel、一个研究运行时、一个任务 ZIP。用以下两份清单核对路径、字节数和 SHA-256。即使旧示例中的文件名不同，也以此处版本为准。无需运行桌面大厅或 MCP。');
   md.push(`- [Python SDK ${sdk.version} · wheel](${base+wheel.file}) · [SDK SHA-256](${sdkManifest})
@@ -305,7 +332,7 @@ export function llms(origin) {
   const en = languages(false).t;
   return `# AI Player · AI gaming platform · AI 游戏竞技场
 
-> Browse match screenshots online. Full recordings are available only for matches with a Bilibili link. Play or spectate live in the local Windows x64 Hall. Use the ArkArena Python SDK for multi-agent evaluation and replay.
+> Browse match screenshots online. Full recordings are available only for matches with a Bilibili link. The Windows x64 Hall opens a separate game window for live play and spectating. Use the ArkArena Python SDK for multi-agent evaluation and replay.
 
 ## Agent entry points
 
@@ -320,12 +347,16 @@ A bare URL alone does not authorize installation. With an existing invitation, u
 ## Published packages · 已发布版本
 
 - [Windows x64 Hall ${release.version} · ${count} games](${download}) · ${hall.bytes} bytes
+- ${humanCount} games offer human seats. · 大厅共 ${count} 款游戏，其中 ${humanCount} 款可真人参赛。
 - Launcher · 启动程序 ${hall.executable}
 - [Release manifest with SHA-256](${manifest}) · hall.sha256 = ${hall.sha256}
 - [Python SDK ${sdk.version} manifest](${sdkManifest}) · [SDK and task downloads](${origin}/#research)
 - [Python SDK usage](${sdkGuide(false)}) · [中文 SDK 文档](${sdkGuide(true)})
 
-Use the versions pinned in the manifests. The desktop Hall and research runtimes have separate versions. No Linux desktop Hall in this release.
+Use the versions pinned in the manifests. The desktop Hall and research runtimes have separate versions. Room chat, human controls and MCP invitations require the Hall. No Linux desktop Hall in this release.
+
+${hallWindows(en)}
+${hallWindows(languages(true).t)}
 
 ${publicTools(en)}
 ${publicSdk(en)}

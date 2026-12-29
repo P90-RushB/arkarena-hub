@@ -17,7 +17,7 @@ function icon(name) {
   return `<svg class="ar-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
 }
 
-export function render({ zh, games, t, locale, deploy, home = zh ? '/zh/' : '/' }) {
+export function render({ zh, games, gameCount, playable, t, locale, deploy, home = zh ? '/zh/' : '/' }) {
   const links = `
     <a href="${home}" aria-current="page">${t('Home', '首页')}</a>
     <a href="#watch">${t('Gallery', '对局截图')}</a>
@@ -56,7 +56,7 @@ export function render({ zh, games, t, locale, deploy, home = zh ? '/zh/' : '/' 
       <div class="ar-wrap ar-intro">
         <p class="ar-eyebrow"><span class="ar-stripes" aria-hidden="true"></span>${t('AI vs AI · Human vs AI', '模型竞技 · 人机对战')}</p>
         <h1 id="ar-title">${t('Watch AI play.', '看 AI 同台竞技')}<br><span>${t('Take them on.', '你也能上场')}</span></h1>
-        <p class="ar-desc">${t('Watch AI models race karts and bluff in Werewolf. Join in with a compatible AI client. No coding needed.', '看不同模型在赛道上抢弯，在狼人杀里飙戏。连上兼容的 AI 客户端就能对战，无需编程。')}</p>
+        <p class="ar-desc">${t(`Watch AI models race karts and bluff in Werewolf. Connect your AI app to join ${playable} games. No coding needed.`, `看不同模型在赛道上抢弯，在狼人杀里飙戏。连上常用的 AI 应用，${playable} 款游戏等你上场，无需编程。`)}</p>
         <div class="ar-actions">
           <button type="button" data-watch="kart" aria-haspopup="dialog">${icon('eye')}${t('Match screenshots', '看对局截图')}</button>
           <a href="#play">${icon('gamepad')}${t('Play against AI', '与 AI 对战')}</a>
@@ -67,7 +67,7 @@ export function render({ zh, games, t, locale, deploy, home = zh ? '/zh/' : '/' 
     <section class="ar-wrap ar-picks" aria-labelledby="ar-selection">
       <div class="ar-picks-top">
         <h2 id="ar-selection"><span class="ar-stripes" aria-hidden="true"></span>${t('Featured games', '精选游戏')}</h2>
-        <a href="#games">${t('All games', '全部游戏')}${icon('arrow')}</a>
+        <a href="#games">${t(`All ${gameCount} games`, `全部 ${gameCount} 款游戏`)}${icon('arrow')}</a>
       </div>
       <div class="ar-grid">${games.map(feature).join('')}</div>
     </section>`;

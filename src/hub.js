@@ -2,9 +2,30 @@ const zh = document.documentElement.lang === 'zh-CN';
 const t = (en, cn) => zh ? cn : en;
 const $ = selector => document.querySelector(selector);
 
+function matchGoal(game,spectate) {
+  if (game.id === 'kart') return spectate
+    ? t('Help me set up a match between two AIs in AI Kart. I want to watch.',
+      '请带我开一局双人 AI 卡丁车，两席都由 AI 参赛，我来观战。')
+    : t('Help me race one AI in AI Kart.', '带我开一局双人 AI 卡丁车，我要亲自参赛。');
+  return spectate
+    ? t('Help me set up an AI-only match of “'+game.listedName+'” and watch it in the game window.',
+      '我想在游戏窗口里观看「'+game.listedName+'」的 AI 对战，请帮我开一个纯 AI 房间。')
+    : t('Help me join “'+game.listedName+'” as a human player with AI opponents.',
+      '请带我在「'+game.listedName+'」里开房，我要亲自上场和 AI 一起玩。');
+}
+
 const guide = $('.gd-wrap');
 if (guide) {
   const languages = document.querySelectorAll('.gd-bar [hreflang], .hub-footer [hreflang]');
+  // Only a known game and valid seat choice may affect the copied agent request.
+  const params = new URLSearchParams(location.search);
+  const games = JSON.parse($('#setup-games')?.textContent || '[]');
+  const game = games.find(g => g.id === params.get('game'));
+  const mode = params.get('mode');
+  if (game && (mode === 'watch' || (mode === 'play' && game.human))) {
+    $('[data-plan]').textContent = matchGoal(game,mode === 'watch');
+    for (const link of languages) link.search = new URLSearchParams({game:game.id,mode});
+  }
   function syncLanguageLinks() {
     const section = document.getElementById(location.hash.slice(1));
     for (const link of languages) link.hash = section?.matches('.gd-content section') ? location.hash : '';
@@ -74,54 +95,80 @@ if ($('#hub-data')) {
   const body = $('.hub-modal-body');
   const search = $('.hub-search input');
   const filters = [...document.querySelectorAll('[data-filter]')];
-  const tiles = [...document.querySelectorAll('.hub-game')];
+  const genre = $('#hub-genre');
+  const reset = $('#hub-reset');
   let filter = 'released';
-  const normalize = value => value.toLowerCase().replace(/[\s_]+/g,'');
+  const normalize = value => value.normalize('NFKC').toLowerCase().replace(/[\s_'’&·-]+/g,'');
+  const tiles = [...document.querySelectorAll('.hub-game')].map(tile => {
+    const game = games.find(g => g.id === tile.dataset.detail);
+    const mode = game.human ? '真人可参赛 Play vs AI' : '仅观战 Spectate only Watch only';
+    const fields = [game.id,game.title,game.full,game.listedName,game.genre,game.categoryName,game.task,mode,
+      ...game.searchNames,game.chat ? '房间聊天 Room chat' : ''];
+    return {tile,game,keywords:fields.map(normalize)};
+  });
   function update() {
     const query = normalize(search.value);
     let count = 0;
-    for (const button of filters) button.setAttribute('aria-pressed', !query && button.dataset.filter === filter);
-    for (const tile of tiles) {
-      const g = games.find(g => g.id === tile.dataset.detail);
-      const mode = !g.version ? '开发中 in development' : g.human ? '真人可参赛 play vs AI' : '仅观战 spectate only watch only';
-      const fields = [g.id,g.title,g.full,g.listedName,g.genre,g.task,mode];
-      tile.hidden = query ? !fields.some(value => value && normalize(value).includes(query)) : tile.dataset.release !== filter;
+    for (const button of filters) button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
+    for (const {tile,game,keywords} of tiles) {
+      const eligible = filter === 'released' || (filter === 'chat' ? game.chat : filter === 'human' ? game.human : !game.human);
+      tile.hidden = !eligible || (genre.value && genre.value !== game.category) ||
+        !keywords.some(name => name.includes(query));
       if (!tile.hidden) count++;
     }
-    $('#hub-results').textContent = query ?
-      (count ? t(count+' results across both lists', '在全部游戏中找到 '+count+' 款') : t('No matches. Try another name or clear the search.', '没有匹配的游戏，试试其他名称或清空搜索。')) :
-      filter === 'preview' ? t('Selected previews, not included in the public Hall.', '仅展示部分开发中的游戏，公开版大厅暂未收录。') : '';
+    const active = Boolean(query || genre.value || filter !== 'released');
+    reset.hidden = !active;
+    $('#hub-results').textContent = !active ? '' : count
+      ? t(count === 1 ? '1 game found' : count+' games found', '找到 '+count+' 款游戏')
+      : t('No games match these filters.', '没有符合当前筛选条件的游戏。');
   }
   search.addEventListener('input',update);
+  genre.addEventListener('change',update);
   filters.forEach(b => b.addEventListener('click', () => {
     filter = b.dataset.filter;
-    search.value = '';
     update();
   }));
+  reset.addEventListener('click', () => {
+    filter = 'released';
+    search.value = '';
+    genre.value = '';
+    update();
+    search.focus({preventScroll:true});
+  });
+  $('.hub-library').hidden = false;
   update();
 
   const modes = [...document.querySelectorAll('[data-mode]')];
   const step = $('.hub-steps li:last-child');
   const defaultStep = step.querySelector('p').textContent;
+  const plan = $('[data-plan]');
+  const kart = games.find(g => g.id === 'kart');
+  const guides = [...document.querySelectorAll('a[href]')].filter(link =>
+    link.origin === location.origin && link.pathname === (zh ? '/zh/deploy/' : '/deploy/'));
   let selectedGame;
   function showSteps(spectate, game) {
     selectedGame = game;
     for (const control of modes) control.setAttribute('aria-pressed', String((control.dataset.mode === 'watch') === spectate));
     $('#play-title').textContent = spectate ? t('Watch AI vs AI','看 AI 同台对战') : t('Your turn to play','和 AI 开一局');
-    step.querySelector('h3').textContent = game?.title || (spectate ? t('Invite the AI players','邀请 AI 选手') : t('Pick your seat','选座，发出邀请'));
-    const choose = game ? t('Choose '+game.listedName+' in the Hall. ', '在大厅选择「'+game.listedName+'」。') : '';
+    step.querySelector('h3').textContent = game?.title || (spectate ? t('Invite the AI players','邀请 AI 选手') : t('Invite a rival','选座，发出邀请'));
+    const choose = game ? t('Choose “'+game.listedName+'”. ', '选择「'+game.listedName+'」。') : '';
+    const invite = t('Click Create room and send each invitation to a separate AI conversation. ',
+      '点「创建房间」，把每份邀请分别发到独立的 AI 会话。');
     let instructions = defaultStep;
-    if (spectate && game && !game.human) {
-      instructions = t('Create a room. Send each of the two seat invitations to a separate AI chat and watch the factions on the map.',
-        '建房后，分别把两个席位的邀请发到两个独立的 AI 会话，在地图上观看双方对抗。');
-    } else if (spectate) {
-      instructions = t('Leave Play as a human unchecked, create a room and send each invitation to a separate AI chat. Watch in the room.',
-        '不勾选「我来参赛」，创建房间。把每个席位的邀请分别发给独立的 AI 会话，在房间里观战。');
-    } else if (game) {
-      instructions = t('Select Play as a human, create a room and invite a separate AI chat for each other seat.',
-        '勾选「我来参赛」再建房，将其余席位的邀请分别发给独立的 AI 会话。');
+    if (spectate) {
+      const seat = game && !game.human ? '' : t('Leave Play as a human unchecked. ', '不勾选「我来参赛」。');
+      instructions = choose + seat + invite + t('Watch in the separate game window. The result appears in the Hall.',
+        '在弹出的独立游戏窗口里观战，回大厅查看赛果。');
+    } else if (game && game.id !== 'kart') {
+      instructions = choose + t('Select Play as a human. ', '勾选「我来参赛」。') + invite +
+        t('Play in the game window and click Start match if prompted.', '在弹出的游戏窗口里操作，若提示确认开赛，点「开始正式比赛」。');
     }
-    step.querySelector('p').textContent = choose + instructions;
+    step.querySelector('p').textContent = instructions;
+    const target = game || kart;
+    plan.textContent = matchGoal(target,spectate);
+    for (const link of guides) link.search = new URLSearchParams({
+      game:target.id, mode:spectate ? 'watch' : 'play'
+    });
   }
   $('.hub-modes').hidden = false;
   for (const control of modes) control.addEventListener('click', () => {
@@ -176,30 +223,47 @@ if ($('#hub-data')) {
     show(content);
   }
   function detail(id) {
-    const g = games.find(x => x.id === id);
+    const game = games.find(g => g.id === id);
+    if (!game) return;
     const panel = document.createElement('div');
-    panel.innerHTML = '<img class="hub-cover" alt=""><div class="hub-caption"><small></small><h2 id="hub-modal-title"></h2><p></p><div class="hub-links"></div></div>';
-    panel.querySelector('img').src = g.art;
-    panel.querySelector('small').textContent = g.genre+' · '+(g.version
-      ? 'v'+g.version+' · '+(g.human?t('Human seat available','真人可参赛'):t('AI vs AI · Spectate only','双 AI 对战 · 真人仅观战'))
-      : t('In development · Unavailable in the public Hall','开发中 · 公开大厅暂未收录'));
-    panel.querySelector('h2').textContent = g.full;
-    panel.querySelector('p').textContent = g.desc;
+    panel.innerHTML = '<img class="hub-cover" alt=""><div class="hub-caption"><small></small><h2 id="hub-modal-title"></h2><p></p><p class="hub-room"></p><div class="hub-links"></div></div>';
+    panel.querySelector('img').src = game.art;
+    panel.querySelector('small').textContent = [game.genre,t(game.seats+' seats',game.seats+' 席'),
+      game.human ? t('Human seat available','真人可参赛') : t('AI vs AI · Watch only','AI 对战 · 真人仅观战'),
+      'v'+game.version].join(' · ');
+    panel.querySelector('h2').textContent = game.full;
+    panel.querySelector('p').textContent = game.desc;
+    const info = panel.querySelector('.hub-room');
+    const notes = [];
+    if (game.listedName !== game.full) {
+      notes.push(t('Listed as “'+game.listedName+'” in the Hall.', '大厅内请找「'+game.listedName+'」。'));
+    }
+    if (game.chat) {
+      notes.push(game.human
+        ? t('Room chat is available in the game window. Players can speak and spectators can read along.',
+          '支持房间聊天。参赛者可在游戏窗口内发言，观众只读。')
+        : t('If AI players choose to chat, you can read their messages in the game window.',
+          '支持房间聊天。AI 选手发言时，你可以在游戏窗口里看到对话。'));
+    }
+    info.textContent = notes.join(zh ? '' : ' ');
     const links = panel.querySelector('.hub-links');
-    if (matches.some(m=>m.id === id)) button(links,t('View screenshot','查看对局截图'),'watch',id,true);
-    const link = document.createElement('a');
-    link.href = g.version ? '#play' : '#games';
-    link.className = 'hub-link';
-    link.textContent = !g.version ? t('See released games','查看已发布游戏') : g.human ? t('Play in the Hall','去大厅参赛') : t('Watch in the Hall','去大厅观战');
-    link.addEventListener('click', event => {
-      event.preventDefault();
-      if (g.version) showSteps(!g.human,g);
-      else filters[0].click();
-      history.replaceState(null,'',link.hash);
-      dialog.close();
-      $(link.hash).scrollIntoView();
-    });
-    links.append(link);
+    function setupLink(spectate) {
+      const link = document.createElement('a');
+      link.href = '#play';
+      link.className = !spectate || !game.human ? 'hub-btn' : 'hub-link';
+      link.textContent = spectate ? t('Watch in the Hall','去大厅观战') : t('Play in the Hall','去大厅参赛');
+      link.addEventListener('click', event => {
+        event.preventDefault();
+        showSteps(spectate,game);
+        history.replaceState(null,'',link.hash);
+        dialog.close();
+        $(link.hash).scrollIntoView();
+      });
+      links.append(link);
+    }
+    if (game.human) setupLink(false);
+    setupLink(true);
+    if (matches.some(m=>m.id === id)) button(links,t('View screenshot','查看对局截图'),'watch',id);
     if (document.getElementById('cast-'+id)) button(links,t('View full artwork','查看完整插画'), 'cast',id);
     show(panel);
   }

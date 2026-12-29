@@ -63,7 +63,8 @@ button {background:none;padding:0;border:0}
 .hub-steps p {font-size:15px;margin-top:4px}
 .hub-steps+.hub-link {margin-left:50px}
 .hub-grid {grid-template-columns:repeat(5,minmax(0,1fr))}
-.hub-game {display:flex;flex-direction:column;align-items:stretch}
+.hub-game {position:relative;display:flex;flex-direction:column;align-items:stretch}
+.hub-chat {position:absolute;top:9px;right:9px;width:29px;height:29px;display:grid;place-items:center;border:1px solid #fff5;border-radius:9px;background:#091023db;color:#fff}
 .hub-game strong,.hub-game span {display:block;margin:13px 14px 0}
 .hub-game strong {text-wrap:balance}
 .hub-game span {margin:4px 14px 14px;font-size:13px}
@@ -71,10 +72,15 @@ button {background:none;padding:0;border:0}
 .hub-filters button {padding:8px 17px;font-size:15px;font-weight:650;color:var(--muted);border-radius:min(var(--radius),8px)}
 .hub-filters button[aria-pressed=true] {background:var(--accent);color:var(--on-accent)}
 .hub-search {padding-inline:15px;gap:10px;color:var(--muted)}
+.hub-library {display:grid;grid-template-columns:auto minmax(165px,.7fr) minmax(200px,1fr);gap:12px}
+.hub-library button {white-space:nowrap}
+.hub-library select {font:inherit;min-width:0;padding:10px 12px;min-height:49px;border:1px solid var(--line);border-radius:min(var(--radius),12px);background:var(--surface);color:var(--ink);cursor:pointer}
+.hub-library .hub-search {min-width:0}
 .hub-search:focus-within {border-color:var(--accent)}
 .hub-search input {min-width:0;flex:1;font-size:16px;background:none;border:0;padding:0;outline:0;height:39px;color:var(--ink)}
 .hub-search input::placeholder {color:var(--muted)}
-#hub-results {margin:-5px 0 18px}
+.hub-feedback {display:flex;flex-wrap:wrap;gap:0 16px;align-items:center}
+#hub-results,.hub-feedback button {margin:-6px 0 18px;font-size:14px}
 .hub-prompt {padding:20px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius)}
 .hub-prompt p {font-size:15px;margin-bottom:12px;overflow-wrap:anywhere;white-space:pre-line}
 .hub-prompt details {font-size:14px;margin-bottom:12px}
@@ -100,6 +106,8 @@ button {background:none;padding:0;border:0}
 .hub-caption small {display:block;margin:0 0 10px}
 .hub-caption h2 {font-size:clamp(21px,2vw,29px)}
 .hub-caption p {font-size:15px}
+.hub-caption .hub-room:not(:empty) {margin:-7px 0 23px;border-left:2px solid var(--accent);padding-left:12px;font-size:14px}
+.hub-room:empty {display:none}
 .hub-caption .hub-links {font-size:15px}
 .hub-modal:has(.cast-panel) {width:min(94vw,950px)}
 .cast-art {display:block;width:100%;max-height:49dvh;object-fit:contain;background:#080d1a}
@@ -135,6 +143,9 @@ body.arcade {color-scheme:light}
 }
 @media(max-width:1100px){
   .hub-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .hub-library {grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+  .hub-library>div {grid-column:1/-1}
+  .hub-library button {flex:1;padding-inline:4px}
   .hub-packs {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:850px){
@@ -163,6 +174,14 @@ body.arcade {color-scheme:light}
   .hub-game span {font-size:12px}
   .hub-filters>div,.hub-search {width:100%}
   .hub-filters button {flex:1;padding-inline:3px;font-size:14px}
+  .hub-library {grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:9px}
+  .hub-library>div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+  .hub-library button {min-height:40px}
+  .hub-library select {padding-inline:7px}
+  .hub-library .hub-search {padding-inline:9px;gap:5px}
+  .hub-library .hub-search svg {width:16px}
+  .hub-chat {top:6px;right:6px;width:25px;height:25px;border-radius:7px}
+  .hub-chat svg {width:15px;height:15px}
   .hub-box,.hub-files {padding-inline:18px}
   .hub-box p,.hub-block>p,.hub-caption p {font-size:14px}
   .hub-steps li {padding-left:40px}
@@ -174,6 +193,9 @@ body.arcade {color-scheme:light}
   .hub-caption .hub-links {font-size:13px}
   .hub-caption .hub-btn {padding:10px 13px}
   .hub-modal .hub-cover {max-height:35dvh}
+}
+@media(max-width:365px){
+  .hub-library {grid-template-columns:minmax(0,1fr)}
 }
 @media (orientation:landscape) and (max-height:480px) {
   .hub-modal-body>div:has(>.hub-cover) {display:grid;grid-template-columns:38% 1fr;align-items:center}

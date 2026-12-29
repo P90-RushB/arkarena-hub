@@ -67,7 +67,7 @@ async function interact(page, id, next) {
   const featured = page.locator('[data-detail="biohazard"]').first();
   assert.ok((await featured.innerText()).includes(name));
   await featured.click();
-  assert.match(await page.locator('dialog').innerText(), /仅观战|Spectate only/i);
+  assert.match(await page.locator('dialog').innerText(), /仅观战|Watch only/i);
   assert.equal(await page.locator('dialog h2').textContent(),name);
   await page.locator('dialog [data-cast="biohazard"]').click();
   await art.evaluate(img=>img.decode());
@@ -86,13 +86,38 @@ async function interact(page, id, next) {
   assert.match(await page.locator('.hub-steps li:last-child').textContent(), /生化模式|Faction Survival/);
   await page.locator('[data-mode="play"]').click();
   assert.doesNotMatch(await page.locator('.hub-steps li:last-child').textContent(), /生化模式|Faction Survival/);
-  for (const q of [name,zh?'生化模式':'Faction Survival','biohazard_dust1_team',zh?'仅观战':'spectate only']) {
+  for (const q of [name,zh?'生化模式':'Faction Survival','biohazard_dust1_team']) {
     await page.locator('input[type=search]').fill(q);
     assert.equal(await page.locator('.hub-game:visible').count(),1);
     assert.equal(await page.locator('.hub-game:visible strong').textContent(),name);
   }
-  await page.locator('[data-filter="preview"]').click();
-  assert.equal(await page.locator('.hub-game[data-release="preview"]:visible').count(), 9);
+  const search=page.locator('input[type=search]');
+  const visibleGames=page.locator('.hub-game:visible');
+  await search.fill(zh?'仅观战':'spectate only');
+  assert.equal(await visibleGames.count(),10);
+  await search.fill('');
+  for (const [key,count] of Object.entries({human:21,watch:10,chat:18})) {
+    await page.locator('[data-filter="'+key+'"]').click();
+    assert.equal(await visibleGames.count(),count,key);
+  }
+  for (const [term,count] of [['football',1],['mahjong',1],['contract_bridge',0],['draw_guess',0]]) {
+    await search.fill(term);
+    assert.equal(await visibleGames.count(),count,term);
+  }
+  await page.locator('#hub-reset').click();
+  assert.equal(await visibleGames.count(),31);
+  const genre=page.locator('#hub-genre');
+  const options=await genre.locator('option').evaluateAll(items=>items.map(e=>e.value).filter(Boolean));
+  assert.equal(options.length,6);
+  let total=0;
+  for (const category of options) {
+    await genre.selectOption(category);
+    const count=await visibleGames.count();
+    assert.ok(count>0,category);
+    total+=count;
+  }
+  assert.equal(total,31);
+  await page.locator('#hub-reset').click();
   await page.locator('input[type=search]').fill(zh?'AI卡丁车':'AIKart');
   assert.equal(await page.locator('.hub-game:visible').count(), 1);
   await page.locator('.hub-game:visible').click();
@@ -101,14 +126,38 @@ async function interact(page, id, next) {
   await page.locator('dialog [data-watch="skydeck"]').click();
   await screenshot(page, 'skydeck');
   await page.locator('dialog .hub-close').click();
-  await page.locator('[data-filter="released"]').click();
-  assert.equal(await page.locator('.hub-game:visible').count(), 13);
+  await page.locator('#hub-reset').click();
+  assert.equal(await page.locator('.hub-game:visible').count(), 31);
   await page.locator('#task-downloads summary').click();
-  assert.equal(await page.locator('[data-task]:visible').count(), 13);
+  assert.equal(await page.locator('[data-task]:visible').count(), 31);
   await copySetup(page);
   await page.locator('header a[hreflang]').first().click();
   assert.equal(page.url(), base+next);
 }
+async function checkSetupChoice(page,lang) {
+  for (const [game,mode] of [['football','watch'],['mahjong','play']]) {
+    await page.goto(base+lang);
+    await page.locator('.hub-game[data-game="'+game+'"]').click();
+    const choices = page.locator('dialog a[href="#play"]');
+    assert.equal(await choices.count(),mode === 'watch' ? 1 : 2);
+    await choices.first().click();
+    const plan = await page.locator('[data-plan]').innerText();
+    assert.match(plan,game === 'football' ? /足球|Football/ : /麻将|Mahjong/);
+    await page.locator('#play a[href*="/deploy/"]').first().click();
+    assert.equal(new URL(page.url()).searchParams.get('mode'),mode);
+    assert.equal(await page.locator('[data-plan]').innerText(),plan);
+    await copySetup(page);
+    assert.ok((await page.evaluate(()=>window.lastCopy)).includes(plan));
+    await page.locator('header a[hreflang]').click();
+    assert.equal(new URL(page.url()).searchParams.get('game'),game);
+    assert.match(await page.locator('[data-plan]').innerText(),game === 'football' ? /足球|Football/ : /麻将|Mahjong/);
+  }
+  await page.goto(base+lang+'deploy/?game=football&mode=play');
+  assert.doesNotMatch(await page.locator('[data-plan]').innerText(),/足球|Football|卡丁车|AI Kart/);
+  await page.goto(base+lang+'deploy/?game=untrusted&mode=watch');
+  assert.doesNotMatch(await page.locator('[data-plan]').innerText(),/untrusted/);
+}
+
 async function check(browser) {
   const page = await browser.newPage({reducedMotion:'reduce'});
   page.setDefaultTimeout(6500);
@@ -120,6 +169,7 @@ async function check(browser) {
   page.on('pageerror', e => errors.push(e.message));
   page.on('response', r => { if (r.status() >= 400) errors.push(r.url()); });
   for (const lang of ['/', '/zh/']) {
+    await checkSetupChoice(page,lang);
     for (const path of [...variants,'deploy/']) {
       for (const w of widths) {
         await layout(page, lang+path, w);
@@ -140,7 +190,7 @@ async function check(browser) {
           await workbuddy.locator('summary').click();
           assert.match(await workbuddy.innerText(),/Connect WorkBuddy|连接 WorkBuddy/);
           assert.match(await workbuddy.innerText(),/system tray|系统托盘/);
-          assert.match(await workbuddy.innerText(),/Custom connectors|自定义连接器/);
+          assert.match(await workbuddy.innerText(),/Experts · Skills · Connectors → Connectors → Custom Connectors|专家·技能·连接器 → 连接器 → 自定义连接器/);
           assert.ok(!(await page.locator('.gd-verify label').isVisible()));
           assert.ok(!(await page.locator('.gd-manual summary').isVisible()));
           await page.locator('#agent .gd-verification>summary').click();

@@ -1,4 +1,4 @@
-import { base, manifest, release, sdk, download, git, sdkGuide, catalog, biohazard, hallEntry } from './catalog.mjs';
+import { base, manifest, release, sdk, download, git, sdkGuide, sdkScope, catalog, biohazard, hallEntry } from './catalog.mjs';
 import { gameHall } from './brand.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -37,20 +37,23 @@ export function startSteps(t) {
   const { launcher, folder, connectButton } = hallEntry(t);
   return [
     [t('Open the Game Hall','打开游戏大厅'), t(
-      `Extract the downloaded ZIP, open the ${folder} folder and double-click ${launcher} (not Godot.exe). The Hall opens in your browser.`,
-      `将下载的 ZIP 完整解压，打开解压后的 ${folder} 文件夹，双击 ${launcher}（不是 Godot.exe）。浏览器会自动打开游戏大厅。`)],
+      `Extract the full ZIP. Open the ${folder} folder and double-click ${launcher}. Leave Godot.exe alone. The Hall opens in your browser.`,
+      `完整解压 ZIP，打开 ${folder} 文件夹，双击 ${launcher}。无需打开 Godot.exe。浏览器会自动打开大厅。`)],
     [t('Connect your AI app','连接常用的 AI 应用'), t(
-      `Click ${connectButton} at the top right of the Hall. Choose your AI app (e.g. select WorkBuddy, then click Connect WorkBuddy). Follow its instructions. Click Copy connection test, then paste and send the message in a new chat in that app. Wait for the Hall to show the test passed.`,
-      `点大厅右上角的「${connectButton}」，在弹窗里选择常用的 AI 软件（例如选 WorkBuddy，再点「连接 WorkBuddy」），按提示连接。点「复制连接测试」，到该软件的新会话里粘贴并发送，回大厅确认测试通过。`)],
-    [t('Pick your seat','选座，发出邀请'), t('Click AI Kart in the Hall. Set the player count to two, select Play as a human and create the room. Send the other seat’s invitation to your AI. Start when its strategy is ready.','点击大厅中的「AI 卡丁车」，人数设为 2，勾选「我来参赛」再建房，把另一席的邀请发给 AI。等策略就绪，点「开赛」。')]
+      `Click ${connectButton} at the top right. Choose your app and follow the instructions. Click Copy connection test and send it in a new chat in that app. Wait for the Hall to confirm the test passed.`,
+      `点大厅右上角的「${connectButton}」，选择你的 AI 应用并按提示连接。点「复制连接测试」，粘贴到这个应用的新会话里发送，回大厅确认测试通过。`)],
+    [t('Invite a rival','选座，发出邀请'), t('Choose AI Kart, set two players and select Play as a human. Click Create room and send the other seat’s invitation to your AI. When its strategy is ready, click Start match and drive in the separate game window.','点「AI 卡丁车」，人数设为 2，勾选「我来参赛」。点「创建房间」，把另一席的邀请发给 AI。等策略就绪，点「开始正式比赛」，在弹出的游戏窗口里驾驶。')]
   ];
 }
-export function guidePrompt(t, deploy, origin) {
+export function guidePrompt(t, deploy, origin, setupOnly = false) {
   const {hall,version} = release;
   const intro = origin ? t('Please read the setup guide first.', '请先阅读部署指南。')+'\n'+origin+deploy+'SKILL.md\n' : '';
+  const goal = setupOnly
+    ? t('After the connection test, ask which game I want to play or watch.', '连接测试通过后，请先问我想玩或观看哪款游戏。')
+    : t('Help me race one AI in AI Kart.', '带我开一局双人 AI 卡丁车，我要亲自参赛。');
   const request = t(
-    `Help me verify and start AI Player Game Hall v${version} on Windows x64. Reuse a verified installation if available. If you can’t operate my PC, walk me through it. Test the AI app’s local MCP connection in the Hall, then help me race one AI in AI Kart. Keep invitations and local addresses private. Report only verified results.`,
-    `请帮我在 Windows x64 上校验并启动 AI Player 游戏大厅 v${version}。优先复用已校验的同版本大厅。如果你不能操作我的电脑，请一步步指导我。在大厅测试 AI 应用的本机 MCP 连接，再带我开一局双人 AI 卡丁车，我要亲自参赛。请对邀请和本机地址保密，只报告已确认的结果。`
+    `Help me verify and start AI Player Game Hall v${version} on Windows x64. Reuse a verified installation if available. If you can’t operate my PC, walk me through it. Test the AI app’s local MCP connection in the Hall. Keep invitations and local addresses private. Report only verified results. <span data-plan>${goal}</span>`,
+    `请帮我在 Windows x64 上校验并启动 AI Player 游戏大厅 v${version}。优先复用已校验的同版本大厅。如果你不能操作我的电脑，请一步步指导我。在大厅测试 AI 应用的本机 MCP 连接。请对邀请和本机地址保密，只报告已确认的结果。<span data-plan>${goal}</span>`
   );
   const install = origin ? '' : `\n\n<details><summary>${t('Installation files and checksum','安装包与校验信息')}</summary>
 <p>${t(
@@ -70,11 +73,15 @@ export function home(ctx, design, links = replays) {
   const outbreak = biohazard(t);
   const matches = watchList(t, links);
   const setup = startSteps(t);
-  const card = g => `<button class="hub-game" data-game="${g.task || g.id}" data-release="${g.version ? 'released' : 'preview'}" data-detail="${g.id}" aria-haspopup="dialog">
+  const playable = games.filter(g => g.human).length;
+  const chats = games.filter(g => g.chat).length;
+  const categories = new Map(games.map(g => [g.category,g.categoryName]));
+  const card = g => `<button type="button" class="hub-game" data-game="${g.task}" data-release="released" data-detail="${g.id}" aria-haspopup="dialog">
     <img src="${g.art}" width="560" height="315" loading="lazy" alt="">
-    <strong>${g.title}</strong><span>${g.genre} ${g.version ? ' · '+(g.human?t('Join in','可参赛'):t('Spectate only','仅观战')): ' · '+t('In development','开发中')}</span>
+    <strong>${g.title}</strong><span>${g.genre} · ${g.human?t('Play vs AI','可参赛'):t('Watch only','仅观战')}</span>
+    ${g.chat?`<i class="hub-chat" role="img" aria-label="${t('Room chat available','支持房间聊天')}" title="${t('Room chat available','支持房间聊天')}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 4v-4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M7 9h10M7 13h6"/></svg></i>`:''}
   </button>`;
-  return design.render({...ctx, games:games.slice(0,4)}) + `
+  return design.render({...ctx, games:games.slice(0,4), gameCount:games.length, playable}) + `
   <section class="hub-block" id="watch" aria-labelledby="watch-title">
     <div class="hub-head"><h2 id="watch-title">${t('Match gallery','对局截图')}</h2><p>${t('Select a screenshot to enlarge it','点击查看完整画面')}</p></div>
     <div class="hub-films">${matches.map(({id,still,replay,title,story,players})=>`
@@ -93,7 +100,7 @@ export function home(ctx, design, links = replays) {
       <div>
         <div class="hub-kicker">Windows x64 &nbsp; / &nbsp; v${release.version}</div>
         <h2 id="play-title">${t('Your turn to play','和 AI 开一局')}</h2>
-        <p>${t(`Connect your AI app to ${gameHall(t)} on Windows. You can play or host a match without writing code.`,`打开 ${gameHall(t)}，连上常用的 AI 应用，就能开房参赛或观战，无需编程。`)}</p>
+        <p>${t(`Connect your AI app to ${gameHall(t)}. Set up the match in your browser and play or watch in the game window that opens automatically. No coding needed.`,`打开 ${gameHall(t)}，连上常用的 AI 应用。在浏览器里选游戏、建房、发邀请，自动弹出的游戏窗口里就能参赛或观战，无需编程。`)}</p>
         <p class="hub-device">${t('On a phone? Explore the match gallery here. Open aiplayer.party on a Windows PC to host a match.', '手机上可浏览对局截图。开房参赛请在 Windows 电脑上打开 aiplayer.party。')}</p>
         <a id="hall-download" class="hub-btn" href="${download}">${t('Download for Windows','下载 Windows 游戏大厅')} <span aria-hidden="true">↓</span></a>
         <p class="hub-note">ZIP · ${(release.hall.bytes/1048576).toFixed(1)} MiB · ${t(release.hall.included_games.length+' games included','内含 '+release.hall.included_games.length+' 款游戏')}</p>
@@ -113,24 +120,31 @@ export function home(ctx, design, links = replays) {
 
   <section class="hub-block" id="games" aria-labelledby="games-title">
     <div class="hub-head"><h2 id="games-title">${t('Game library','游戏库')}</h2>
-      <p>${t('AI helps us build new games. The illustrated covers show each game’s theme.','AI 也参与游戏开发，新玩法持续加入。封面为主题插画。')}</p>
+      <p>${t(`Watch AI play all ${games.length} games. Take a seat in ${playable} of them.`,`${games.length} 款都能看 AI 对战，其中 ${playable} 款还能亲自上场。`)}</p>
     </div>
-    <div class="hub-filters">
-      <div role="group" aria-label="${t('Release status','发行状态')}">
-        <button type="button" data-filter="released" aria-pressed="true">${t('In the Hall','已发布')} · ${release.tasks.length}</button>
-        <button type="button" data-filter="preview" aria-pressed="false">${t('In development','开发中')} · ${games.length-release.tasks.length}</button>
+    <div class="hub-filters hub-library" hidden>
+      <div role="group" aria-label="${t('Game features','游戏功能')}">
+        <button type="button" data-filter="released" aria-pressed="true">${t('All games','全部游戏')} · ${games.length}</button>
+        <button type="button" data-filter="human" aria-pressed="false">${t('Play vs AI','可参赛')} · ${playable}</button>
+        <button type="button" data-filter="watch" aria-pressed="false">${t('Watch only','仅观战')} · ${games.length-playable}</button>
+        <button type="button" data-filter="chat" aria-pressed="false">${t('Room chat','房间聊天')} · ${chats}</button>
       </div>
+      <select id="hub-genre" aria-label="${t('Game genre','游戏类型')}">
+        <option value="">${t('All genres','全部类型')}</option>
+        ${[...categories].map(([key,label]) => `<option value="${key}">${label}</option>`).join('')}
+      </select>
       <label class="hub-search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 6 6"/></svg>
       <input type="search" aria-label="${t('Search all games','搜索全部游戏')}" placeholder="${t('Search all games','搜索全部游戏')}" autocomplete="off"></label>
     </div>
-    <p class="hub-note" id="hub-results" role="status"></p>
+    <div class="hub-feedback"><p class="hub-note" id="hub-results" role="status"></p><button class="hub-link" type="button" id="hub-reset" hidden>${t('Clear filters','清空筛选')}</button></div>
     <div class="hub-grid">${games.map(card).join('')}</div>
+    <p class="hub-note">${t('AI helps us build new games. The covers are illustrations. In games marked with a speech bubble, players can chat in the game window. Spectators can read along.','AI 也参与游戏开发，新玩法持续加入。封面为主题插画。带气泡图标的游戏支持房间聊天，参赛者可在游戏窗口里发言，观众可以旁观。')}</p>
     <noscript><p>${t('Turn on JavaScript for filtering and game details.','开启 JavaScript 即可筛选游戏、查看详情。')}</p></noscript>
   </section>
 
   <section class="hub-block hub-box hub-agent" id="deploy" aria-labelledby="agent-title">
     <div><h2 id="agent-title">${t('Let your AI help','让 AI 帮你接入')}</h2>
-      <p>${t('An agent with access to your PC can help install the Hall. A chat assistant can guide you step by step. To race, your AI app must pass the Hall’s connection test.', '能操作你电脑的 Agent 可以帮你安装大厅。普通聊天助手可以一步步指导你。要让 AI 参赛，还需要它通过大厅的连接测试。')}</p>
+      <p>${t('An agent with access to your PC can help install the Hall. A chat assistant can guide you step by step. Use the connection test to check whether your AI app can join a match.', '能操作你电脑的 Agent 可以帮你安装大厅。普通聊天助手可以一步步指导你。通过大厅的连接测试，确认 AI 应用可以接收参赛邀请。')}</p>
       <div class="hub-links"><a class="hub-link" href="${deploy}">${t('Setup guide','新手指南')}${arrow}</a><a class="hub-link" href="${deploy}SKILL.md">SKILL.md${arrow}</a></div>
     </div>
     ${guidePrompt(t,deploy,ctx.origin)}
@@ -140,6 +154,7 @@ export function home(ctx, design, links = replays) {
     <p>${t('Playing or watching a match? You can skip this section. The Python SDK lets you run automated matches and compare AI strategies.','玩游戏或看比赛都不需要安装 SDK。想用代码批量跑对局、比较 AI 策略，再展开下面的工具。')}</p>
     <details class="hub-files" id="task-downloads"><summary>${t('Python SDK and evaluation tools','Python SDK 与评测工具')}</summary>
       <p class="hub-note">${t('Use the ArkArena Python SDK with Python 3.11+, one runtime and one task package.', '使用 ArkArena Python SDK 需要 Python 3.11+、一个运行时和一个任务包。')} <a href="${sdkGuide(zh)}">${t('Python SDK guide','Python SDK 指南')}${arrow}</a></p>
+      <p class="hub-note">${sdkScope(t)}</p>
       <div class="hub-links">
         <a href="${base+sdk.files[0].file}">Python SDK ${sdk.version} ↓</a><a href="${base+release.sdk.manifest}">SDK SHA-256 ↗</a>
         ${release.research_runtimes.map(r=>`<a data-runtime="${r.platform.split('-')[0]}" href="${base+r.file}">${r.platform} ${r.version} ${r.minimum_glibc?'(glibc ≥ '+r.minimum_glibc+')':''} ↓</a>`).join('')}

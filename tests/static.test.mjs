@@ -34,7 +34,7 @@ for (const path of pages) {
     assert.ok(html.includes('<span>AI Player</span><small>'+subtitle+'</small>'));
     assert.ok(html.includes(dir?'AI Player 游戏大厅':'AI Player Game Hall'));
     assert.ok(html.includes('v'+release.version));
-    assert.doesNotMatch(html,/公开版以 ArkArena|仍使用 ArkArena|品牌|AIPlayer\.exe|Published as ArkArena|still say ArkArena/);
+    assert.doesNotMatch(html,/公开版以 ArkArena|仍使用 ArkArena|品牌|ArkArenaHall\.exe|Published as ArkArena|still say ArkArena/);
     assert.ok(html.includes(dir?'开发者与研究人员':'For developers and researchers'));
     const developerTools = html.match(/<details class="hub-files"[^>]*>[\s\S]*?<\/details>/)?.[0];
     assert.ok(developerTools?.includes('ArkArena Python SDK'));
@@ -74,7 +74,7 @@ for (const path of pages) {
     for (const label of ['ArkArena Python SDK','agentark-godot','import agentark_godot']) {
       assert.ok(html.includes(label),label);
     }
-    assert.doesNotMatch(html,/(?:href|src)="[^"]*(?:AIPlayer\.exe|AIPlayer-Windows-x64\.zip)/i);
+    assert.doesNotMatch(html,/(?:href|src)="[^"]*(?:\.exe|ArkArena-Hall-Portable-x64\.zip)/i);
   });
   test(path+' links, language, IDs, fragments and local assets', async()=>{
     assert.ok(html.includes('<html lang="'+(dir?'zh-CN':'en')+'">'));
@@ -111,7 +111,11 @@ for (const path of pages) {
       if (replay) assert.ok(html.includes('href="'+replay+'" target="_blank" rel="noopener noreferrer"'));
     }
     const published=games.filter(g=>g.version);
-    assert.equal(published.length,13);
+    assert.equal(published.length,31);
+    assert.equal(games.length,31);
+    assert.equal(games.filter(g=>g.human).length,21);
+    assert.equal(games.filter(g=>g.chat).length,18);
+    assert.doesNotMatch(html,/data-(?:filter|release)="preview"|aiplayer\.preview/);
     assert.deepEqual(published.map(g=>g.task).sort(),[...release.hall.included_games].sort());
     const bio = published.find(g=>g.id==='biohazard');
     assert.equal(bio.human,false);
@@ -123,11 +127,14 @@ for (const path of pages) {
     assert.ok(index.includes(bio.title));
     for(const g of games) {
       assert.ok(html.includes('data-game="'+(g.task||g.id)+'" data-release="'+(g.version?'released':'preview')+'"'));
-      if(!g.version) assert.ok(!html.includes('/tasks/'+g.id+'/'));
+      const task = release.tasks.find(t => t.id===g.task);
+      assert.equal(g.human,task.human);
+      assert.equal(g.chat,task.chat);
+      assert.equal(g.version,(task.hall_version||task.version).split('+')[0]);
     }
-    assert.equal((html.match(/data-task=/g)||[]).length,13);
+    assert.equal((html.match(/data-task=/g)||[]).length,31);
     for(const row of [...release.research_runtimes,...release.tasks,sdk.files[0]])assert.ok(html.includes(base+row.file),row.file);
-    assert.ok(!html.includes(base+release.tasks.at(-1).hall_file));
+    for(const row of release.tasks.filter(t=>t.hall_file)) assert.ok(!html.includes(base+row.hall_file));
   });
 }
 
@@ -144,12 +151,22 @@ test('Hall entry copy follows the pinned launcher in both languages',()=>{
 });
 
 test('release files pinned to the published checksums',async()=>{
-  assert.equal(createHash('sha256').update(await read('releases/hall.json')).digest('hex'),'13fe9cec33bd8835b9c40cf19a83809fac1b1142fa8c0e26705560725035fce3');
+  assert.equal(createHash('sha256').update(await read('releases/hall.json')).digest('hex'),'07243a7c2b29fe3df72c5526b46766115e0586911d59b176fc24e6fd89238ffd');
   assert.equal(createHash('sha256').update(await read('releases/sdk.json')).digest('hex'),'c1d5464d4bc0616075e9664eae32c49458323a22c141a4cd7799dc92f9f00fac');
-  assert.equal(release.version,'0.1.5');
+  assert.equal(release.version,'0.1.6');
   assert.equal(release.sdk.version,sdk.version);
   assert.deepEqual(release.research_runtimes.map(r=>r.version),['0.1.4','0.1.4']);
-  assert.equal(release.hall.bytes,56963291);
+  assert.equal(release.hall.bytes,71987917);
+  assert.equal(release.hall.executable,'AIPlayer/AIPlayer.exe');
+  assert.equal(release.hall.sha256,'04964ba551bc600d0b280c359b5470c4eb02f6ab8398df83fe0ed985de9575c6');
+  assert.deepEqual(release.tasks.map(t=>t.id),release.hall.included_games);
+  for(const [id,chat] of Object.entries({mahjong:true,football:true,draw_guess:false,contract_bridge:false})) {
+    assert.equal(release.tasks.find(t=>t.id===id).chat,chat,id);
+  }
+  for(const row of release.tasks.filter(t=>t.hall_file)){
+    assert.match(row.hall_sha256,/^[0-9a-f]{64}$/);
+    assert.ok(row.hall_bytes>0);
+  }
   for(const row of [release.hall,...release.tasks,...release.research_runtimes,...sdk.files]) {
     assert.match(row.sha256,/^[0-9a-f]{64}$/);
     assert.ok(row.bytes>0);
@@ -203,19 +220,19 @@ test('domain leads to setup, private seat flow, checksums and SDK',async()=>{
       assert.ok(index.includes(text),text);
       assert.ok(skill.includes(text),text);
     }
-    assert.doesNotMatch(skill+index,/Windows preview only|仅 Windows 预览版|AIPlayer\.exe|AIPlayer-Windows|arkarena-get-started/);
+    assert.doesNotMatch(skill+index,/Windows preview only|仅 Windows 预览版|ArkArenaHall\.exe|ArkArena-Hall-Portable|arkarena-get-started/);
     assert.match(skill,/check-eval-config evaluation\.json\npython -m agentark_godot doctor --config evaluation\.json/);
     assert.ok(skill.includes(dir?'MCP 服务 ID 为 arkarena':'MCP server ID arkarena'));
     const commands=[...skill.matchAll(/```(?:powershell|sh)\n([\s\S]*?)```/g)].map(m=>m[1]).join('\n');
-    assert.ok(commands.includes('ArkArenaHall/ArkArenaHall.exe'));
+    assert.ok(commands.includes(release.hall.executable));
     assert.ok(commands.includes(sdk.files[0].file.split('/').at(-1)));
     assert.ok(commands.includes('python -m agentark_godot doctor'));
-    assert.doesNotMatch(commands,/AIPlayer\.exe|AIPlayer-Windows-x64\.zip/i);
+    assert.doesNotMatch(commands,/ArkArenaHall\.exe|ArkArena-Hall-Portable-x64\.zip/i);
     for(const value of [download,manifest,release.hall.sha256,release.hall.bytes+'',base+release.sdk.manifest]) {
       assert.ok(index.includes(value),value);
       assert.ok(skill.includes(value),value);
     }
-    for(const value of ['Get-FileHash','SHA256','Streamable HTTP','check_connection','join_task','submit_task_script','ArkArenaHall.exe','agentark_godot doctor'])assert.ok(skill.includes(value),value);
+    for(const value of ['Get-FileHash','SHA256','Streamable HTTP','check_connection','join_task','submit_task_script','AIPlayer.exe','agentark_godot doctor'])assert.ok(skill.includes(value),value);
     assert.ok(skill.indexOf('Get-FileHash')<skill.indexOf('Start-Process'));
     assert.ok(skill.indexOf('Expand-Archive')<skill.indexOf('Start-Process'));
   }

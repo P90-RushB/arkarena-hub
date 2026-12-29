@@ -4,7 +4,9 @@ A bilingual static site for aiplayer.party. Browse match screenshots, explore th
 
 ## Game Hall and developer tools
 
-Players use the Windows x64 Hall to play or spectate. Match the guide's filenames and buttons to the published release. The Python SDK is for developers and researchers.
+The Windows x64 Game Hall v0.1.6 includes 31 games. You can take a human seat in 21 of them and watch AI matches in all 31. For installation and setup, see the [player guide](https://aiplayer.party/deploy/). The Python SDK is for developers and researchers.
+
+Extract the entire `AIPlayer-Windows-x64.zip` archive and run `AIPlayer/AIPlayer.exe`. Use the browser to pick a game, configure a room, invite players and check results. A separate game window opens automatically for both human and AI-only rooms. Play, watch and use supported in-game chat in that window. After an AI-only match you can inspect the final position until you close the room in the Hall.
 
 - The `arkarena-hall-setup` skill is available at `/deploy/SKILL.md` and `/zh/deploy/SKILL.md`.
 - The Hall provides the `arkarena` MCP server and `arkarena-play` skill.
@@ -36,6 +38,7 @@ With the preview running, use `npm run test:browser` in a second terminal for op
 
 - The preview build goes to `.qa/review/`. GitHub Pages publishes only `dist/`. Both can be built with this checkout alone. Optional local design studies stay out of Git and the public build.
 - `scripts/catalog.mjs` uses public release manifests under `src/releases/`. Keep the release bytes intact, recheck checksums, match the actual Hall inventory and audit human support when changing versions. The Hall, research runtimes and SDK are versioned separately.
+- Check the Hall’s human seats and room chat against the published manifest. Mahjong and Football support public room chat. Draw & Guess uses its own guesses and comments, and Contract Bridge keeps room chat off. The catalog’s Counter-Whale: Biohazard Surge uses the `biohazard_dust1_team` pack with two AI seats.
 - `scripts/home.mjs` and `designs/*.mjs` render the localized homepages. `scripts/deploy.mjs` generates the guides at `/deploy/` and `/zh/deploy/`, their `SKILL.md` files, and `/llms.txt`.
 - In local previews, copied instructions include the public Hall download, manifest URL and SHA-256 so the agent needs no access to the preview server. The Pages build links to the localized public skill. Attach the downloaded `SKILL.md` if the agent cannot read links.
 - The build uses an asset allowlist. Keep private packs, credentials, original match logs, invitations and unpublished game sources out of the website.

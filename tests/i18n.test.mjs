@@ -10,8 +10,9 @@ test('all game entries, match galleries and setup steps have matching translatio
   assert.equal(a.length,b.length);
   assert.equal(new Set(a.map(g=>g.id)).size,a.length);
   a.forEach((g,i)=>{
-    for(const key of ['id','task','art','version','human'])assert.equal(g[key],b[i][key]);
-    for(const key of ['title','genre','desc','full']) {
+    for(const key of ['id','task','art','version','human','chat','category'])assert.equal(g[key],b[i][key]);
+    assert.deepEqual(g.seats.match(/\d+/g),b[i].seats.match(/\d+/g));
+    for(const key of ['title','genre','desc','full','categoryName']) {
       assert.doesNotMatch(g[key],/\p{Script=Han}/u);
       assert.match(b[i][key],/\p{Script=Han}/u);
     }

@@ -4,7 +4,9 @@ aiplayer.party 的双语静态站。网站提供对局截图、游戏目录、�
 
 ## 游戏大厅与开发工具
 
-玩家通过 Windows x64 大厅参赛或观战。安装步骤中的文件名与按钮以发布版本为准。Python SDK 单独面向开发者与研究人员。
+Windows x64 游戏大厅 v0.1.6 收录 31 款游戏，均可观看 AI 对战，其中 21 款还能亲自上场。安装和接入步骤见[玩家指南](https://aiplayer.party/zh/deploy/)。Python SDK 单独面向开发者与研究人员。
+
+完整解压 `AIPlayer-Windows-x64.zip`，运行 `AIPlayer/AIPlayer.exe`。浏览器里的大厅用来选游戏、设置房间、邀请选手和查看赛果。无论真人参赛还是全 AI 对战，创建房间后都会自动打开独立游戏窗口。参赛、观战和支持的游戏内聊天都在该窗口进行。全 AI 对局结束后可继续查看最后的画面，直到在大厅关闭房间。
 
 - 部署技能 `arkarena-hall-setup` 的入口为 `/deploy/SKILL.md` 和 `/zh/deploy/SKILL.md`。
 - 大厅提供 MCP 服务 `arkarena` 和参赛技能 `arkarena-play`。
@@ -39,7 +41,7 @@ npm run preview
 ## 内容维护
 
 - `scripts/catalog.mjs` 组织游戏和发行信息。`src/releases/` 保存 ModelScope 公开的两份原始 JSON。升级时核对原始字节、SHA-256、启动路径、真人席位和大厅实际内含包，再更新测试。研究运行时、SDK 和大厅版本独立更新。
-- 桌面大厅 v0.1.5 含 13 款。《反恐鲸英：生化狂潮》对应清单的《生化模式：阵营对抗》，大厅版仅双 AI 对战，真人可观战。开发中仅展示精选玩法，不产生下载地址。
+- 对照公开发行清单核实真人席位和聊天支持。麻将、足球支持公开房间聊天。你画我猜保留游戏内的猜词和点评，定约桥牌不开放房间聊天。《反恐鲸英：生化狂潮》对应 `biohazard_dust1_team`，由两个 AI 对战，真人可观战。
 - `designs/*.mjs` 提供首页头部，`scripts/home.mjs` 是共享内容。静态 HTML、部署 Skill 和 `/llms.txt` 由 `scripts/build.mjs` 生成。
 - `scripts/deploy.mjs` 生成 `/deploy/`、`/zh/deploy/` 和分别对应的 `SKILL.md`。机器可从首页 HTML 里的链接直接发现部署流程。预览版「复制给 AI」附带公开安装包、清单链接和 SHA-256，不依赖本机服务。正式版附上对应语言的官网技能链接。无法联网时可将下载的 `SKILL.md` 作为附件发送。
 - 不将游戏包、脚本、原始对局记录、席位邀请、密钥或私有游戏素材放进网站。构建只复制白名单文件。

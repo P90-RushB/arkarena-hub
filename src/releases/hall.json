@@ -1,14 +1,14 @@
 {
   "schema": "arkarena.public-release/1",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "engine": "Godot 4.6.3",
   "hall": {
-    "release_version": "0.1.5",
-    "file": "env/0.1.5/windows-x64/ArkArena-Hall-Portable-x64.zip",
-    "bytes": 56963291,
-    "sha256": "db7a1dbce5e26fe966f9b4ef9cb3f51772ecfa697ad073a4d64feececb692420",
+    "release_version": "0.1.6",
+    "file": "env/0.1.6/windows-x64/AIPlayer-Windows-x64.zip",
+    "bytes": 71987917,
+    "sha256": "04964ba551bc600d0b280c359b5470c4eb02f6ab8398df83fe0ed985de9575c6",
     "platform": "windows-x64",
-    "executable": "ArkArenaHall/ArkArenaHall.exe",
+    "executable": "AIPlayer/AIPlayer.exe",
     "included_games": [
       "gomoku",
       "bomberman_ffa",
@@ -22,7 +22,25 @@
       "ai_kart",
       "skydeck_clash",
       "werewolf",
-      "biohazard_dust1_team"
+      "biohazard_dust1_team",
+      "football",
+      "draw_guess",
+      "snake_ffa",
+      "agentank_ffa",
+      "territory_ffa",
+      "mahjong",
+      "texas_holdem",
+      "reversi",
+      "pixel_boxing",
+      "backgammon",
+      "contract_bridge",
+      "artillery_duel",
+      "block_duel",
+      "bridge_duel",
+      "infiltration_duel",
+      "lane_siege",
+      "modular_duel",
+      "submarine_duel"
     ],
     "runtime_protection": "godot-aes256-pck",
     "gdscript_obfuscation": "arkarena.gdscript-body-locals/1"
@@ -56,7 +74,10 @@
       "file": "tasks/gomoku/0.1.2/ArkArena-Task-gomoku-0.1.2-godot4.6.3.zip",
       "bytes": 44060,
       "sha256": "d60b12dc7218139c054d85673d7438956930e6d440a08104caf9e90945c3414d",
-      "title_zh_CN": "五子棋"
+      "title_zh_CN": "五子棋",
+      "hall": true,
+      "human": true,
+      "chat": false
     },
     {
       "id": "bomberman_ffa",
@@ -65,7 +86,10 @@
       "file": "tasks/bomberman_ffa/0.1.1/ArkArena-Task-bomberman_ffa-0.1.1-godot4.6.3.zip",
       "bytes": 114201,
       "sha256": "0c3d9399707f917d5dec93ef046300773617b23c9e6a9db37df74f67e6d6aac9",
-      "title_zh_CN": "炸弹超人"
+      "title_zh_CN": "炸弹超人",
+      "hall": true,
+      "human": true,
+      "chat": false
     },
     {
       "id": "chinese_checkers",
@@ -74,7 +98,14 @@
       "file": "tasks/chinese_checkers/0.1.4/ArkArena-Task-chinese_checkers-0.1.4-godot4.6.3.zip",
       "bytes": 60202,
       "sha256": "cb926ef36a8013240c5a200bc8ee7b77fee10b857f4430f6ac184a6bb260fc0c",
-      "title_zh_CN": "跳棋"
+      "title_zh_CN": "跳棋",
+      "hall_version": "0.1.4+aiplayer.preview",
+      "hall_file": "env/0.1.6/games/chinese_checkers.zip",
+      "hall_sha256": "c946ed8b9f46358e72d1c162b7611fe4919ee0294bbdcfa1ed8c865ea111672b",
+      "hall_bytes": 60184,
+      "hall": true,
+      "human": true,
+      "chat": false
     },
     {
       "id": "junqi",
@@ -83,7 +114,10 @@
       "file": "tasks/junqi/0.1.1/ArkArena-Task-junqi-0.1.1-godot4.6.3.zip",
       "bytes": 85009,
       "sha256": "c0e96818c621f98b142691675b1ab9bb959b92db108cf62c2e7690424fd8adb0",
-      "title_zh_CN": "军棋"
+      "title_zh_CN": "军棋",
+      "hall": true,
+      "human": true,
+      "chat": false
     },
     {
       "id": "chess",
@@ -92,7 +126,10 @@
       "file": "tasks/chess/0.1.2/ArkArena-Task-chess-0.1.2-godot4.6.3.zip",
       "bytes": 74756,
       "sha256": "38c54138c17074c0af4ef4d8885c87aefac077f329fa3a5b6a479f7c1fa8337e",
-      "title_zh_CN": "国际象棋"
+      "title_zh_CN": "国际象棋",
+      "hall": true,
+      "human": true,
+      "chat": false
     },
     {
       "id": "xiangqi",
@@ -101,7 +138,10 @@
       "file": "tasks/xiangqi/0.1.2/ArkArena-Task-xiangqi-0.1.2-godot4.6.3.zip",
       "bytes": 62384,
       "sha256": "209a69b4d3837f3eacd45bd04f2de3db3a13cb0f5b4608800bf12962777676e0",
-      "title_zh_CN": "中国象棋"
+      "title_zh_CN": "中国象棋",
+      "hall": true,
+      "human": true,
+      "chat": false
     },
     {
       "id": "doudizhu",
@@ -110,7 +150,10 @@
       "file": "tasks/doudizhu/0.2.0/ArkArena-Task-doudizhu-0.2.0-godot4.6.3.zip",
       "bytes": 60450,
       "sha256": "422030e99333e7bc1158f797e2780a36db8f495f2cca84b44f0342a69e485ffb",
-      "title_zh_CN": "斗地主"
+      "title_zh_CN": "斗地主",
+      "hall": true,
+      "human": true,
+      "chat": false
     },
     {
       "id": "go",
@@ -119,7 +162,10 @@
       "file": "tasks/go/0.1.2/ArkArena-Task-go-0.1.2-godot4.6.3.zip",
       "bytes": 61047,
       "sha256": "379d3cafdf105cf8a96ef61a150034b3cdb5ae6247da8c181240eae2297425ea",
-      "title_zh_CN": "围棋"
+      "title_zh_CN": "围棋",
+      "hall": true,
+      "human": true,
+      "chat": false
     },
     {
       "id": "agentank_duel",
@@ -128,7 +174,10 @@
       "file": "tasks/agentank_duel/0.1.1/ArkArena-Task-agentank_duel-0.1.1-godot4.6.3.zip",
       "bytes": 111987,
       "sha256": "132ae1c065d6c14998c4ef6b6f5590f606510fcf92ec59f5ba25849bd57fb626",
-      "title_zh_CN": "坦克大战"
+      "title_zh_CN": "坦克大战",
+      "hall": true,
+      "human": true,
+      "chat": false
     },
     {
       "id": "ai_kart",
@@ -139,7 +188,12 @@
       "sha256": "9122d5168a3358b4940ff9016307252ba1d80aadc1f23d2c448b5c1fa40fae77",
       "file": "tasks/ai_kart/0.4.2/ArkArena-Task-ai_kart-0.4.2-godot4.6.3.zip",
       "hall": true,
-      "human": true
+      "human": true,
+      "hall_version": "0.4.2+aiplayer.preview",
+      "hall_file": "env/0.1.6/games/ai_kart.zip",
+      "hall_sha256": "3cfc8c54fa92d2bd16ee24e185c5ff0d7716bfcf3e89588c3607270b97ecfd18",
+      "hall_bytes": 118157,
+      "chat": true
     },
     {
       "id": "skydeck_clash",
@@ -150,7 +204,12 @@
       "sha256": "abcc4911b84d538a32875708a7f6791e5cfe21107c4c0dd4e761b7a61d2864e9",
       "file": "tasks/skydeck_clash/0.1.0/ArkArena-Task-skydeck_clash-0.1.0-godot4.6.3.zip",
       "hall": true,
-      "human": true
+      "human": true,
+      "hall_version": "0.1.0+aiplayer.preview",
+      "hall_file": "env/0.1.6/games/skydeck_clash.zip",
+      "hall_sha256": "116c235f4ccf5316742b6dba925fc87db938872bf91ebf1ed5a24e6826c9f901",
+      "hall_bytes": 190641,
+      "chat": true
     },
     {
       "id": "werewolf",
@@ -161,7 +220,12 @@
       "sha256": "f4262471953509b9861f04f1a48fa56ce38b8352dd53366e00c64cbb01817d6d",
       "file": "tasks/werewolf/0.3.1/ArkArena-Task-werewolf-0.3.1-godot4.6.3.zip",
       "hall": true,
-      "human": true
+      "human": true,
+      "hall_version": "0.3.1+aiplayer.preview",
+      "hall_file": "env/0.1.6/games/werewolf.zip",
+      "hall_sha256": "15bf5006c869177bdc51710dd4c3bbbc2ae37459f478ea62021a994941088002",
+      "hall_bytes": 525305,
+      "chat": false
     },
     {
       "id": "biohazard_dust1_team",
@@ -176,6 +240,232 @@
       "hall_bytes": 1440068,
       "hall": true,
       "human": false,
+      "spectator_only": true,
+      "chat": false
+    },
+    {
+      "id": "football",
+      "title": "Football",
+      "title_zh_CN": "足球",
+      "version": "0.1.1",
+      "bytes": 33117,
+      "sha256": "dab3d9f3b68f2545416d0be346b77299859b535f864f5749a14205e29554c7ab",
+      "file": "tasks/football/0.1.1/ArkArena-Task-football-0.1.1-godot4.6.3.zip",
+      "hall": true,
+      "human": false,
+      "chat": true,
+      "spectator_only": true
+    },
+    {
+      "id": "draw_guess",
+      "title": "Ink Room",
+      "title_zh_CN": "画谜现场",
+      "version": "0.2.4",
+      "bytes": 844386,
+      "sha256": "3a1c6d2570083cf9668906a5fb1536fea4ccc0b8bf9b83b2f7c6b508f816c237",
+      "file": "tasks/draw_guess/0.2.4/ArkArena-Task-draw_guess-0.2.4-godot4.6.3.zip",
+      "hall": true,
+      "human": true,
+      "chat": false
+    },
+    {
+      "id": "snake_ffa",
+      "title": "Multiplayer Snake",
+      "title_zh_CN": "多人贪吃蛇",
+      "version": "0.1.0",
+      "bytes": 132345,
+      "sha256": "be601b107fa10658ce555f4909c140c5860cb6d3e475c66559617674f7d0acf3",
+      "file": "tasks/snake_ffa/0.1.0/ArkArena-Task-snake_ffa-0.1.0-godot4.6.3.zip",
+      "hall": true,
+      "human": true,
+      "chat": true
+    },
+    {
+      "id": "agentank_ffa",
+      "title": "Tank Free-for-All",
+      "title_zh_CN": "坦克大战（多人混战）",
+      "version": "0.1.0",
+      "bytes": 214236,
+      "sha256": "f4909298468241681d5f8764c37f190e7094ddf1298d22571dc80be0a320e3a6",
+      "file": "tasks/agentank_ffa/0.1.0/ArkArena-Task-agentank_ffa-0.1.0-godot4.6.3.zip",
+      "hall": true,
+      "human": true,
+      "chat": true
+    },
+    {
+      "id": "territory_ffa",
+      "title": "Territory FFA",
+      "title_zh_CN": "领地争夺",
+      "version": "0.1.1",
+      "bytes": 124145,
+      "sha256": "7a453a39a981c97186c693d31a2c43255f3c4a0b44ec70f62c20b8b5bc6b9ccf",
+      "file": "tasks/territory_ffa/0.1.1/ArkArena-Task-territory_ffa-0.1.1-godot4.6.3.zip",
+      "hall": true,
+      "human": true,
+      "chat": true
+    },
+    {
+      "id": "mahjong",
+      "title": "Mahjong",
+      "title_zh_CN": "麻将",
+      "version": "0.2.1",
+      "bytes": 242391,
+      "sha256": "808b5654cb28c8f1001972139631a290d2055404c5e58d8d4b4f6c72955573b4",
+      "file": "tasks/mahjong/0.2.1/ArkArena-Task-mahjong-0.2.1-godot4.6.3.zip",
+      "hall": true,
+      "human": true,
+      "chat": true
+    },
+    {
+      "id": "texas_holdem",
+      "title": "Texas Hold’em",
+      "title_zh_CN": "德州扑克",
+      "version": "0.1.1",
+      "bytes": 229569,
+      "sha256": "7fdcc14e32a142c5d02c3b7a46f8da0c7a7a2407236bd9623a7d812c2e1ae9de",
+      "file": "tasks/texas_holdem/0.1.1/ArkArena-Task-texas_holdem-0.1.1-godot4.6.3.zip",
+      "hall": true,
+      "human": true,
+      "chat": true
+    },
+    {
+      "id": "reversi",
+      "title": "Reversi",
+      "title_zh_CN": "黑白棋",
+      "version": "0.1.1",
+      "bytes": 96312,
+      "sha256": "c9879215295919cb550908c235148a18f9d21608660674403c53366166f95a77",
+      "file": "tasks/reversi/0.1.1/ArkArena-Task-reversi-0.1.1-godot4.6.3.zip",
+      "hall": true,
+      "human": true,
+      "chat": true
+    },
+    {
+      "id": "pixel_boxing",
+      "title": "Pixel Boxing",
+      "title_zh_CN": "像素拳击",
+      "version": "0.1.0",
+      "bytes": 23164,
+      "sha256": "bfd10c66439e794d14bfe31c998a6e810b417265cecab09f624182a73c4eed79",
+      "file": "tasks/pixel_boxing/0.1.0/ArkArena-Task-pixel_boxing-0.1.0-godot4.6.3.zip",
+      "hall": true,
+      "human": false,
+      "chat": true,
+      "spectator_only": true
+    },
+    {
+      "id": "backgammon",
+      "title": "Backgammon",
+      "title_zh_CN": "双陆棋",
+      "version": "0.1.2",
+      "bytes": 158585,
+      "sha256": "58a92ddf9dbb33f5083bf956026cc62db3d67763348cbb25b57c4f2b326e3774",
+      "file": "tasks/backgammon/0.1.2/ArkArena-Task-backgammon-0.1.2-godot4.6.3.zip",
+      "hall": true,
+      "human": true,
+      "chat": true
+    },
+    {
+      "id": "contract_bridge",
+      "title": "Contract Bridge",
+      "title_zh_CN": "定约桥牌",
+      "version": "0.1.1",
+      "bytes": 254893,
+      "sha256": "1f1fe4123f045fc30016edb52d9a62cd31a7e5eac5c673dfb82438a6bc078620",
+      "file": "tasks/contract_bridge/0.1.1/ArkArena-Task-contract_bridge-0.1.1-godot4.6.3.zip",
+      "hall": true,
+      "human": true,
+      "chat": false
+    },
+    {
+      "id": "artillery_duel",
+      "title": "Artillery Duel",
+      "title_zh_CN": "炮战",
+      "version": "0.2.0",
+      "bytes": 25494,
+      "sha256": "b733945b801914e1f97a60becbe888be05299c1f6638eec013d887f6ee6ace93",
+      "file": "tasks/artillery_duel/0.2.0/ArkArena-Task-artillery_duel-0.2.0-godot4.6.3.zip",
+      "hall": true,
+      "human": false,
+      "chat": true,
+      "spectator_only": true
+    },
+    {
+      "id": "block_duel",
+      "title": "Block Duel",
+      "title_zh_CN": "方块对攻",
+      "version": "0.1.0",
+      "bytes": 31227,
+      "sha256": "f46eefeb4c39a314ee609b53be6e318c03bd3b69ba68cd0e1be4e079ca68df89",
+      "file": "tasks/block_duel/0.1.0/ArkArena-Task-block_duel-0.1.0-godot4.6.3.zip",
+      "hall": true,
+      "human": false,
+      "chat": true,
+      "spectator_only": true
+    },
+    {
+      "id": "bridge_duel",
+      "title": "Bridge Duel",
+      "title_zh_CN": "造桥对决",
+      "version": "0.1.0",
+      "bytes": 23349,
+      "sha256": "1a9a9517dbfe2accafe5f8d598c4e0a72bb1f0829e2ef10f279885eeae710dc2",
+      "file": "tasks/bridge_duel/0.1.0/ArkArena-Task-bridge_duel-0.1.0-godot4.6.3.zip",
+      "hall": true,
+      "human": false,
+      "chat": true,
+      "spectator_only": true
+    },
+    {
+      "id": "infiltration_duel",
+      "title": "Infiltration Duel",
+      "title_zh_CN": "潜入对决",
+      "version": "0.1.1",
+      "bytes": 34265,
+      "sha256": "3d4264e7778eb38a8e626c318563e42a034e79c4840986d11f869c6891bf63fb",
+      "file": "tasks/infiltration_duel/0.1.1/ArkArena-Task-infiltration_duel-0.1.1-godot4.6.3.zip",
+      "hall": true,
+      "human": false,
+      "chat": true,
+      "spectator_only": true
+    },
+    {
+      "id": "lane_siege",
+      "title": "Lane Siege",
+      "title_zh_CN": "双线攻城",
+      "version": "0.2.0",
+      "bytes": 25724,
+      "sha256": "2175a0c90ffeafbd86ab894cdb2049d1f5e621fe7a2c094ac01f0404c79f82bd",
+      "file": "tasks/lane_siege/0.2.0/ArkArena-Task-lane_siege-0.2.0-godot4.6.3.zip",
+      "hall": true,
+      "human": false,
+      "chat": true,
+      "spectator_only": true
+    },
+    {
+      "id": "modular_duel",
+      "title": "Modular Duel",
+      "title_zh_CN": "模块战车",
+      "version": "0.1.0",
+      "bytes": 44120,
+      "sha256": "582dc8e0ff04b36a00cea70490f4fcd0b3acde45aa36ceeab3439b8567b92ea4",
+      "file": "tasks/modular_duel/0.1.0/ArkArena-Task-modular_duel-0.1.0-godot4.6.3.zip",
+      "hall": true,
+      "human": false,
+      "chat": true,
+      "spectator_only": true
+    },
+    {
+      "id": "submarine_duel",
+      "title": "Submarine Duel",
+      "title_zh_CN": "潜艇猎杀",
+      "version": "0.1.0",
+      "bytes": 28200,
+      "sha256": "1f66b9d1c2625805fcc16fc6079e1369d76f89daca6cf3205b68ffd3d943a3ec",
+      "file": "tasks/submarine_duel/0.1.0/ArkArena-Task-submarine_duel-0.1.0-godot4.6.3.zip",
+      "hall": true,
+      "human": false,
+      "chat": true,
       "spectator_only": true
     }
   ],
@@ -183,6 +473,6 @@
     "version": "0.15.0.dev2",
     "manifest": "sdk/0.15.0.dev2/manifest.json"
   },
-  "notes_en": "Hall-only catalog update: the nine previously released task archives plus four games. The linked research runtimes and public SDK retain their previous versions. Biohazard is AI-only spectator play in the Hall, with the separate SDK task archive unchanged. The other three additions support a human seat.",
-  "notes_zh_CN": "大厅目录更新，保留此前9款，新增4款。研究运行时及公开SDK仍为原版本。生化模式在大厅支持双AI阵营对战及观战，独立SDK任务包不变；另外三款支持真人席位。"
+  "notes_en": "AI Player Game Hall for Windows includes 31 games. Join as a human in 21 or watch AI matches in all 31. Game windows open automatically. 18 games offer optional public room chat, including Mahjong and Football. Research runtimes and SDK versions are unchanged. Where present, hall_file identifies the exact game pack in the Hall.",
+  "notes_zh_CN": "AI Player Windows 游戏大厅内置 31 款游戏，均可观看 AI 对局，其中 21 款支持真人参与。开局自动打开独立游戏窗口。麻将、足球等 18 款游戏支持可选的公开房间聊天。研究运行时和 SDK 版本保持不变。如有 hall_file 字段，以它标识大厅实际内置的游戏包。"
 }
