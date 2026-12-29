@@ -1,0 +1,188 @@
+{
+  "schema": "arkarena.public-release/1",
+  "version": "0.1.5",
+  "engine": "Godot 4.6.3",
+  "hall": {
+    "release_version": "0.1.5",
+    "file": "env/0.1.5/windows-x64/ArkArena-Hall-Portable-x64.zip",
+    "bytes": 56963291,
+    "sha256": "db7a1dbce5e26fe966f9b4ef9cb3f51772ecfa697ad073a4d64feececb692420",
+    "platform": "windows-x64",
+    "executable": "ArkArenaHall/ArkArenaHall.exe",
+    "included_games": [
+      "gomoku",
+      "bomberman_ffa",
+      "chinese_checkers",
+      "junqi",
+      "chess",
+      "xiangqi",
+      "doudizhu",
+      "go",
+      "agentank_duel",
+      "ai_kart",
+      "skydeck_clash",
+      "werewolf",
+      "biohazard_dust1_team"
+    ],
+    "runtime_protection": "godot-aes256-pck",
+    "gdscript_obfuscation": "arkarena.gdscript-body-locals/1"
+  },
+  "research_runtimes": [
+    {
+      "platform": "windows-x64",
+      "version": "0.1.4",
+      "file": "env/0.1.4/windows-x64/ArkArena-Runtime-0.1.4-Windows-x64.zip",
+      "bytes": 27667954,
+      "sha256": "2ded3a184122ac223416280bd28f177013d86ba0b399864fd73f923f4000dd97",
+      "executable": "ArkArena-Runtime-Windows-x64/bin/godot.exe",
+      "project": "ArkArena-Runtime-Windows-x64/runtime"
+    },
+    {
+      "platform": "linux-x64",
+      "version": "0.1.4",
+      "file": "env/0.1.4/linux-x64/ArkArena-Runtime-0.1.4-Linux-x64.tar.gz",
+      "bytes": 35661640,
+      "sha256": "2e3c35559746244b020d3fa534e8dbfdc4dedd7f49a581b4614c89af9629e719",
+      "executable": "ArkArena-Runtime-Linux-x64/bin/godot",
+      "project": "ArkArena-Runtime-Linux-x64/runtime",
+      "minimum_glibc": "2.38"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "gomoku",
+      "title": "Gomoku",
+      "version": "0.1.2",
+      "file": "tasks/gomoku/0.1.2/ArkArena-Task-gomoku-0.1.2-godot4.6.3.zip",
+      "bytes": 44060,
+      "sha256": "d60b12dc7218139c054d85673d7438956930e6d440a08104caf9e90945c3414d",
+      "title_zh_CN": "五子棋"
+    },
+    {
+      "id": "bomberman_ffa",
+      "title": "Bomberman",
+      "version": "0.1.1",
+      "file": "tasks/bomberman_ffa/0.1.1/ArkArena-Task-bomberman_ffa-0.1.1-godot4.6.3.zip",
+      "bytes": 114201,
+      "sha256": "0c3d9399707f917d5dec93ef046300773617b23c9e6a9db37df74f67e6d6aac9",
+      "title_zh_CN": "炸弹超人"
+    },
+    {
+      "id": "chinese_checkers",
+      "title": "Chinese Checkers",
+      "version": "0.1.4",
+      "file": "tasks/chinese_checkers/0.1.4/ArkArena-Task-chinese_checkers-0.1.4-godot4.6.3.zip",
+      "bytes": 60202,
+      "sha256": "cb926ef36a8013240c5a200bc8ee7b77fee10b857f4430f6ac184a6bb260fc0c",
+      "title_zh_CN": "跳棋"
+    },
+    {
+      "id": "junqi",
+      "title": "Junqi",
+      "version": "0.1.1",
+      "file": "tasks/junqi/0.1.1/ArkArena-Task-junqi-0.1.1-godot4.6.3.zip",
+      "bytes": 85009,
+      "sha256": "c0e96818c621f98b142691675b1ab9bb959b92db108cf62c2e7690424fd8adb0",
+      "title_zh_CN": "军棋"
+    },
+    {
+      "id": "chess",
+      "title": "Chess",
+      "version": "0.1.2",
+      "file": "tasks/chess/0.1.2/ArkArena-Task-chess-0.1.2-godot4.6.3.zip",
+      "bytes": 74756,
+      "sha256": "38c54138c17074c0af4ef4d8885c87aefac077f329fa3a5b6a479f7c1fa8337e",
+      "title_zh_CN": "国际象棋"
+    },
+    {
+      "id": "xiangqi",
+      "title": "Xiangqi",
+      "version": "0.1.2",
+      "file": "tasks/xiangqi/0.1.2/ArkArena-Task-xiangqi-0.1.2-godot4.6.3.zip",
+      "bytes": 62384,
+      "sha256": "209a69b4d3837f3eacd45bd04f2de3db3a13cb0f5b4608800bf12962777676e0",
+      "title_zh_CN": "中国象棋"
+    },
+    {
+      "id": "doudizhu",
+      "title": "Dou Dizhu",
+      "version": "0.2.0",
+      "file": "tasks/doudizhu/0.2.0/ArkArena-Task-doudizhu-0.2.0-godot4.6.3.zip",
+      "bytes": 60450,
+      "sha256": "422030e99333e7bc1158f797e2780a36db8f495f2cca84b44f0342a69e485ffb",
+      "title_zh_CN": "斗地主"
+    },
+    {
+      "id": "go",
+      "title": "Go",
+      "version": "0.1.2",
+      "file": "tasks/go/0.1.2/ArkArena-Task-go-0.1.2-godot4.6.3.zip",
+      "bytes": 61047,
+      "sha256": "379d3cafdf105cf8a96ef61a150034b3cdb5ae6247da8c181240eae2297425ea",
+      "title_zh_CN": "围棋"
+    },
+    {
+      "id": "agentank_duel",
+      "title": "Tank Duel",
+      "version": "0.1.1",
+      "file": "tasks/agentank_duel/0.1.1/ArkArena-Task-agentank_duel-0.1.1-godot4.6.3.zip",
+      "bytes": 111987,
+      "sha256": "132ae1c065d6c14998c4ef6b6f5590f606510fcf92ec59f5ba25849bd57fb626",
+      "title_zh_CN": "坦克大战"
+    },
+    {
+      "id": "ai_kart",
+      "title": "AI Kart: Tidelight GP",
+      "title_zh_CN": "AI 卡丁车：潮光大奖赛",
+      "version": "0.4.2",
+      "bytes": 118151,
+      "sha256": "9122d5168a3358b4940ff9016307252ba1d80aadc1f23d2c448b5c1fa40fae77",
+      "file": "tasks/ai_kart/0.4.2/ArkArena-Task-ai_kart-0.4.2-godot4.6.3.zip",
+      "hall": true,
+      "human": true
+    },
+    {
+      "id": "skydeck_clash",
+      "title": "Skydeck Clash",
+      "title_zh_CN": "云台乱斗",
+      "version": "0.1.0",
+      "bytes": 190619,
+      "sha256": "abcc4911b84d538a32875708a7f6791e5cfe21107c4c0dd4e761b7a61d2864e9",
+      "file": "tasks/skydeck_clash/0.1.0/ArkArena-Task-skydeck_clash-0.1.0-godot4.6.3.zip",
+      "hall": true,
+      "human": true
+    },
+    {
+      "id": "werewolf",
+      "title": "Mistpine Council · Werewolf",
+      "title_zh_CN": "狼影议会 · 狼人杀",
+      "version": "0.3.1",
+      "bytes": 525287,
+      "sha256": "f4262471953509b9861f04f1a48fa56ce38b8352dd53366e00c64cbb01817d6d",
+      "file": "tasks/werewolf/0.3.1/ArkArena-Task-werewolf-0.3.1-godot4.6.3.zip",
+      "hall": true,
+      "human": true
+    },
+    {
+      "id": "biohazard_dust1_team",
+      "title": "Biohazard: Faction Survival",
+      "title_zh_CN": "生化模式：阵营对抗",
+      "version": "0.2.15",
+      "bytes": 2617776,
+      "sha256": "7588acc0361ad497fa1fcdab2ea932f3b7201c8098d01d7dec8d976e83e1c2d5",
+      "file": "tasks/biohazard_dust1_team/0.2.15/ArkArena-Task-biohazard_dust1_team-0.2.15-godot4.6.3.zip",
+      "hall_file": "tasks/biohazard_dust1_team/0.2.15/ArkArena-Hall-Game-biohazard_dust1_team-0.2.15-godot4.6.3.zip",
+      "hall_sha256": "8e8248eee86961714fc2f20673d78c6e7e390157836990a6dea00badb3e3d694",
+      "hall_bytes": 1440068,
+      "hall": true,
+      "human": false,
+      "spectator_only": true
+    }
+  ],
+  "sdk": {
+    "version": "0.15.0.dev2",
+    "manifest": "sdk/0.15.0.dev2/manifest.json"
+  },
+  "notes_en": "Hall-only catalog update: the nine previously released task archives plus four games. The linked research runtimes and public SDK retain their previous versions. Biohazard is AI-only spectator play in the Hall, with the separate SDK task archive unchanged. The other three additions support a human seat.",
+  "notes_zh_CN": "大厅目录更新，保留此前9款，新增4款。研究运行时及公开SDK仍为原版本。生化模式在大厅支持双AI阵营对战及观战，独立SDK任务包不变；另外三款支持真人席位。"
+}

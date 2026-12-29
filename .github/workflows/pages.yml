@@ -1,4 +1,4 @@
-name: Deploy ArkArena Hub
+name: Deploy AI Player website
 
 on:
   push:

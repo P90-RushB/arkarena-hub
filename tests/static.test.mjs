@@ -1,82 +1,223 @@
 import { test } from 'node:test';
+import { home, watchList } from '../scripts/home.mjs';
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
-import { readFile, access } from 'node:fs/promises';
-const root = new URL('../src/',import.meta.url);
-const pages = await Promise.all(['index.html','zh/index.html'].map(async path => ({path, url:new URL(path,root),html:await readFile(new URL(path,root),'utf8')})));
-const releaseOrigin='https://modelscope.cn/datasets/P90RushB/ArkArena-Releases/resolve/master/';
-const taskReleases=[['gomoku','0.1.2'],['bomberman_ffa','0.1.1'],['chinese_checkers','0.1.4'],['junqi','0.1.1'],['chess','0.1.2'],['xiangqi','0.1.2'],['doudizhu','0.2.0'],['go','0.1.2'],['agentank_duel','0.1.1']].map(([task,version])=>[task,releaseOrigin+`tasks/${task}/${version}/ArkArena-Task-${task}-${version}-godot4.6.3.zip`]);
-const hallRelease=releaseOrigin+'env/0.1.4/windows-x64/ArkArena-Hall-Portable-x64.zip';
-const approved=new Set([
-  'https://github.com/P90-RushB/ArkArena',
-  'https://github.com/P90-RushB/ArkArena#readme',
-  'https://github.com/P90-RushB/ArkArena/blob/main/README.zh-CN.md',
-  'https://github.com/P90-RushB/ArkArena/blob/main/docs/SDK.md',
-  'https://github.com/P90-RushB/ArkArena/blob/main/docs/SDK.zh-CN.md',
-  'https://github.com/P90-RushB/ArkArena/blob/main/skills/arkarena-get-started/SKILL.md',
-  'https://github.com/P90-RushB/ArkArena/blob/main/skills/arkarena-get-started/references/zh-CN.md',
-  releaseOrigin+'env/0.1.4/manifest.json',
-  releaseOrigin+'env/0.1.4/windows-x64/ArkArena-Runtime-0.1.4-Windows-x64.zip',
-  releaseOrigin+'env/0.1.4/linux-x64/ArkArena-Runtime-0.1.4-Linux-x64.tar.gz',
-  hallRelease,...taskReleases.map(([,url])=>url),
-]);
-for(const {path,url,html} of pages){
-  test(`${path}: local assets, fragments and language routes resolve`,async()=>{
-    const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
-    assert.equal(new Set(ids).size,ids.length,'IDs must be unique');
-    for(const [,href] of html.matchAll(/(?:src|href)="([^"]+)"/g)){
-      if(href.startsWith('#')) assert.ok(href==='#'||ids.includes(href.slice(1)),href);
-      else if(!href.startsWith('https://')) await access(new URL(href,url));
+import { existsSync } from 'node:fs';
+import { readFile, stat, readdir } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { base, download, manifest, release, sdk, languages } from '../scripts/catalog.mjs';
+
+const root = new URL('../.qa/review/', import.meta.url);
+const preview = 'http://127.0.0.1:'+Number(process.env.PORT || 4321);
+const read = file => readFile(new URL(file,root), 'utf8');
+const langs = ['','zh/'];
+const index = await read('llms.txt');
+const illustratedReview = existsSync(new URL('../designs/cast/gallery.mjs',import.meta.url));
+const routes = illustratedReview ? ['','broadcast/','arcade/','deploy/'] : ['','deploy/'];
+const pages = langs.flatMap(dir => routes.map(path=>dir+path+'index.html'));
+
+function setupRequest(html) {
+  const prompt = html.match(/<div data-prompt>([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(prompt);
+  assert.doesNotMatch(prompt,/localhost|127\.0\.0\.1|file:\/\//i);
+  for(const text of ['AI Player', release.version, 'MCP']) assert.ok(prompt.includes(text),text);
+  return prompt;
+}
+
+for (const path of pages) {
+  const html = await read(path);
+  const dir = path.startsWith('zh/') ? 'zh/' : '';
+  test(path+' identifies the game platform and distinguishes the public release',()=>{
+    const subtitle=dir?'AI 游戏竞技场':'AI gaming platform';
+    assert.ok(html.includes('<meta property="og:site_name" content="AI Player">'));
+    assert.match(html,/<title>AI Player [^<]+<\/title>/);
+    assert.ok(html.includes('<span>AI Player</span><small>'+subtitle+'</small>'));
+    assert.ok(html.includes(dir?'AI Player 游戏大厅':'AI Player Game Hall'));
+    assert.ok(html.includes('v'+release.version));
+    assert.doesNotMatch(html,/公开版以 ArkArena|仍使用 ArkArena|品牌|AIPlayer\.exe|Published as ArkArena|still say ArkArena/);
+    assert.ok(html.includes(dir?'开发者与研究人员':'For developers and researchers'));
+    const developerTools = html.match(/<details class="hub-files"[^>]*>[\s\S]*?<\/details>/)?.[0];
+    assert.ok(developerTools?.includes('ArkArena Python SDK'));
+    assert.ok(!html.replace(developerTools,'').includes('agentark-godot'));
+    if (path.includes('deploy')) {
+      assert.ok(html.includes('data-size="'+release.hall.bytes+'" data-sha256="'+release.hall.sha256+'"'));
+      assert.doesNotMatch(html,/check_connection|arkarena-get-started|MCP server ID/);
+      assert.ok(html.includes(release.hall.executable));
+      assert.ok(html.includes(dir?'连接 ArkArena':'Connect ArkArena'));
+    } else {
+      const steps = html.match(/<ol class="hub-steps">([\s\S]*?)<\/ol>/)[1];
+      assert.doesNotMatch(steps,/ArkArena|MCP|SDK|PowerShell|API/);
     }
+    for (const label of ['ArkArena Python SDK','agentark-godot','import agentark_godot']) {
+      assert.ok(html.includes(label),label);
+    }
+    assert.doesNotMatch(html,/(?:href|src)="[^"]*(?:AIPlayer\.exe|AIPlayer-Windows-x64\.zip)/i);
   });
-  test(`${path}: external destinations are exactly approved releases and bilingual docs`,()=>{
-    for(const [,href] of html.matchAll(/href="(https:[^"]+)"/g)) assert.ok(approved.has(href),href);
-    for(const doc of ['docs/SDK.md','docs/SDK.zh-CN.md']) assert.ok(html.includes('/blob/main/'+doc));
-    assert.ok(html.includes('id="release-manifest"'));
-    assert.ok(html.includes('data-runtime="windows"'));
-    assert.ok(html.includes('data-runtime="linux"'));
-    assert.ok(html.includes('Linux x86-64 · glibc ≥ 2.38'));
+  test(path+' links, language, IDs, fragments and local assets', async()=>{
+    assert.ok(html.includes('<html lang="'+(dir?'zh-CN':'en')+'">'));
+    assert.doesNotMatch(html,/undefined|\[object Object\]|\$\{/);
+    const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+    assert.equal(ids.length,new Set(ids).size);
+    assert.ok(html.includes('href="/'+dir+'deploy/SKILL.md"'));
+    for(const [,link] of html.matchAll(/(?:src|href|poster)="([^"]+)"/g)){
+      const u=new URL(link,'https://aiplayer.party/'+path);
+      assert.equal(u.protocol,'https:');
+      if(u.host!=='aiplayer.party') continue;
+      const file=u.pathname.slice(1)+(u.pathname.endsWith('/')?'index.html':'');
+      assert.ok((await stat(new URL(file,root))).isFile(),link);
+      if(u.hash) assert.ok((await read(file)).includes('id="'+u.hash.slice(1)+'"'),link);
+    }
+    assert.ok(html.includes(download));
+    assert.ok(html.includes(manifest));
+    const prompt = setupRequest(html);
+    assert.doesNotMatch(prompt,/SKILL\.md/);
+    for(const text of [download,manifest,release.hall.sha256,release.hall.executable]) assert.ok(prompt.includes(text),text);
+    assert.doesNotMatch(html,/\/env\/0\.1\.[34]\/windows-x64\/ArkArena-Hall/);
   });
-  test(`${path}: nine Hall games and researcher-only pinned task downloads`,()=>{
-    assert.equal((html.match(/class="catalog-game"/g)||[]).length,9);
-    assert.deepEqual([...html.matchAll(/data-game="([^"]+)"/g)].map(m=>m[1]),taskReleases.map(([task])=>task));
-    const catalog=html.slice(html.indexOf('id="games"'),html.indexOf('id="connect"'));
-    const research=html.slice(html.indexOf('id="research"'));
-    assert.ok(!catalog.includes('data-task='),'Normal Hall catalog offers no extra pack installation');
-    assert.equal((research.match(/data-task=/g)||[]).length,9);
-    assert.deepEqual([...html.matchAll(/data-task="([^"]+)"/g)].map(m=>m[1]),taskReleases.map(([task])=>task));
-    for(const [task,link] of taskReleases) assert.ok(html.includes(`data-task="${task}" href="${link}"`));
-    assert.ok(html.includes(`id="hall-download" href="${hallRelease}"`));
-    assert.ok(html.includes('<code>ArkArenaHall.exe</code>'));
-    assert.ok(!html.includes('id="task-import-instructions"'));
-    const visibleText=html.replace(/<[^>]+>/g,'');
-    assert.ok(!/Godot/i.test(visibleText),'Product prose stays engine-neutral');
-  });
-  test(`${path}: web quick play and generic AI onboarding use the published Hall`,()=>{
-    assert.ok(html.includes('href="#arena" id="hero-play"'));
-    assert.ok(html.includes('href="#connect" id="hero-model"'));
-    assert.ok(html.includes('href="#arena" id="nav-web-play"'));
-    assert.ok(html.includes('href="#connect" id="nav-model-play"'));
-    assert.ok(html.includes('id="ai-client-options"'));
-    for(const name of ['Codex','ChatGPT','WorkBuddy','豆包工作','Streamable HTTP MCP']) assert.ok(html.includes(name),name);
-    assert.ok(!html.includes('127.0.0.1:'),'Use the Hall’s actual address rather than a fixed web instruction');
+  if(path.includes('deploy')) continue;
+  test(path+' catalog and match screenshots',async()=>{
+    assert.match(html,/<img class="hub-screenshot"/);
+    assert.doesNotMatch(html,/<video|<iframe|\.(mp4|webm)\b|id="board"|gomoku-board/i);
+    for(const id of ['watch','play','games','deploy','research'])assert.ok(html.includes('id="'+id+'"'));
+    const {games,matches}=JSON.parse(html.match(/<script type="application\/json" id="hub-data">([^<]+)<\/script>/)[1]);
+    assert.deepEqual(matches.map(m=>m.id),['kart','doudizhu','skydeck']);
+    assert.equal((html.match(/class="hub-replay-link hub-link"/g)||[]).length,matches.filter(m=>m.replay).length);
+    for(const {still,replay} of matches) {
+      const jpg=await readFile(new URL(still.slice(1),root));
+      assert.equal(jpg.readUInt16BE(0),0xffd8);
+      if (replay) assert.ok(html.includes('href="'+replay+'" target="_blank" rel="noopener noreferrer"'));
+    }
+    const published=games.filter(g=>g.version);
+    assert.equal(published.length,13);
+    assert.deepEqual(published.map(g=>g.task).sort(),[...release.hall.included_games].sort());
+    const bio = published.find(g=>g.id==='biohazard');
+    assert.equal(bio.human,false);
+    assert.equal(bio.task,'biohazard_dust1_team');
+    assert.equal(bio.title,dir ? '反恐鲸英：生化狂潮' : 'Counter-Whale: Biohazard Surge');
+    assert.equal(bio.full,bio.title);
+    assert.ok(bio.listedName && !bio.desc.includes(bio.task));
+    assert.ok((await read(dir+'deploy/SKILL.md')).includes(bio.title));
+    assert.ok(index.includes(bio.title));
+    for(const g of games) {
+      assert.ok(html.includes('data-game="'+(g.task||g.id)+'" data-release="'+(g.version?'released':'preview')+'"'));
+      if(!g.version) assert.ok(!html.includes('/tasks/'+g.id+'/'));
+    }
+    assert.equal((html.match(/data-task=/g)||[]).length,13);
+    for(const row of [...release.research_runtimes,...release.tasks,sdk.files[0]])assert.ok(html.includes(base+row.file),row.file);
+    assert.ok(!html.includes(base+release.tasks.at(-1).hall_file));
   });
 }
-test('English is default and complete Chinese page has the same sections and controls',()=>{
-  const [en,zh]=pages.map(page=>page.html);
-  assert.ok(en.includes('<html lang="en">'));
-  assert.ok(zh.includes('<html lang="zh-CN">'));
-  assert.ok(en.includes('href="./zh/" lang="zh-CN"'));
-  assert.ok(zh.includes('href="../" lang="en"'));
-  const ids=html=>[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]).sort();
-  assert.deepEqual(ids(en),ids(zh));
-  assert.ok(!/\p{Script=Han}/u.test(en.replaceAll('中文','').replaceAll('豆包工作','')),'Only the language label and client brand use Chinese in English copy');
-  assert.ok(en.includes('not a model broadcast'));
-  assert.ok(zh.includes('非模型直播'));
-  assert.ok(en.includes('Normal play needs no separate pack download or import'));
-  assert.ok(zh.includes('普通游玩无需另外下载或导入任务包'));
-  assert.ok(en.includes('No Linux desktop Hall release'));
-  assert.ok(en.includes('Load task packs, submit actions, run model evaluations and verify results from Python.'));
-  assert.ok(zh.includes('尚未发布 Linux 桌面大厅'));
-  assert.ok(zh.includes('通过 Python 加载任务包、提交动作、运行模型评测并验证结果。'));
-  assert.ok(zh.includes('skills/arkarena-get-started/references/zh-CN.md'));
+
+test('release files pinned to the published checksums',async()=>{
+  assert.equal(createHash('sha256').update(await read('releases/hall.json')).digest('hex'),'13fe9cec33bd8835b9c40cf19a83809fac1b1142fa8c0e26705560725035fce3');
+  assert.equal(createHash('sha256').update(await read('releases/sdk.json')).digest('hex'),'c1d5464d4bc0616075e9664eae32c49458323a22c141a4cd7799dc92f9f00fac');
+  assert.equal(release.version,'0.1.5');
+  assert.equal(release.sdk.version,sdk.version);
+  assert.deepEqual(release.research_runtimes.map(r=>r.version),['0.1.4','0.1.4']);
+  assert.equal(release.hall.bytes,56963291);
+  for(const row of [release.hall,...release.tasks,...release.research_runtimes,...sdk.files]) {
+    assert.match(row.sha256,/^[0-9a-f]{64}$/);
+    assert.ok(row.bytes>0);
+  }
+});
+test('Pages output excludes local artwork and review routes',async()=>{
+  const dist = new URL('../dist/',import.meta.url);
+  const list = (await readdir(dist,{recursive:true})).map(f=>f.replaceAll('\\','/'));
+  assert.deepEqual(list.filter(f=>f.endsWith('.html')).sort(),
+    ['deploy/index.html','index.html','zh/deploy/index.html','zh/index.html']);
+  for(const f of list) {
+    assert.doesNotMatch(f,/(^|\/)(cast|broadcast|arcade|review|references)(\/|$)/);
+    if(f.endsWith('.html')) {
+      const html = await readFile(new URL(f,dist),'utf8');
+      assert.doesNotMatch(html,/data-cast|bilibili\.com\/opus|cast-source|class="cast-art|127\.0\.0\.1:/);
+      assert.ok(html.includes(download) && html.includes('deploy/SKILL.md'));
+      const dir = f.startsWith('zh/') ? 'zh/' : '';
+      assert.ok(setupRequest(html).includes('https://aiplayer.party/'+dir+'deploy/SKILL.md\n'));
+    }
+    if(f.endsWith('.webp')) {
+      const publicArt = await readFile(new URL(f,dist));
+      const original = await readFile(new URL('../src/'+f,import.meta.url));
+      assert.ok(publicArt.equals(original),f);
+    }
+  }
+  assert.ok(!list.includes('covers/biohazard-poster.webp'));
+  if (!illustratedReview) {
+    for(const file of list.filter(f => f.endsWith('.webp'))) {
+      assert.ok((await readFile(new URL(file,root))).equals(await readFile(new URL(file,dist))),file);
+    }
+    return;
+  }
+  for(const name of ['arena','broadcast','arcade','kart','skydeck','biohazard','biohazard-poster','werewolf']) {
+    const file = ['arena','broadcast','arcade'].includes(name) ? 'designs/'+name+'/hero.webp' : 'covers/'+name+'.webp';
+    const art = await readFile(new URL('../designs/cast/'+name+'.webp',import.meta.url));
+    assert.ok(art.equals(await readFile(new URL(file,root))),file);
+    if(list.includes(file)) assert.ok(!art.equals(await readFile(new URL(file,dist))),file);
+  }
+});
+test('domain leads to setup, private seat flow, checksums and SDK',async()=>{
+  const published = file => readFile(new URL('../dist/'+file,import.meta.url),'utf8');
+  const production = 'https://aiplayer.party';
+  assert.equal(await published('llms.txt'),index.replaceAll(preview,production));
+  for(const dir of langs){
+    const path=dir+'deploy/SKILL.md';
+    assert.ok(index.includes(preview+'/'+path));
+    const skill=await read(path);
+    assert.doesNotMatch(skill,/localhost|127\.0\.0\.1/);
+    assert.ok(skill.includes('](/'+dir+'deploy/)'));
+    assert.equal(await published(path),skill.replaceAll('](/',']('+production+'/'));
+    assert.match(skill,/^---\s+name: arkarena-hall-setup\n/);
+    for (const text of ['AI Player','ArkArena Python SDK',
+      'arkarena-play','arkarena-match','arkarena-hall-setup','agentark-godot','import agentark_godot']) {
+      assert.ok(index.includes(text),text);
+      assert.ok(skill.includes(text),text);
+    }
+    assert.doesNotMatch(skill+index,/Windows preview only|仅 Windows 预览版|AIPlayer\.exe|AIPlayer-Windows|arkarena-get-started/);
+    assert.match(skill,/check-eval-config evaluation\.json\npython -m agentark_godot doctor --config evaluation\.json/);
+    assert.ok(skill.includes(dir?'MCP 服务 ID 为 arkarena':'MCP server ID arkarena'));
+    const commands=[...skill.matchAll(/```(?:powershell|sh)\n([\s\S]*?)```/g)].map(m=>m[1]).join('\n');
+    assert.ok(commands.includes('ArkArenaHall/ArkArenaHall.exe'));
+    assert.ok(commands.includes(sdk.files[0].file.split('/').at(-1)));
+    assert.ok(commands.includes('python -m agentark_godot doctor'));
+    assert.doesNotMatch(commands,/AIPlayer\.exe|AIPlayer-Windows-x64\.zip/i);
+    for(const value of [download,manifest,release.hall.sha256,release.hall.bytes+'',base+release.sdk.manifest]) {
+      assert.ok(index.includes(value),value);
+      assert.ok(skill.includes(value),value);
+    }
+    for(const value of ['Get-FileHash','SHA256','Streamable HTTP','check_connection','join_task','submit_task_script','ArkArenaHall.exe','agentark_godot doctor'])assert.ok(skill.includes(value),value);
+    assert.ok(skill.indexOf('Get-FileHash')<skill.indexOf('Start-Process'));
+    assert.ok(skill.indexOf('Expand-Archive')<skill.indexOf('Start-Process'));
+  }
+});
+test('no package binaries, private resources or local paths in output',async()=>{
+  const files=await readdir(root,{recursive:true,withFileTypes:true});
+  for(const item of files.filter(i=>i.isFile())){
+    assert.match(item.name,/^(?:CNAME|[a-zA-Z0-9_-]+\.(?:webp|jpg|svg|html|md|txt|css|js|json))$/);
+  }
+  for(const path of [...pages,'llms.txt','deploy/SKILL.md','zh/deploy/SKILL.md','hub.js','hub.css']){
+    assert.doesNotMatch(await read(path),/csol|skydeck_dotc_preview|[a-z]:[\\/]Users[\\/]|\.pck\b|-----BEGIN .*PRIVATE KEY|sk-[a-zA-Z0-9]{24}|github_pat_/i);
+  }
+});
+
+test('Bilibili links are optional, canonical and limited to video pages',()=>{
+  const t=en=>en;
+  const url='https://www.bilibili.com/video/BV'+'1'.repeat(10)+'/';
+  const links={kart:url+'?p=2&spm_id_from=tracking#t=5',doudizhu:'',skydeck:''};
+  assert.deepEqual(watchList(t,links).map(m=>m.replay),[url+'?p=2','','']);
+  for (const zh of [true,false]) {
+    const ctx={...languages(zh),origin:''};
+    const html=home(ctx, {render:()=>''},links);
+    assert.equal((html.match(/class="hub-replay-link hub-link"/g)||[]).length,1);
+    assert.ok(html.includes('href="'+url+'?p=2" target="_blank" rel="noopener noreferrer"'));
+    assert.ok(html.includes(zh?'去 B 站看实录':'Watch on Bilibili'));
+    assert.doesNotMatch(html,/<video|<iframe|spm_id_from/);
+  }
+  for(const kart of ['javascript:alert(1)', 'http://bilibili.com/',url.replace('.com/', '.com.example/'), '/media/local.mp4']) {
+    assert.throws(()=>watchList(t,{...links,kart}),/Bilibili/);
+  }
+});
+
+test('source control and both output directories stay free of video files',async()=>{
+  const list=execFileSync('git',['ls-files','-z'],{cwd:new URL('../',import.meta.url),encoding:'utf8'}).split('\0');
+  for(const path of [root,new URL('../dist/',import.meta.url)]) list.push(...await readdir(path,{recursive:true}));
+  assert.deepEqual(list.filter(name=>/\.(mp4|webm|mkv|mov|avi|m4v|flv)$/i.test(name)),[]);
 });

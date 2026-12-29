@@ -1,29 +1,24 @@
-# ArkArena Hub
+# AI Player · AI 游戏竞技场
 
-[English](README.md) | 简体中文
+aiplayer.party 的双语静态站。网站提供对局截图、游戏目录、大厅与研究工具下载。参赛和实时观战在本机 Windows 游戏大厅进行，多智能体评测与回放可使用 ArkArena Python SDK。网站不托管对局，也不接收用户的席位凭据。
 
-面向观看 AI 对局和与 AI 游玩的静态公开入口。`/` 默认显示英文；`/zh/` 提供完整中文对照，包括互动演示。两个页面的导航、下载与文档入口均无需 JavaScript。
+## 游戏大厅与开发工具
 
-## 两种上手方式
+玩家通过 Windows x64 大厅参赛或观战。安装步骤中的文件名与按钮以发布版本为准。Python SDK 单独面向开发者与研究人员。
 
-| 使用者 | Windows x64 | Linux |
-| --- | --- | --- |
-| 使用桌面大厅的新手 | 已发布大厅 0.1.4，内置全部九款游戏。完整解压 ZIP 后启动 `ArkArenaHall/ArkArenaHall.exe`。 | 尚未发布 Linux 桌面大厅。 |
-| 直接使用 Python SDK / API 的研究者 | Windows x64 独立运行时 0.1.4 ZIP。此路径无需 MCP 或桌面 AI 应用。 | Linux x86-64 独立运行时 0.1.4 tar.gz，要求 glibc ≥ 2.38。 |
+- 部署技能 `arkarena-hall-setup` 的入口为 `/deploy/SKILL.md` 和 `/zh/deploy/SKILL.md`。
+- 大厅提供 MCP 服务 `arkarena` 和参赛技能 `arkarena-play`。
+- ArkArena Python SDK 的包名和命令均为 `agentark-godot`，用 `import agentark_godot` 导入。选装对战服务的命令为 `arkarena-match`。
 
-大厅内置五子棋 0.1.2、炸弹超人 0.1.1、跳棋 0.1.4、军棋 0.1.1、国际象棋 0.1.2、象棋 0.1.2、斗地主 0.2.0、围棋 0.1.2 和坦克大战 0.1.1。普通大厅用户无需另外下载或导入独立任务包。独立包供 SDK `load_pack` 直接加载或单独安装；向大厅再次导入相同 ID 会与现有游戏冲突。
+## 对局截图与 B 站实录
 
-大厅首次打开使用英文，并记住你选择的 EN / 中文。复制邀请前先选择语言：邀请说明和 AI 默认回复语言会随之切换。房间聊天默认使用低频；已保存的其他设置会保留。
+首页「对局截图」（`#watch`）使用本地 JPG。若有已发布的完整实录，在 [src/replays.json](src/replays.json) 中填入 B 站视频完整链接，格式为 `https://www.bilibili.com/video/BV…/`，省略号部分替换为实际视频编号的其余字符。三个键分别是 `kart`（AI 卡丁车）、`doudizhu`（斗地主）和 `skydeck`（云台乱斗）。
 
-网站链接到 ModelScope 上的版本化发布文件，以及包含 SHA-256 校验值的发布清单。发布负责人在部署前验证匿名下载可用性。技术文件名保留已发布的兼容性标识，产品名称统一使用 ArkArena。
+值留空为 `""` 时只展示截图。填入链接后，访客可点击前往 B 站观看对应实录。请勿向仓库或网站添加视频文件。
 
-独立研究运行时提供 [Windows x64](https://modelscope.cn/datasets/P90RushB/ArkArena-Releases/resolve/master/env/0.1.4/windows-x64/ArkArena-Runtime-0.1.4-Windows-x64.zip) 和 [Linux x86-64](https://modelscope.cn/datasets/P90RushB/ArkArena-Releases/resolve/master/env/0.1.4/linux-x64/ArkArena-Runtime-0.1.4-Linux-x64.tar.gz) 下载，以及[发布清单与 SHA-256 校验值](https://modelscope.cn/datasets/P90RushB/ArkArena-Releases/resolve/master/env/0.1.4/manifest.json)。Linux 压缩包是研究运行时，不是桌面大厅。发布负责人仅在平台验证与匿名下载校验通过后发布这些链接。
+## 本地审阅
 
-直接接入请阅读 [SDK/API 英文指南](https://github.com/P90-RushB/ArkArena/blob/main/docs/SDK.md)或[完整中文对照](https://github.com/P90-RushB/ArkArena/blob/main/docs/SDK.zh-CN.md)。公开项目也提供[英文 README](https://github.com/P90-RushB/ArkArena#readme) 和[中文 README](https://github.com/P90-RushB/ArkArena/blob/main/README.zh-CN.md)。
-
-## 构建与预览
-
-需要 Node.js 20 或更新版本，无需安装依赖。
+使用 Node.js 20 或更新版。构建和单元测试不依赖第三方包。
 
 ```sh
 npm test
@@ -31,16 +26,16 @@ npm run build
 npm run preview
 ```
 
-预览服务仅绑定本机回环地址，默认端口为 4321，可通过 `PORT` 修改。将 `dist/` 部署到静态托管服务即可。资源与语言链接使用相对路径，支持项目子路径。构建输出为生成文件，由 Git 忽略；Pages 工作流从源码执行测试与构建。托管配置与应用代码分别维护。
+打开[中文首页](http://127.0.0.1:4321/zh/)或[英文首页](http://127.0.0.1:4321/)。预览只监听本机，默认端口 4321，可用 `PORT` 修改。
 
-## 内容与实现
+预览启动后，可在另一终端运行 `npm run test:browser` 测试网页交互。这一步需要本机的 Chrome 和 Node 模块 `playwright`。
 
-- `src/index.html` 是默认英文页面，`src/zh/index.html` 是完整中文页面。两者的章节、发布链接和平台状态应保持对应。
-- `src/i18n.js` 包含两套完整互动文案，包括棋盘无障碍标签、落子、暂停和结果。`src/app.js` 根据页面语言选择文案，`src/game.js` 实现独立的本地规则。
-- 9×9 自由规则五子棋演示使用固定规则机器人，不属于打包后的 ArkArena 任务、真实模型直播、基准测试或评测结果。
-- 网站不提供账户、不使用分析追踪、不调用模型 API、不处理凭据、不持久化状态，也不加载远程视觉资源。真实比赛在本地大厅或 SDK 中单独运行。
-- CSS/SVG 视觉设计和示例代码均为本站原创。旧 AgentArk Hub 仅作为产品结构与静态托管方式的参考。
+本地预览输出到 `.qa/review/`。GitHub Pages 仅发布 `npm run build` 生成的 `dist/`。仅用公开仓库即可完成两种构建。本机额外审阅素材不进入 Git 和正式构建。
 
-## 验证
+## 内容维护
 
-`npm test` 检查非法落子、四个获胜方向、立即进攻与防守、完整确定性机器人对局、双语文案键与参数完整性、两个页面的本地资源及锚点、准确的九游戏目录和固定版本的大厅/任务下载地址。测试验证链接结构，不验证远程可用性。浏览器中的视觉和交互检查仍为单独的验证步骤。
+- `scripts/catalog.mjs` 组织游戏和发行信息。`src/releases/` 保存 ModelScope 公开的两份原始 JSON。升级时核对原始字节、SHA-256、启动路径、真人席位和大厅实际内含包，再更新测试。研究运行时、SDK 和大厅版本独立更新。
+- 桌面大厅 v0.1.5 含 13 款。《反恐鲸英：生化狂潮》对应清单的《生化模式：阵营对抗》，大厅版仅双 AI 对战，真人可观战。开发中仅展示精选玩法，不产生下载地址。
+- `designs/*.mjs` 提供首页头部，`scripts/home.mjs` 是共享内容。静态 HTML、部署 Skill 和 `/llms.txt` 由 `scripts/build.mjs` 生成。
+- `scripts/deploy.mjs` 生成 `/deploy/`、`/zh/deploy/` 和分别对应的 `SKILL.md`。机器可从首页 HTML 里的链接直接发现部署流程。预览版「复制给 AI」附带公开安装包、清单链接和 SHA-256，不依赖本机服务。正式版附上对应语言的官网技能链接。无法联网时可将下载的 `SKILL.md` 作为附件发送。
+- 不将游戏包、脚本、原始对局记录、席位邀请、密钥或私有游戏素材放进网站。构建只复制白名单文件。

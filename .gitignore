@@ -4,3 +4,24 @@ node_modules/
 .preview.pid
 .qa/
 dist/
+/preview.out
+/preview.err
+
+# Match footage stays outside the repository.
+*.[mM][pP]4
+*.[wW][eE][bB][mM]
+*.[mM][oO][vV]
+*.[mM][kK][vV]
+*.[aA][vV][iI]
+*.[mM]4[vV]
+*.[fF][lL][vV]
+
+# Private review extras are optional, and stay outside the public repository.
+/designs/cast/
+/designs/*prompt*.md
+/designs/arcade.mjs
+/designs/broadcast.mjs
+/designs/review.html
+/src/designs/arcade/
+/src/designs/broadcast/
+/REVIEW.zh-CN.md

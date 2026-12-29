@@ -1,35 +1,35 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { messages, translator } from '../src/i18n.js';
-import { createBoard, place, chooseMove, winningCells } from '../src/game.js';
+import { catalog, languages } from '../scripts/catalog.mjs';
+import { watchList, startSteps } from '../scripts/home.mjs';
 
-test('English and Chinese cover the same interactive keys and parameters',()=>{
-  assert.deepEqual(Object.keys(messages.en).sort(),Object.keys(messages['zh-CN']).sort());
-  const parameters=text=>[...text.matchAll(/\{(\w+)\}/g)].map(m=>m[1]).sort();
-  for(const key of Object.keys(messages.en)){
-    assert.deepEqual(parameters(messages.en[key]),parameters(messages['zh-CN'][key]),key);
-    for(const locale of ['en','zh-CN']){
-      const values=Object.fromEntries(parameters(messages[locale][key]).map(name=>[name,'test']));
-      const text=translator(locale)(key,values);
-      assert.ok(text.trim(),`${locale}: ${key}`);
-      assert.ok(!/\{\w+\}/.test(text),`${locale}: ${key}`);
+const en = languages(false).t;
+const zh = languages(true).t;
+test('all game entries, match galleries and setup steps have matching translations',()=>{
+  const a=catalog(en), b=catalog(zh);
+  assert.equal(a.length,b.length);
+  assert.equal(new Set(a.map(g=>g.id)).size,a.length);
+  a.forEach((g,i)=>{
+    for(const key of ['id','task','art','version','human'])assert.equal(g[key],b[i][key]);
+    for(const key of ['title','genre','desc','full']) {
+      assert.doesNotMatch(g[key],/\p{Script=Han}/u);
+      assert.match(b[i][key],/\p{Script=Han}/u);
     }
-    assert.ok(!/\p{Script=Han}/u.test(messages.en[key]),key);
-  }
-});
-test('locale fallback is English and missing strings fail visibly',()=>{
-  assert.equal(translator('fr')('play'),messages.en.play);
-  assert.throws(()=>translator('en')('missing'),/Unknown translation key/);
-  assert.throws(()=>translator('en')('turn'),/Missing translation parameter/);
-});
-test('every live bot explanation resolves in both languages',()=>{
-  const board=createBoard();
-  for(let turn=0;turn<81;turn++){
-    const player=turn%2+1;
-    const move=chooseMove(board,player,turn);
-    if(!move)break;
-    for(const locale of ['en','zh-CN']) assert.ok(translator(locale)(move.reason));
-    place(board,move.row,move.column,player);
-    if(winningCells(board,player).length)break;
-  }
+  });
+  const matches=watchList(en), localized=watchList(zh);
+  assert.equal(matches.length,localized.length);
+  matches.forEach((item,i)=>{
+    for(const key of ['id','still','replay']) assert.equal(item[key],localized[i][key]);
+    for(const key of ['title','story','players','description']) {
+      assert.doesNotMatch(item[key],/\p{Script=Han}/u);
+      assert.match(localized[i][key],/\p{Script=Han}/u);
+    }
+  });
+  const steps=startSteps(en), translations=startSteps(zh);
+  assert.equal(steps.length,translations.length);
+  steps.forEach((row,i)=>{
+    assert.doesNotMatch(row.join(''),/\p{Script=Han}/u);
+    assert.match(translations[i].join(''),/\p{Script=Han}/u);
+    assert.equal(row.length,translations[i].length);
+  });
 });

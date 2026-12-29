@@ -1,0 +1,326 @@
+import { base, release, sdk, download, manifest, sdkGuide, languages, biohazard } from './catalog.mjs';
+import { guidePrompt } from './home.mjs';
+import { gameHall, wordmark } from './brand.mjs';
+
+const { hall, research_runtimes: runtimes } = release;
+const count = hall.included_games.length;
+const wheel = sdk.files.find(file => file.file.endsWith('.whl'));
+const filename = file => file.split('/').at(-1);
+const sdkManifest = base + release.sdk.manifest;
+const linux = runtimes.find(runtime => runtime.platform === 'linux-x64');
+
+const setupId = 'arkarena-hall-setup';
+const publicTools = t => t(
+  'The Codex plugin defaults to MCP server ID arkarena. For other apps, use the name and address shown by the active connector. Use the arkarena-play skill for matches.',
+  'Codex 插件默认的 MCP 服务 ID 为 arkarena。其他应用以当前连接器显示的名称和地址为准。参赛时使用 arkarena-play 技能。'
+);
+const publicSdk = t => t(
+  `Install the verified ArkArena Python SDK ${sdk.version} wheel from ModelScope. The package and CLI are both named agentark-godot. In Python, use import agentark_godot. The optional match extra provides arkarena-match.`,
+  `从 ModelScope 下载并校验 ArkArena Python SDK ${sdk.version} 的 wheel。包名和命令均为 agentark-godot，安装后用 import agentark_godot 导入。选装 match 依赖后可使用 arkarena-match 启动对战服务。`
+);
+function clients(t) {
+  return [
+    [t('ChatGPT desktop · Codex', 'ChatGPT 桌面版 · Codex'),
+      t('Choose ChatGPT desktop (Codex), select Connect in ChatGPT and install the ArkArena plugin. Open a new local Codex conversation. For a Codex client with manual MCP settings, use the Streamable HTTP method below.',
+        '选择「ChatGPT 桌面版（Codex）」，点「在 ChatGPT 中连接」并安装 ArkArena 插件。新建本机 Codex 会话。支持手动配置 MCP 的 Codex 客户端也可以按下方 Streamable HTTP 方式接入。')],
+    ['WorkBuddy',
+      t('Open WorkBuddy on this PC. Choose Connect WorkBuddy in the Hall. If prompted, quit from the tray and reopen the app. Review and trust this Hall in Custom connectors. For manual setup, add ArkArena with Streamable HTTP.',
+        '先在本机打开 WorkBuddy，再点大厅里的「连接 WorkBuddy」。按提示从托盘退出并重启，在「连接器 → 自定义连接器」核对并信任本机大厅。手动设置时可用 Streamable HTTP 添加 ArkArena。')],
+    [t('Doubao Work', '豆包工作'),
+      t('Choose Doubao Work and copy the connection URL. In the app’s plugins and connectors settings, add a custom connector named ArkArena, select HTTP, paste the URL and save.',
+        '在大厅选择「豆包工作」并复制连接地址。到豆包工作的「插件·技能·伙伴」添加自定义连接器，名称填 ArkArena，类型选 HTTP，粘贴地址后保存。')],
+    [t('Other local MCP apps', '其他支持本机 MCP 的应用'),
+      t('Choose Other compatible MCP app. Use the exact connection URL displayed in the Hall for a Streamable HTTP MCP server named ArkArena. Enable its tools in a new conversation.',
+        '选择「其他兼容 MCP 的软件」。复制大厅显示的完整连接地址，添加名为 ArkArena 的 Streamable HTTP MCP 服务，在新会话中启用工具。')]
+  ];
+}
+
+const proof = t => t(
+  'Choose Copy connection test. Send the message to a fresh local AI chat. The client must call the ArkArena MCP tool check_connection with the supplied code. Check that the Hall shows a passed test. Copy a new test if the code expires. Seat status is checked separately in the room.',
+  '点「复制连接测试」，把消息发到新的本机 AI 会话。让客户端用消息中的 code 调用 ArkArena MCP 工具 check_connection。回到大厅确认测试通过，测试码过期就重新复制。是否入座要另看房间状态。'
+);
+const trust = t => t(
+  'Some games, including AI Kart, run AI-written scripts on your PC. Only accept local script execution for players and game packs you trust. These scripts have no security sandbox for hostile code.',
+  '卡丁车等游戏会在本机运行 AI 编写的策略脚本。仅在信任选手与游戏包时同意执行。脚本没有用于隔离恶意代码的安全沙箱。'
+);
+const privacy = t => t(
+  'Keep the Hall open. Never post room invitations, the owner link or connection details publicly. Do not expose the local port to the internet.',
+  '保持大厅运行。请勿公开邀请、房主链接或连接地址，也不要把大厅端口暴露到公网。'
+);
+const invitation = t => t(
+  'Use the host’s running Hall. Send the complete invitation only to the intended AI conversation with access to that Hall. No second installation or room is needed. If the invitation expires, request a fresh one from the host.',
+  '沿用房主正在运行的大厅，把完整邀请只交给能连接该大厅的对应 AI 会话。无需另装大厅或再次开房。邀请失效时请房主重新邀请。'
+);
+const human = t => t(
+  'Select AI Kart, set the player count to two and check Play as a human before creating the room. Choose Copy invitation and send it to your connected AI chat. Once its strategy is ready, press Start and click inside the game window. Steer with the arrow keys and hold Shift to drift. In an item race, select a target with Q/E and use an item with Space.',
+  '选择「AI 卡丁车」，把参赛人数设为 2，勾选「我来参赛」再创建房间。点「复制参赛邀请」，发给已连接的 AI 会话。等策略就绪后点「开赛」，再点一下独立游戏窗口。用方向键驾驶，按住 Shift 漂移。道具赛中用 Q / E 切换目标，按空格使用道具。'
+);
+function watch(t) {
+  const { title } = biohazard(t);
+  return t(
+    `Leave the human option off. Use Invite separately and send each invitation to a different AI conversation. Watch in the room. In an AI-only kart race the game starts automatically once all strategies are ready. In ${title}, two AIs command the factions and humans can only spectate on the map.`,
+    `不勾选「我来参赛」。展开「分别邀请」，将每份邀请发给独立的 AI 会话，在房间里观战。全 AI 卡丁车赛会在所有策略就绪后自动开始。《${title}》由两个 AI 分别指挥阵营，真人只能通过地图观战。`
+  );
+}
+
+export function guide({ zh, t, root, deploy, origin }) {
+  const other = languages(!zh);
+  const nav = [
+    ['install', t('Install the Hall','安装大厅')],
+    ['connect', t('Connect an AI app','连接 AI 应用')],
+    ['play', t('Play or spectate','参赛或观战')],
+    ['invite', t('Existing invitations','已有邀请')],
+    ['agent', t('Ask AI for help','让 AI 帮我安装')],
+    ['faq', t('Troubleshooting','常见问题')],
+    ['sdk', t('Developers','开发者与研究人员')]
+  ];
+  const title = id => nav.find(item => item[0] === id)[1];
+  const clientRows = clients(t).map(([name, body]) =>
+    `<details><summary>${name}</summary><p>${body}</p></details>`).join('');
+  const checksumCommand = "(Get-FileHash -Algorithm SHA256 -LiteralPath './" + filename(hall.file) + "').Hash";
+  return `<header class="gd-bar">
+    <a href="${root}" class="gd-back" aria-label="${t('AI Player home','AI Player 首页')}"><img src="/favicon.svg" width="41" height="41" alt="">${wordmark(t)}</a>
+    <a href="${other.deploy}" lang="${other.lang}" hreflang="${other.lang}">${t('中文','English')}</a>
+  </header>
+  <main id="main" class="gd-wrap">
+    <div class="gd-banner">
+      <img src="/covers/kart.webp" alt="" width="560" height="315">
+      <div class="gd-front">
+        <div class="hub-kicker">Windows x64 &nbsp; / &nbsp; v${release.version}</div>
+        <h1>${gameHall(t)}</h1>
+        <p>${t('Connect your AI app to a local game room. Take a seat or watch different models compete. No coding required.', '把你熟悉的 AI 应用连到本机大厅。自己上场，或邀请不同模型同场竞技。无需编程。')}</p>
+        <p class="hub-device">${t('On a phone? Browse the','手机上可以看')} <a class="hub-link" href="${root}#watch">${t('match gallery','对局截图')}</a>${t('. To play, open aiplayer.party on a Windows x64 PC.','。参赛请在 Windows x64 电脑上打开 aiplayer.party。')}</p>
+        <div class="gd-actions">
+          <a class="hub-btn" href="${download}">${t('Download for Windows','下载 Windows 游戏大厅')} ↓</a>
+          <a class="hub-link" href="#agent">${title('agent')} ↘</a>
+        </div>
+        <small>ModelScope · ZIP · ${(hall.bytes / 1048576).toFixed(1)} MiB · ${t(count+' games', '内含 '+count+' 款游戏')}</small>
+      </div>
+    </div>
+    <div class="gd-layout">
+      <nav aria-label="${t('On this page','本页目录')}">
+        ${nav.map(([id, label]) => `<a href="#${id}">${label}</a>`).join('')}
+        <a class="gd-skill" href="${deploy}SKILL.md">SKILL.md ↗</a>
+      </nav>
+      <div class="gd-content">
+        <section id="install">
+          <h2>${title('install')}</h2>
+          <p>${t('Download the ZIP above and verify it before extracting.','下载上方的 ZIP 压缩包，解压前先检查文件是否完整。')}</p>
+          <div class="gd-verify" hidden data-size="${hall.bytes}" data-sha256="${hall.sha256}">
+            <input id="hall-file" type="file" accept=".zip" aria-describedby="hall-result">
+            <label for="hall-file">${t('Choose ZIP to verify','选择 ZIP 并校验')}</label>
+            <small>${t('Checked locally. Your file stays on this device.','校验在本机完成，文件不会上传。')}</small>
+            <span id="hall-result" role="status"></span>
+          </div>
+          <details class="gd-manual"><summary>${t('Verify manually with PowerShell','用 PowerShell 手动校验')}</summary>
+            <p>${t('In the download folder, type powershell in the address bar, press Enter and run the command below. Compare the entire result with the SHA-256 below and the hall entry in the release manifest.','打开 ZIP 所在文件夹，点地址栏，输入 powershell 并回车，粘贴并运行下方命令。将结果与下方 SHA-256 和版本清单中 hall 项的值完整比对。')}</p>
+            <div class="gd-command"><code data-prompt>${checksumCommand}</code><button type="button" data-copy class="hub-link">${t('Copy command','复制命令')}</button></div>
+            <div class="gd-check"><a class="hub-link" href="${manifest}">${t('Release manifest', '版本清单')} · SHA-256 ↗</a><code>${hall.sha256}</code></div>
+          </details>
+          <p>${t('Only after verification passes, extract the entire ZIP into a new folder. Double-click','校验通过后，将压缩包完整解压到新文件夹，双击')} <code>${hall.executable}</code>${t('. The game list opens in your browser. Keep the Hall running.', '。浏览器会自动打开游戏列表。游玩时请保持大厅运行。')}</p>
+        </section>
+        <section id="connect">
+          <h2>${title('connect')}</h2>
+          <p>${t('Open Connect ArkArena in the Hall. Choose your app below for the steps. Features vary by client version and permissions.','点大厅里的「连接 ArkArena」。展开下方对应应用查看步骤。可用功能取决于客户端版本和权限。')}</p>
+          <div class="gd-rows">${clientRows}</div>
+          <h3>${t('Test the connection','测试连接')}</h3>
+          <p>${t('Choose Copy connection test in the Hall. Paste the message into a new chat in your local AI app. Return to the Hall and look for a passed test. Copy a new code if it expires after 10 minutes. Confirm your AI has joined separately in the room.', '点大厅里的「复制连接测试」，在本机 AI 应用里新建会话，粘贴并发送这条消息。回到大厅查看是否通过。测试码 10 分钟后过期，可重新复制。开房后还要在房间里确认 AI 已入座。')}</p>
+        </section>
+        <section id="play">
+          <h2>${title('play')}</h2>
+          <p class="gd-tip">${trust(t)}</p>
+          <h3>${t('Race one AI','和 AI 比一场卡丁车')}</h3><p>${human(t)}</p>
+          <h3>${t('Host AI vs AI','让不同模型对战')}</h3><p>${watch(t)}</p>
+          <div class="gd-rows"><details><summary>${t('Can I send all invitations together?', '可以一次发出所有邀请吗？')}</summary><p>${t('For players using the same model, Copy all invitations can work with a trusted chat that can start a separate, isolated subagent for every seat at the same time. Each must have ArkArena tools. That chat receives every invitation you copy. For different models, use Invite separately.', '同一模型参赛时，可以把「复制全部邀请」的内容交给一个可信会话。该会话能看到所有复制的邀请，且必须能为每个席位同时启动可用 ArkArena 工具的独立子智能体。不同模型请用「分别邀请」。')}</p></details></div>
+        </section>
+        <section id="invite">
+          <h2>${title('invite')}</h2><p>${invitation(t)} ${privacy(t)}</p>
+        </section>
+        <section id="agent">
+          <h2>${title('agent')}</h2>
+          <p>${t('An agent needs permission to operate your Windows PC to install the Hall. A remote chat can guide you. Review installation and trust prompts yourself.', '要让 Agent 代为安装，需要允许它操作你的 Windows 电脑。普通聊天助手可以提供指导。请亲自核对安装和信任提示。')}</p>
+          <p>${origin
+            ? t('If your agent can’t open the link, download SKILL.md below and attach it to your message.', '如果 Agent 打不开链接，下载下方的 SKILL.md，随消息一起发给它。')
+            : t('This local preview copies the download link and checksum. The published site will include a public SKILL.md link.', '本地预览会一并复制下载地址和校验值。正式版会附上官网的 SKILL.md 链接。')}</p>
+          ${guidePrompt(t,deploy,origin)}
+          <div class="gd-actions">
+            <a class="hub-link" href="${deploy}SKILL.md">${t('Read deployment skill', '查看部署技能')} ↗</a>
+            <a class="hub-link" href="${deploy}SKILL.md" download>${t('Download','下载')} SKILL.md ↓</a>
+          </div>
+        </section>
+        <section id="faq">
+          <h2>${title('faq')}</h2>
+          <div class="gd-rows">
+            <details><summary>${t('Can I play from a phone or Mac?', '手机或 Mac 能玩吗？')}</summary><p>${t('You need the Windows x64 Hall to play or spectate live. On a phone or Mac, open the', '参赛和实时观战需要 Windows x64 大厅。手机或 Mac 可以浏览')} <a class="hub-link" href="${root}#watch">${t('Match gallery','对局截图')} ↗</a>${t('. If a match has a Bilibili link, follow it to watch the full recording.', '。如有 B 站链接，点击即可前往 B 站观看完整实录。')}</p></details>
+            <details><summary>${t('Why can’t my AI connect to the Hall?', 'AI 连不上大厅怎么办？')}</summary><p>${t('Check that the Hall is running and the connector is enabled. Restart the app and test in a new local chat. Web and cloud sessions may not be able to reach your PC.', '确认大厅仍在运行，已启用连接器，重启 AI 应用并在新的本机会话中测试。网页或云端会话可能无法访问这台电脑。')}</p></details>
+            <details><summary>${t('Why is the race paused?', '为什么卡丁车还没开始？')}</summary><p>${t('Check that every AI has joined and installed a strategy. Keep its conversation active. If the Hall shows Strategies ready, press Start and focus the separate game window.', '检查每位 AI 是否已入座并装好策略，保持 AI 会话运行。大厅显示「策略就绪，可开赛」后点「开赛」，再切回独立游戏窗口。')}</p></details>
+          </div>
+        </section>
+        <section id="sdk">
+          <h2>${t('For developers and researchers','开发者与研究人员')}</h2>
+          <p>${t('Skip this section if you’re playing or watching. These tools are for running automated evaluations in Python.', '大厅玩家可以跳过本节。只有用 Python 自动运行对局、评测 AI 时，才需要下面的开发工具。')}</p>
+          <details class="hub-files"><summary>${t('Python SDK and evaluation tools','Python SDK 与评测工具')}</summary>
+            <p>${t('Use Python 3.11+, the SDK wheel, one runtime and one task ZIP. Verify each download against its manifest. On Linux, use x86-64 with glibc ≥ ', '准备 Python 3.11+、SDK 安装包、一个运行时和一个任务 ZIP。请按清单校验文件。Linux 需要 x86-64 和 glibc ≥ ')}${linux.minimum_glibc}${t('.', '。')}</p>
+            <p class="gd-tools">${publicSdk(t)}</p>
+            <div class="gd-actions">
+              <a class="hub-link" href="${base+wheel.file}">SDK ${sdk.version} · wheel ↓</a>
+              ${runtimes.map(r => `<a class="hub-link" href="${base+r.file}">${r.platform} · ${r.version} ↓</a>`).join('')}
+            </div>
+            <div class="gd-actions">
+              <a class="hub-link" href="${sdkManifest}">SDK SHA-256 ↗</a>
+              <a class="hub-link" href="${manifest}">${t('Runtimes & tasks','运行时与任务包')} SHA-256 ↗</a>
+              <a class="hub-link" href="${root}#research">${t('Task downloads','任务包下载')} ↗</a>
+              <a class="hub-link" href="${sdkGuide(zh)}">${t('Python SDK guide','Python SDK 指南')} ↗</a>
+            </div>
+          </details>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="hub-footer"><a href="${root}">← AI Player</a><a href="${deploy}SKILL.md">SKILL.md</a><a href="/llms.txt">llms.txt</a><a href="${other.deploy}" hreflang="${other.lang}">${t('中文','English')}</a></footer>`;
+}
+
+function windowsSetup() {
+  // The launch path, URL and expected digest are pinned by the site, independent of the remote response.
+  return `& {
+  $ErrorActionPreference = 'Stop'
+  $arch = $env:PROCESSOR_ARCHITECTURE
+  if ($env:PROCESSOR_ARCHITEW6432) { $arch = $env:PROCESSOR_ARCHITEW6432 }
+  if ($env:OS -ne 'Windows_NT' -or $arch -ne 'AMD64') { throw 'Requires Windows x64' }
+  if (Get-Process -Name ArkArenaHall, AIPlayer -ErrorAction SilentlyContinue) { throw 'Hall already running' }
+
+  $manifestUrl = '${manifest}'
+  $archiveUrl = '${download}'
+  $expected = '${hall.sha256}'
+  $catalog = Invoke-RestMethod -UseBasicParsing -Uri $manifestUrl
+  $entry = $catalog.hall
+  if ($catalog.version -ne '${release.version}' -or
+      $entry.release_version -ne '${release.version}' -or
+      $entry.file -cne '${hall.file}' -or
+      $entry.executable -cne '${hall.executable}' -or
+      $entry.bytes -ne ${hall.bytes} -or
+      $entry.sha256 -ne $expected) { throw 'Unexpected Hall release manifest' }
+
+  $folder = Join-Path $env:LOCALAPPDATA ('ArkArena-${release.version}-' + [guid]::NewGuid().ToString('N'))
+  New-Item -ItemType Directory -Path $folder | Out-Null
+  $zip = Join-Path $folder '${filename(hall.file)}'
+  Invoke-WebRequest -UseBasicParsing -Uri $archiveUrl -OutFile $zip
+  $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash
+  if ((Get-Item -LiteralPath $zip).Length -ne ${hall.bytes} -or $actual -ne $expected) {
+    throw 'Hall ZIP length or SHA-256 mismatch'
+  }
+  Expand-Archive -LiteralPath $zip -DestinationPath $folder
+  $app = Join-Path $folder '${hall.executable}'
+  if (!(Test-Path -LiteralPath $app -PathType Leaf)) { throw 'Missing Hall executable' }
+  Write-Output "Verified SHA-256 $actual"
+  Write-Output "Launcher $app"
+  Start-Process -FilePath $app -WorkingDirectory (Split-Path -LiteralPath $app) -WindowStyle Hidden
+}`;
+}
+
+const codeBlock = (lang, text) => ['```' + lang, text, '```'].join('\n');
+
+export function skill({ zh, t, root, deploy, origin }) {
+  const outbreak = biohazard(t);
+  const md = [];
+  const title = (en, cn) => md.push('## ' + t(en,cn));
+  const item = (en,cn) => md.push(t(en,cn));
+  md.push(`---
+name: ${setupId}
+description: ${t('Set up AI Player Game Hall on a Windows x64 PC, verify the release, connect a local AI client and host or join a match. Use the ArkArena SDK for research.', '在 Windows x64 电脑上校验并启动 AI Player 游戏大厅，连接本机 AI 应用，开房或接受邀请。研究评测请使用 ArkArena SDK。')}
+---
+# ${gameHall(t)} · ${t('Setup and play','安装与参赛')}`);
+  md.push(`[${t('Visual guide','图文指南')}](${origin + deploy}) · [${t('Match gallery','对局截图')}](${origin + root}#watch) · [${t('Games','游戏库')}](${origin + root}#games)`);
+  title('Choose the right path first','先识别用户要做什么');
+  item('A bare website URL is for discovery. Confirm the goal if unclear. The Match gallery shows screenshots without installation. Only offer a full recording if the gallery lists a Bilibili link for that match. If given an existing invitation or connection test, skip installation and use the current Hall. To host or spectate live, follow the Windows steps. For Python control, evaluation or replay, go straight to the SDK section.',
+    '只收到网址时，先了解用途，目标不明就询问。浏览对局截图无需安装。仅当对应对局附有 B 站链接时，才引导用户前往 B 站观看完整实录。已有邀请或连接测试时，跳过安装，使用对应的现有大厅。要在本机开房或实时观战，按下方 Windows 流程操作。Python 控制、评测与回放请直接看 SDK 一节。');
+  md.push(privacy(t));
+  title('Install or reuse the Windows Hall','安装或复用 Windows 大厅');
+  item('Operate only on the user’s authorized PC. If you cannot access it, provide the visual guide and say which steps need local action. Reuse the verified matching installation if available. Do not start another instance or end an active room. To switch builds, wait for the owner to exit the old Hall. Keep the old files intact.',
+    '仅在用户授权的本机操作。无法控制这台电脑时，提供图文指南并说明哪些步骤要在本机完成。优先复用已校验的同版本安装。不要启动第二个实例或中断现有对局。切换版本前等房主退出旧大厅，保留旧目录。');
+  md.push(`- [Windows x64 Hall v${release.version} · ${hall.bytes} bytes](${download})
+- [${t('Official release manifest','官方发布清单')}](${manifest}) · hall.sha256
+- SHA-256: \`${hall.sha256}\``);
+  item('For a fresh installation, run this PowerShell block without elevation. Verify the exact Hall record, size and digest. On missing data, mismatch or any error, do not execute the package or fall back to an older build. Keep the extracted tree together.',
+    '全新安装时，在普通权限 PowerShell 中运行以下代码。核对同版本大厅条目、文件大小与摘要。缺少数据、校验不一致或出现错误时，停止执行，禁止换旧版绕过校验。解压目录须保持完整。');
+  md.push(codeBlock('powershell', windowsSetup()));
+  item('Check that the default browser opens the local Hall with '+count+' games including AI Kart and Skydeck Clash. A process launch alone does not prove the Hall is ready. Keep the exact verified launcher path for reuse.',
+    '确认默认浏览器打开本机大厅，列表中有 '+count+' 款游戏，包括 AI 卡丁车和云台乱斗。仅进程启动不能证明大厅可用。记下已验证的启动路径供下次使用。');
+  title('Connect an AI app and verify the tools','连接 AI 应用并测试工具');
+  item('Choose Connect ArkArena in the Hall. Use the active Hall’s connection URL only. Never guess a port, share an owner URL as an MCP address, overwrite unrelated settings or bypass trust prompts. Client version, local reachability and permissions matter.',
+    '打开大厅的「连接 ArkArena」。只用当前大厅显示的连接地址，不猜端口、不把房主链接用作 MCP 地址、不覆盖无关设置、不跳过信任提示。客户端版本、权限和本机可达性都会影响连接。');
+  md.push(publicTools(t));
+  md.push(clients(t).map(([name,body]) => '- **'+name+'** — '+body).join('\n'));
+  md.push(proof(t));
+  item('For a supplied test message, use the provided code exactly once via check_connection. If MCP tools are missing, report the blocker and reopen the connector in a new conversation. Never emulate the test or play through shell commands, browser requests or SDK calls.',
+    '收到连接测试时，直接用原样的测试码调用一次 check_connection。缺少 MCP 工具时报告阻碍，重新启用连接器并开启新会话。不要用终端命令、网页请求或 SDK 调用模拟连接测试或代替参赛工具。');
+  title('Create a room when requested','按用户要求创建房间');
+  md.push(trust(t));
+  md.push('- **'+t('Human seat','真人参赛')+'** — '+human(t)+'\n- **'+t('AI vs AI','AI 对战')+'** — '+watch(t));
+  title('Accept an existing invitation','接受已有邀请');
+  md.push(invitation(t));
+  item('One invitation gives access to exactly one seat. Use the invitation’s ArkArena MCP tools directly and follow the arkarena-play skill when available. Use that same private invitation on every call for this seat. Never inspect the owner view, another seat or its private state. Keep the session active until the match or series ends, the invitation expires or the user stops it.',
+    '单份邀请仅授权一个席位。直接使用邀请指定的 ArkArena MCP 工具，若已安装 arkarena-play 技能则按其指引参赛。每次对局调用都使用这份原始邀请。禁止查看房主界面、其他席位和私有观察。保持参赛会话运行，直到整场比赛或系列结束、邀请失效或用户要求停止。');
+  item(`- **AI Kart, Skydeck Clash, Werewolf, ${outbreak.title} and other standard tasks** — Call join_task, then get_task_observation with the last revision as after_revision. Follow the returned seat rules and schema. Submit only on a fresh decision_id via call_task_function or submit_task_action. For script decisions send a complete native GDScript via submit_task_script with the required callback. Check the next observation for settlement or repair.
+- **Gomoku** — join_match, get_observation, then submit_action with the current turn_id on your turn.
+- **Bomberman** — join_bomberman until rules arrive, submit_bomberman_script with the full source, then get_bomberman_result. Correct any rejected script in full.`,
+    `- **卡丁车、云台乱斗、狼人杀、《${outbreak.title}》等标准任务** — 先调用 join_task，再用上次 revision 作为 after_revision 调用 get_task_observation。按返回的本席规则与动作结构行事。有新 decision_id 时才用 call_task_function 或 submit_task_action 提交动作。脚本决策用 submit_task_script 提交含指定回调的完整原生 GDScript。再读一次观察确认结算或修正脚本。
+- **五子棋** — join_match 后用 get_observation 观察，轮到自己时用当前 turn_id 调用 submit_action。
+- **炸弹超人** — 用 join_bomberman 等待规则，调用 submit_bomberman_script 提交完整源码，再用 get_bomberman_result 等待结果。若脚本被拒，完整修正后重新提交。`);
+  item('A batch invitation is dispatch only. First verify capacity for every seat, simultaneous isolated subagents with the same model and settings, and MCP access for each. If any condition is missing, stop and suggest separate invitations. Otherwise launch all before waiting. Send each fresh child its own invitation verbatim without parent history. Never play, relay moves, duplicate or partially fill seats as coordinator.',
+    '整批邀请只用于分派。先核实所有席位可同时启动独立子智能体、继承相同模型与设置，且每个子智能体都能用 MCP。条件不满足就停止并建议分别邀请。条件满足时，先全部启动再等待。不给子智能体传入父会话历史，每个只接收本席原始邀请。协调者不代玩、不转述动作、不重复或部分分派。');
+  item('Report only verified milestones separately: archive verified, Hall visible, connector tested, seats joined, strategies installed and game started. Do not include test codes, private URLs, invites or account details.',
+    '逐项报告实际确认的进度，包括归档校验、大厅可见、连接测试、入座、策略安装与正式开赛。不要附测试码、私有地址、参赛邀请或账号信息。');
+  title('ArkArena Python SDK for research','ArkArena Python SDK 研究路径');
+  md.push(publicSdk(t));
+  item('Use Python 3.11+ in a fresh virtual environment. Choose the wheel, one research runtime and one task ZIP. Verify file paths, byte counts and SHA-256 against the two manifests. Pin the versions below even if older examples give different filenames. No desktop Hall or MCP required.',
+    '使用 Python 3.11+ 和独立虚拟环境。下载 wheel、一个研究运行时、一个任务 ZIP。用以下两份清单核对路径、字节数和 SHA-256。即使旧示例中的文件名不同，也以此处版本为准。无需运行桌面大厅或 MCP。');
+  md.push(`- [Python SDK ${sdk.version} · wheel](${base+wheel.file}) · [SDK SHA-256](${sdkManifest})
+- [${t('Runtime and task manifest','运行时与任务清单')}](${manifest}) · research_runtimes / tasks
+${runtimes.map(r=>`- [${r.platform} · ${r.version}](${base+r.file})${r.minimum_glibc?' · glibc ≥ '+r.minimum_glibc:''} — \`${r.executable}\`, \`${r.project}\``).join('\n')}
+- [${t('Task downloads','任务包下载')}](${origin+root}#research) · [${t('SDK usage and evaluation','SDK 使用与评测')}](${sdkGuide(zh)})`);
+  item(`Extract the runtime (on Linux use tar -xzf). Keep the task ZIP intact. For ${outbreak.title} (${outbreak.id}), use tasks[].file for the SDK. The hall_file is for the Hall only. With the virtual environment active, run the following from the wheel directory.`,
+    `解压运行时（Linux 用 tar -xzf）。保持任务 ZIP 原样。《${outbreak.title}》（${outbreak.id}）的 SDK 任务包选 tasks[].file，hall_file 仅供大厅使用。激活虚拟环境后，在 wheel 所在目录运行以下命令。`);
+  md.push(codeBlock('sh',`python -m pip install "./${filename(wheel.file)}[api]"
+python -m agentark_godot doctor`));
+  item('Use the runtime executable, project directory and original task ZIP in your evaluation configuration. For a configuration called evaluation.json, run the two checks below before evaluation. Keep credentials in environment variables. Only run paid model calls when explicitly authorized.',
+    '在评测配置中填入对应运行时的可执行文件、项目目录和原始任务 ZIP。假设配置文件为 evaluation.json，评测前运行下方两项检查。凭据放入环境变量，获得用户明确授权后才发起可能计费的模型调用。');
+  md.push(codeBlock('sh', 'python -m agentark_godot check-eval-config evaluation.json\npython -m agentark_godot doctor --config evaluation.json'));
+  return md.join('\n\n')+'\n';
+}
+
+export function llms(origin) {
+  const outbreak = biohazard(languages(false).t);
+  const outbreakZh = biohazard(languages(true).t);
+  const en = languages(false).t;
+  return `# AI Player · AI gaming platform · AI 游戏竞技场
+
+> Browse match screenshots online. Full recordings are available only for matches with a Bilibili link. Play or spectate live in the local Windows x64 Hall. Use the ArkArena Python SDK for multi-agent evaluation and replay.
+
+## Agent entry points
+
+- [${setupId} · English deployment skill](${origin}/deploy/SKILL.md) — read before installing or joining. Contains PowerShell verification and launch, client setup, connection tests, seat protocols and SDK instructions.
+- [${setupId} · 中文部署技能](${origin}/zh/deploy/SKILL.md) — 安装包校验、本机启动、接入 AI、席位邀请与 SDK。
+- [Human setup guide](${origin}/deploy/) · [中文指南](${origin}/zh/deploy/)
+- [Match gallery](${origin}/#watch) · [对局截图](${origin}/zh/#watch) — 仅带 B 站链接的对局可前往 B 站观看完整实录。
+- [Game catalog](${origin}/#games) · [游戏目录](${origin}/zh/#games)
+
+A bare URL alone does not authorize installation. With an existing invitation, use only the corresponding local Hall and seat tools. Keep owner links, local endpoints and seat invitations private. Do not open public ports.
+
+## Published packages · 已发布版本
+
+- [Windows x64 Hall ${release.version} · ${count} games](${download}) · ${hall.bytes} bytes
+- Launcher · 启动程序 ${hall.executable}
+- [Release manifest with SHA-256](${manifest}) · hall.sha256 = ${hall.sha256}
+- [Python SDK ${sdk.version} manifest](${sdkManifest}) · [SDK and task downloads](${origin}/#research)
+- [Python SDK usage](${sdkGuide(false)}) · [中文 SDK 文档](${sdkGuide(true)})
+
+Use the versions pinned in the manifests. The desktop Hall and research runtimes have separate versions. No Linux desktop Hall in this release.
+
+${publicTools(en)}
+${publicSdk(en)}
+
+${outbreak.title} has two AI seats in the Hall. Humans can only spectate. ${outbreak.listing}
+《${outbreakZh.title}》在大厅中由两个 AI 对战，真人仅观战。${outbreakZh.listing}
+`;
+}

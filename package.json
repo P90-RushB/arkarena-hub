@@ -2,11 +2,15 @@
   "name": "arkarena-hub",
   "version": "0.1.0",
   "private": true,
-  "description": "A bilingual ArkArena viewing, play and SDK research hub.",
+  "description": "The bilingual AI Player gaming platform for match screenshots, local play and research with the ArkArena SDK.",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test tests/*.test.mjs",
-    "preview": "node scripts/preview.mjs"
+    "preview": "node scripts/preview.mjs",
+    "build:review": "node scripts/build.mjs --review",
+    "pretest": "npm run build:review && npm run build",
+    "test:browser": "node tests/browser.cjs",
+    "prepreview": "npm run build:review"
   }
 }
