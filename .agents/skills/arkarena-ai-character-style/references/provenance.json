@@ -1,8 +1,8 @@
 {
   "schema": "arkarena.character-art-provenance/1",
-  "version": "1.0",
+  "version": "1.1",
   "verified_on": "2026-12-30",
-  "owner_approved_visual_direction": "2026-12-04: ZipZipPipe main series; normal-proportioned DeepSeek whale maid; short hair red scarf Doubao; aesthetic approval is not rights approval",
+  "owner_approved_visual_direction": "2026-12-04 general direction follows the ZipZipPipe series with a normally proportioned DeepSeek whale maid and short-haired Doubao with a red scarf. The website uses the DeepSeek exception in website.deepseek. Visual approval alone grants no distribution rights.",
   "primary_source": {
     "author": "ZipZipPipe",
     "title": "大AI和小AI们",
@@ -144,6 +144,12 @@
     "note": "Reference images are not included. Exact content digests and original source credits are recorded for traceability only."
   },
   "website": {
+    "deepseek": {
+      "confirmed_on": "2026-12-30",
+      "style": "Q 版大肥鱼",
+      "scope": "Use chibi DeepSeek in every illustration on aiplayer.party in all languages.",
+      "references": ["src/designs/arena/hero.webp", "src/covers/kart.webp"]
+    },
     "repo": "https://github.com/P90-RushB/arkarena-hub.git",
     "commit": "dc6aef2c87d893d9806f943c723c6772c0105b5c",
     "art_introduction_commit": "0bdd6dbdf4fec41da835a6c174af78d0ff3198c9",

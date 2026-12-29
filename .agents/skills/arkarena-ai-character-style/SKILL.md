@@ -3,7 +3,7 @@ name: arkarena-ai-character-style
 description: Use the owner-approved ArkArena AI model fan-character visual convention when creating game covers, model avatars, promotional illustrations, videos or 3D character candidates. Preserve recognizable model-specific identities, provenance and distribution boundaries across the three Dots.
 ---
 
-# ArkArena AI 同人形象规范 v1.0
+# ArkArena AI 同人形象规范 v1.1
 
 适用于 ArkArena 官网、游戏封面、宣传图、观战/聊天头像，以及拟制作的角色和动画。它约定人物视觉身份与素材出处，不改变 task 游戏逻辑，也不授权自动发布或商业使用。
 
@@ -16,7 +16,8 @@ description: Use the owner-approved ArkArena AI model fan-character visual conve
 ## 视觉约定
 
 - 模型家族固定使用 `gpt`, `claude`, `gemini`, `deepseek`, `qwen`, `grok`, `kimi`, `doubao`，同家族不同版本不重新定义人设。未确认的模型或新形象先作为候选，不要将其冒充已认可版本。
-- 主线为 B 站 ZipZipPipe《大AI和小AI们》非官方同人设定；DeepSeek 鲸鱼娘溟月原案为上善无形，优先非 Q 版蓝发鲸鱼娘；豆包另行采用短发红围巾全身设计方向。豆包留存的官方短发头像本身没有红围巾，不能把两者混称为官方全身造型。
+- **官网 DeepSeek 一律使用 Q 版「大肥鱼」**。此约定优先于通用角色比例，适用于 `aiplayer.party` 中英文站的主视觉、游戏封面、海报、头像及其他角色插画。以官网赛车主图 `src/designs/arena/hero.webp` 和卡丁车封面 `src/covers/kart.webp` 为准，保留大头小身、蓝发、鲸鳍和鲸尾等辨识特征。
+- 主线采用 B 站 ZipZipPipe《大AI和小AI们》的非官方同人设定。DeepSeek 鲸鱼娘溟月原案为上善无形，官网以外的场景默认采用正常比例。豆包采用短发红围巾全身设计方向。留存的官方短发头像没有红围巾，不能把两者混称为官方全身造型。
 - 新场景可以改动作、服装功能、道具、构图与色彩光线，但优先保留角色辨识轮廓、发色、代表性配饰；不要仅换色或同一个脸模板。宣传用场景和角色为虚构，不暗示厂商官方、代言或对局中实际参与的模型。真实比赛录像/截图与原创插画清楚区分。
 - 3D 候选须自然面部、精细模型、可用的骨骼和所需动作；先实机预览，不把只有静态模型/低多边形草模称为完整角色。之前的 DeepSeek VRM 可作为独立备选参考，不能将其认作当前游戏已接入的资源。
 

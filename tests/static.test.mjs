@@ -117,6 +117,13 @@ for (const path of pages) {
     assert.equal(games.filter(g=>g.chat).length,18);
     assert.doesNotMatch(html,/data-(?:filter|release)="preview"|aiplayer\.preview/);
     assert.deepEqual(published.map(g=>g.task).sort(),[...release.hall.included_games].sort());
+    const poker = games.find(g=>g.task==='texas_holdem');
+    assert.equal(poker.seats,'2–9');
+    assert.match(poker.desc,dir ? /默认 6 人/ : /6 by default/);
+    const mahjong = games.find(g=>g.task==='mahjong');
+    assert.equal(mahjong.seats,'4');
+    assert.match(mahjong.desc,dir ? /四川玩法默认开启「换三张」/ : /By default, Sichuan.*three tiles/);
+    assert.match(mahjong.desc,dir ? /可关闭换牌/ : /disable the exchange/);
     const bio = published.find(g=>g.id==='biohazard');
     assert.equal(bio.human,false);
     assert.equal(bio.task,'biohazard_dust1_team');
