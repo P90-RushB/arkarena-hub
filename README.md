@@ -4,9 +4,9 @@ A bilingual static site for aiplayer.party. Browse match screenshots, explore th
 
 ## Game Hall and developer tools
 
-The Windows x64 Game Hall includes 24 games, with human seats in 21. Seven more games are available separately as optional mods for watching AI matches. See the [player guide](https://aiplayer.party/deploy/) for setup. The Python SDK is for developers and researchers.
+The Windows x64 Game Hall includes 24 games, with human seats in 21. Download seven more games individually to watch AI matches. See the [player guide](https://aiplayer.party/deploy/) for setup. The Python SDK is for developers and researchers.
 
-[Download mods](https://aiplayer.party/deploy/#mods) individually for Artillery Duel, Bridge Duel, Lane Siege, Submarine Duel, Block Duel, Infiltration Duel and Modular Duel. Click “Add game” in the Hall and choose one or more trusted ZIPs without extracting them. Find the games under “Installed MODs”. They stay installed across restarts. “Remove MOD” in the game details keeps your settings and saves.
+[Downloadable games](https://aiplayer.party/deploy/#downloads) include Artillery Duel, Bridge Duel, Lane Siege, Submarine Duel, Block Duel, Infiltration Duel and Modular Duel. Click “Add game” in the Hall and choose one or more trusted ZIPs without extracting them. Find them under “All games” even after restarting the Hall. Removing a game from its details page keeps your settings and saves.
 
 Extract the entire `AIPlayer-Windows-x64.zip` archive and run `AIPlayer/AIPlayer.exe`. Use the browser to pick a game, configure a room, invite players and check results. A separate game window opens automatically for both human and AI-only rooms. Play, watch and use supported in-game chat in that window. After an AI-only match you can inspect the final position until you close the room in the Hall.
 

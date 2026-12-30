@@ -8,14 +8,31 @@ function matchGoal(game,spectate) {
       '请带我开一局双人 AI 卡丁车，两席都由 AI 参赛，我来观战。')
     : t('Help me race one AI in AI Kart.', '带我开一局双人 AI 卡丁车，我要亲自参赛。');
   const setup = game.mod ? t(
-    `If “${game.listedName}” is missing, verify only its mod ZIP against hall.mods in the Hall manifest, including its path, size and SHA-256. Stop on mismatch. Use Add game to install the intact ZIP.`,
-    `若尚未安装「${game.listedName}」，只下载这一款 MOD，按大厅清单 hall.mods 核对路径、字节数和 SHA-256。不一致就停止。用「添加游戏」安装原始 ZIP，无需解压。`
-  ) + `\n${game.mod.url}\n${game.mod.bytes} bytes · SHA-256 ${game.mod.sha256}\n` : '';
+    `If “${game.listedName}” is missing, download only this game. Check the path, size and SHA-256 against the Hall manifest. Stop on mismatch. Use “Add game” to install the ZIP without extracting it. `,
+    `如果大厅里还没有「${game.listedName}」，只下载这款游戏。按大厅清单核对路径、字节数和 SHA-256。不一致就停止。用「添加游戏」选择 ZIP，无需解压。`
+  ) : '';
   return setup + (spectate
     ? t('Help me set up an AI-only match of “'+game.listedName+'” and watch it in the game window.',
       '我想在游戏窗口里观看「'+game.listedName+'」的 AI 对战，请帮我开一个纯 AI 房间。')
     : t('Help me join “'+game.listedName+'” as a human player with AI opponents.',
       '请带我在「'+game.listedName+'」里开房，我要亲自上场和 AI 一起玩。'));
+}
+
+// Keep the selected file available to the agent without filling the request with raw URLs.
+function setPlan(game, spectate) {
+  const plan = $('[data-plan]');
+  const prompt = plan.closest('[data-prompt]');
+  plan.textContent = matchGoal(game,spectate);
+  prompt.querySelector('[data-game-file]')?.remove();
+  if (!game.mod) return;
+  const details = document.createElement('details');
+  details.dataset.gameFile = '';
+  const summary = document.createElement('summary');
+  summary.textContent = game.listedName + t(' · Download and checksum',' · 下载与校验信息');
+  const file = document.createElement('p');
+  file.textContent = `\n${game.mod.url}\n${game.mod.bytes} bytes · SHA-256 ${game.mod.sha256}`;
+  details.append(summary,file);
+  prompt.append(details);
 }
 
 const guide = $('.gd-wrap');
@@ -27,7 +44,7 @@ if (guide) {
   const game = games.find(g => g.id === params.get('game'));
   const mode = params.get('mode');
   if (game && (mode === 'watch' || (mode === 'play' && game.human))) {
-    $('[data-plan]').textContent = matchGoal(game,mode === 'watch');
+    setPlan(game,mode === 'watch');
     for (const link of languages) link.search = new URLSearchParams({game:game.id,mode});
   }
   function syncLanguageLinks() {
@@ -81,11 +98,12 @@ for (const button of document.querySelectorAll('[data-copy]')) {
   const prompt = button.parentElement.querySelector('[data-prompt]');
   button.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(prompt.textContent);
+      const text = [...prompt.children].map(child => child.textContent).join('\n\n') || prompt.textContent;
+      await navigator.clipboard.writeText(text);
       button.textContent = t('Copied!', '已复制');
       setTimeout(() => button.textContent = original, 2200);
     } catch {
-      prompt.querySelector('details')?.setAttribute('open', '');
+      for (const details of prompt.querySelectorAll('details')) details.open = true;
       const selection = window.getSelection();
       selection.selectAllChildren(prompt);
       button.textContent = t('Text selected. Copy it now.', '已选中，请手动复制');
@@ -115,11 +133,12 @@ if ($('#hub-data')) {
     const game = games.find(g => g.id === tile.dataset.detail);
     const mode = game.human ? '真人可参赛 Play vs AI' : '仅观战 Spectate only Watch only';
     const fields = [game.id,game.title,game.full,game.listedName,game.genre,game.categoryName,game.task,mode,
-      ...game.searchNames,game.chat ? '房间聊天 Room chat' : '',game.optionalMod ? '可选 MOD Optional mods' : '内置 Built-in'];
+      ...game.searchNames,game.chat ? '房间聊天 Room chat' : '',
+      game.optionalMod ? '可下载游戏 单独下载 另行下载 Downloadable games Separate download' : '内置游戏 Built-in games'];
     return {tile,game,keywords:fields.map(normalize)};
   });
   function update() {
-    const query = normalize(search.value);
+    const query = normalize(search.value).replace(/^非内置(游戏)?$/, '可下载游戏');
     let count = 0;
     for (const button of filters) button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
     for (const {tile,game,keywords} of tiles) {
@@ -152,7 +171,6 @@ if ($('#hub-data')) {
   const modes = [...document.querySelectorAll('[data-mode]')];
   const step = $('.hub-steps li:last-child');
   const defaultStep = step.querySelector('p').textContent;
-  const plan = $('[data-plan]');
   const kart = games.find(g => g.id === 'kart');
   const guides = [...document.querySelectorAll('a[href]')].filter(link =>
     link.origin === location.origin && link.pathname === (zh ? '/zh/deploy/' : '/deploy/'));
@@ -161,7 +179,7 @@ if ($('#hub-data')) {
     link.href = game.mod.url;
     link.download = game.mod.file.split('/').at(-1);
     link.dataset.mod = game.task;
-    link.textContent = t('Download mod','下载 MOD')+' · '+game.mod.size+' ↓';
+    link.textContent = t('Download game','下载游戏')+' · '+game.mod.size+' ↓';
     link.setAttribute('aria-label',game.title+' · '+link.textContent);
   }
   function showSteps(spectate, game) {
@@ -186,14 +204,14 @@ if ($('#hub-data')) {
     if (game?.mod) {
       modLink(mod,game);
       mod.textContent = game.title+' · '+mod.textContent;
-      instructions = t('First install the mod ZIP with “Add game” if needed. ', '若尚未安装，先点「添加游戏」选择下载的 MOD ZIP。') + instructions;
+      instructions = t('If needed, click “Add game” and select the downloaded ZIP without extracting it. ', '首次添加时，点「添加游戏」选中下载的 ZIP 文件，无需解压。') + instructions;
     } else if (mod.hasAttribute('href')) {
       for (const attr of ['href','download','data-mod','aria-label']) mod.removeAttribute(attr);
       mod.textContent = '';
     }
     step.querySelector('p').textContent = instructions;
     const target = game || kart;
-    plan.textContent = matchGoal(target,spectate);
+    setPlan(target,spectate);
     for (const link of guides) link.search = new URLSearchParams({
       game:target.id, mode:spectate ? 'watch' : 'play'
     });

@@ -32,14 +32,16 @@ export function modInfo(t) {
   const optional = games.length;
   return {
     builtIn, optional, total:builtIn+optional, games,
-    label: t('Optional mods', '可选 MOD'),
-    badge: t('Optional mod', '可选 MOD'),
-    summary: t(`${builtIn} built-in games + ${optional} optional mods`, `${builtIn} 款内置游戏 + ${optional} 款可选 MOD`),
-    game: t('Download this game separately as a mod.', '这款游戏需要单独下载 MOD。'),
-    install: t('Keep each ZIP intact. In the Hall, click “Add game” and select one or more trusted ZIPs.',
-      '无需解压。在大厅点「添加游戏」，可一次选择一个或多个来源可信的 ZIP。'),
-    manage: t('After the first import, use “Installed MODs” to see the games you added. They stay installed across restarts. Close the room before choosing “Remove MOD” in the game details. Your ZIP, settings and saves are kept.',
-      '首次添加后，大厅会显示「已安装 MOD」筛选项。重启大厅后仍可使用。关闭房间后，可在游戏详情中点「移除 MOD」。下载的 ZIP、游戏设置和存档都会保留。')
+    label: t('Downloadable games', '可下载游戏'),
+    badge: t('Download', '单独下载'),
+    summary: t(`${builtIn} games included · ${optional} more to download`, `大厅内置 ${builtIn} 款游戏，另有 ${optional} 款可单独下载`),
+    game: t('This game is a separate download.', '这款游戏需单独下载。'),
+    install: t('In the Hall, click “Add game” and select the downloaded ZIP without extracting it.',
+      '在大厅点「添加游戏」，选中刚下载的 ZIP 文件，无需解压。'),
+    batch: t('You can select several ZIPs at once. Only add games from sources you trust.',
+      '一次可以选多个文件。请只添加来源可信的游戏。'),
+    manage: t('Find your new games under “All games”. They stay there after you restart the Hall. To remove a game, close its room and open the game details. Your downloads, settings and saves are kept.',
+      '添加后，在「全部游戏」里就能找到，重启大厅后依然可用。要移除游戏，先关闭对应房间，再到游戏详情页操作。下载的文件、设置和存档都会保留。')
   };
 }
 

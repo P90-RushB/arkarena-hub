@@ -55,6 +55,7 @@ async function layout(page, path, width) {
   assert.equal(response.status(), 200);
   const size = await page.evaluate(() => document.documentElement.scrollWidth);
   assert.ok(size <= width + 1, path+' is wider than '+width);
+  assert.doesNotMatch(await page.locator('body').innerText(),/\bmods?\b/i);
   if (await page.locator('#games').count()) {
     assert.ok(await page.locator('.hub-library').evaluate(row =>
       row.scrollWidth <= row.clientWidth + 1 &&
@@ -67,6 +68,7 @@ async function layout(page, path, width) {
     )),path+' mod and chat badges collide at '+width);
   }
   if (!path.startsWith('/review/')) {
+    assert.doesNotMatch(await page.locator('meta[name="description"]').getAttribute('content'),/\bmods?\b/i);
     const mark = page.locator('header .hub-wordmark');
     assert.equal(await mark.locator('span').innerText(),'AI Player');
     assert.equal(await mark.locator('small').innerText(),path.startsWith('/zh/')?'AI 游戏竞技场':'AI gaming platform');
@@ -141,8 +143,10 @@ async function interact(page, id, next) {
   assert.equal(await visibleGames.count(),31);
   await search.fill(zh?'内置':'built-in');
   assert.equal(await visibleGames.count(),24);
-  await search.fill(zh?'可选 MOD':'optional mods');
-  assert.equal(await visibleGames.count(),7);
+  for (const term of zh ? ['可下载游戏','单独下载','非内置游戏'] : ['downloadable','separate download']) {
+    await search.fill(term);
+    assert.equal(await visibleGames.count(),7,term);
+  }
   await search.fill('');
   const modFilter=page.locator('[data-filter="mods"]');
   await modFilter.click();
@@ -155,7 +159,7 @@ async function interact(page, id, next) {
   assert.equal(await visibleGames.count(),1);
   await visibleGames.click();
   const modNote=await page.locator('dialog .hub-mod-note').innerText();
-  assert.match(modNote,zh?/单独下载 MOD[\s\S]*添加游戏.*ZIP/:/separately as a mod[\s\S]*Add game.*ZIP/);
+  assert.match(modNote,zh?/单独下载[\s\S]*添加游戏.*ZIP.*无需解压/:/separate download[\s\S]*Add game.*ZIP without extracting/);
   const mod=hall.mods.find(m=>m.id==='modular_duel');
   await checkModLink(page.locator('dialog [data-mod="modular_duel"]'),mod);
   assert.equal(await page.locator('dialog a[href="#play"]').count(),1);
@@ -199,20 +203,23 @@ async function checkSetupChoice(page,lang) {
   await page.locator('[data-filter="mods"]').click();
   for (const mod of hall.mods) {
     await page.locator('.hub-game[data-game="'+mod.id+'"]').click();
-    await checkModLink(page.locator('dialog [data-mod="'+mod.id+'"]'),mod,lang==='/');
+    const link = page.locator('dialog [data-mod="'+mod.id+'"]');
+    assert.match(await link.innerText(),lang==='/'?/Download game/:/下载游戏/);
+    assert.doesNotMatch(await page.locator('dialog').innerText(),/\bmods?\b/i);
+    await checkModLink(link,mod,lang==='/');
     await page.keyboard.press('Escape');
     await page.locator('dialog').waitFor({state:'hidden'});
   }
   await page.locator('#games .hub-mod-note a').click();
   await page.waitForLoadState('domcontentloaded');
-  assert.equal(page.url(),base+lang+'deploy/#mods');
-  assert.equal(await page.locator('#mods li').count(),7);
+  assert.equal(page.url(),base+lang+'deploy/#downloads');
+  assert.equal(await page.locator('#downloads li').count(),7);
   for (const mod of hall.mods) {
-    await checkModLink(page.locator('#mods [data-mod="'+mod.id+'"]'),mod,lang==='/zh/');
-    assert.ok((await page.locator('#mods').textContent()).includes(mod.sha256));
+    await checkModLink(page.locator('#downloads [data-mod="'+mod.id+'"]'),mod,lang==='/zh/');
+    assert.ok((await page.locator('#downloads').textContent()).includes(mod.sha256));
   }
   await page.locator('header a[hreflang]').click();
-  assert.equal(page.url(),base+(lang==='/'?'/zh/':'/')+'deploy/#mods');
+  assert.equal(page.url(),base+(lang==='/'?'/zh/':'/')+'deploy/#downloads');
   for (const [game,mode,name] of [['football','watch',/足球|Football/],['mahjong','play',/麻将|Mahjong/],['artillery_duel','watch',/炮战|Artillery Duel/]]) {
     await page.goto(base+lang);
     await page.locator('.hub-game[data-game="'+game+'"]').click();
@@ -221,9 +228,12 @@ async function checkSetupChoice(page,lang) {
     await choices.first().click();
     const plan = await page.locator('[data-plan]').innerText();
     assert.match(plan,name);
+    assert.doesNotMatch(await page.locator('.hub-prompt').innerText(),/\bmods?\b|SHA-256 [0-9a-f]{64}/i);
+    await copySetup(page);
+    const copied = await page.evaluate(()=>window.lastCopy);
     for (const mod of hall.mods) {
-      assert.equal(plan.includes(mod.sha256),mod.id===game);
-      assert.equal(plan.includes(mod.file),mod.id===game);
+      assert.equal(copied.includes(mod.sha256),mod.id===game);
+      assert.equal(copied.includes(mod.file),mod.id===game);
     }
     await page.locator('#play .hub-steps+.hub-link').click();
     // The deferred script applies the selected game and mode before DOMContentLoaded.
@@ -231,7 +241,7 @@ async function checkSetupChoice(page,lang) {
     assert.equal(new URL(page.url()).searchParams.get('mode'),mode);
     assert.equal(await page.locator('[data-plan]').innerText(),plan);
     await copySetup(page);
-    assert.ok((await page.evaluate(()=>window.lastCopy)).includes(plan));
+    assert.equal(await page.evaluate(()=>window.lastCopy),copied);
     await page.locator('header a[hreflang]').click();
     await page.waitForLoadState('domcontentloaded');
     assert.equal(new URL(page.url()).searchParams.get('game'),game);

@@ -145,7 +145,7 @@ for (const path of pages) {
   });
 }
 
-test('24 built-in games and seven independently downloadable Hall mods in both languages',async()=>{
+test('24 built-in games and seven downloadable games in plain language',async()=>{
   const expected = ['artillery_duel','bridge_duel','lane_siege','submarine_duel',
     'block_duel','infiltration_duel','modular_duel'];
   const {included_games:builtIn,mods} = release.hall;
@@ -168,24 +168,30 @@ test('24 built-in games and seven independently downloadable Hall mods in both l
     assert.equal(cards.length,31);
     for(const [,id,card] of cards) {
       assert.equal(card.includes('class="hub-mod-badge"'),expected.includes(id),id);
+      if (expected.includes(id)) assert.ok(card.includes(dir?'单独下载':'Download'),id);
     }
     assert.match(html,/data-filter="builtin" aria-pressed="false">(?:内置游戏|Built-in) · 24</);
-    assert.match(html,/data-filter="mods" aria-pressed="false">(?:可选 MOD|Optional mods) · 7</);
-    assert.ok(html.includes('href="/'+dir+'deploy/#mods"'));
-    const info = guide.match(/<section id="mods">([\s\S]*?)<\/section>/)[1];
-    assert.ok(guide.includes(dir?'至少安装一款 MOD 后才会出现':'appears once you have a mod installed'));
+    assert.match(html,/data-filter="mods" aria-pressed="false">(?:可下载游戏|Downloadable) · 7</);
+    assert.ok(html.includes('href="/'+dir+'deploy/#downloads"'));
+    const info = guide.match(/<section id="downloads">([\s\S]*?)<\/section>/)[1];
+    assert.ok(info.includes(dir?'可下载游戏':'Downloadable games'));
+    assert.ok(guide.includes(dir?'先清空搜索框':'Clear the search'));
     assert.ok(skill.includes(dir?'先在「全部游戏」中搜索':'Search All games first'));
     assert.deepEqual([...info.matchAll(/<a data-mod="([^"]+)"/g)].map(m=>m[1]),expected);
-    for (const text of [info,html,skill,agents]) {
+    for (const text of [guide,html,skill,agents]) {
       assert.doesNotMatch(text,/内置全部 31 款|尚未发布的新版|unreleased Hall|includes all 31 games|previewMod|0\.1\.7\b/);
+      // Keep canonical package paths and manifest keys, never use them as player-facing labels.
+      const prose = text.replace(/<script\b[^>]*>[\s\S]*?<\/script>|<[^>]+>|https?:\/\/\S+|hall\.mods/g,' ');
+      assert.doesNotMatch(prose,/\bmods?\b|非内置游戏/i);
+      assert.doesNotMatch(text,/\bMODs?\b|href="[^"]*#mods"/);
     }
     for (const text of [html,skill,agents]) {
-      assert.ok(text.includes(dir?'24 款内置游戏 + 7 款可选 MOD':'24 built-in games + 7 optional mods'));
+      assert.ok(text.includes(dir?'大厅内置 24 款游戏，另有 7 款可单独下载':'24 games included · 7 more to download'));
     }
     for (const text of [info,skill]) {
-      assert.match(text,dir ? /无需解压.*添加游戏.*可信.*ZIP/ : /ZIP intact.*Add game.*trusted.*ZIP/);
-      assert.ok(text.includes(dir?'已安装 MOD':'Installed MODs'));
-      assert.ok(text.includes(dir?'移除 MOD':'Remove MOD'));
+      assert.match(text,dir ? /添加游戏.*ZIP.*无需解压.*多个文件.*可信/ : /Add game.*ZIP without extracting.*several ZIPs.*trust/);
+      assert.ok(text.includes(dir?'「全部游戏」':'“All games”'));
+      assert.ok(text.includes(dir?'移除游戏':'remove a game'));
     }
     for (const m of mods) {
       const g=games.find(g=>g.task===m.id);

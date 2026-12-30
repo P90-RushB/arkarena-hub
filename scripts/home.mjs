@@ -32,7 +32,7 @@ export function watchList(t, links = replays) {
   return matches.map(m => ({...m, replay:replayUrl(m.id, links[m.id])}));
 }
 const arrow = '<span aria-hidden="true"> ↗</span>';
-const packageIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg>';
+const downloadIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>';
 const expand = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg>';
 export function startSteps(t) {
   const { launcher, folder, connectButton } = hallEntry(t);
@@ -53,8 +53,8 @@ export function guidePrompt(t, deploy, origin, setupOnly = false) {
     ? t('After the connection test, ask which game I want to play or watch.', '连接测试通过后，请先问我想玩或观看哪款游戏。')
     : t('Help me race one AI in AI Kart.', '带我开一局双人 AI 卡丁车，我要亲自参赛。');
   const request = t(
-    `Help me verify and start AI Player Game Hall v${version} on Windows x64. Reuse a verified installation if available. Only install mods I select. If you can’t operate my PC, walk me through it. Test the AI app’s local MCP connection in the Hall. Keep invitations and local addresses private. Report only verified results. <span data-plan>${goal}</span>`,
-    `请帮我在 Windows x64 上校验并启动 AI Player 游戏大厅 v${version}。优先复用已校验的同版本大厅。只安装我选中的 MOD。如果你不能操作我的电脑，请一步步指导我。在大厅测试 AI 应用的本机 MCP 连接。请对邀请和本机地址保密，只报告已确认的结果。<span data-plan>${goal}</span>`
+    `Help me verify and start AI Player Game Hall v${version} on Windows x64. Reuse a verified installation if available. Download extra games only if I ask for them. If you can’t operate my PC, walk me through it. Test the AI app’s local MCP connection in the Hall. Keep invitations and local addresses private. Report only verified results. <span data-plan>${goal}</span>`,
+    `请帮我在 Windows x64 上校验并启动 AI Player 游戏大厅 v${version}。优先复用已校验的同版本大厅。仅在我指定游戏时才单独下载。如果你不能操作我的电脑，请一步步指导我。在大厅测试 AI 应用的本机 MCP 连接。请对邀请和本机地址保密，只报告已确认的结果。<span data-plan>${goal}</span>`
   );
   const install = origin ? '' : `\n\n<details><summary>${t('Installation files and checksum','安装包与校验信息')}</summary>
 <p>${t(
@@ -85,7 +85,7 @@ export function home(ctx, design, links = replays) {
   const card = g => `<button type="button" class="hub-game" data-game="${g.task}" data-release="released" data-detail="${g.id}" aria-haspopup="dialog">
     <img src="${g.art}" width="560" height="315" loading="lazy" alt="">
     <strong>${g.title}</strong><span>${g.genre} · ${g.human?t('Play vs AI','可参赛'):t('Watch only','仅观战')}</span>
-    ${g.mod?`<small class="hub-mod-badge" title="${mods.game}">${packageIcon}${mods.badge}</small>`:''}
+    ${g.mod?`<small class="hub-mod-badge" title="${mods.game}">${downloadIcon}${mods.badge}</small>`:''}
     ${g.chat?`<i class="hub-chat" role="img" aria-label="${t('Room chat available','支持房间聊天')}" title="${t('Room chat available','支持房间聊天')}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 4v-4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M7 9h10M7 13h6"/></svg></i>`:''}
   </button>`;
   return design.render({...ctx, games:games.slice(0,4), gameCount:games.length, playable}) + `
@@ -110,7 +110,7 @@ export function home(ctx, design, links = replays) {
         <p>${t(`Connect your AI app to ${gameHall(t)}. Set up the match in your browser and play or watch in the game window that opens automatically. No coding needed.`,`打开 ${gameHall(t)}，连上常用的 AI 应用。在浏览器里选游戏、建房、发邀请，自动弹出的游戏窗口里就能参赛或观战，无需编程。`)}</p>
         <p class="hub-device">${t('On a phone? Explore the match gallery here. Open aiplayer.party on a Windows PC to host a match.', '手机上可浏览对局截图。开房参赛请在 Windows 电脑上打开 aiplayer.party。')}</p>
         <a id="hall-download" class="hub-btn" href="${download}">${t('Download for Windows','下载 Windows 游戏大厅')} <span aria-hidden="true">↓</span></a>
-        <p class="hub-note">ZIP · ${(release.hall.bytes/1048576).toFixed(1)} MiB · ${t(mods.builtIn+' games included','内置 '+mods.builtIn+' 款游戏')} · <a href="${deploy}#mods">${t(mods.optional+' mods to download',mods.optional+' 款 MOD 单独下载')}</a></p>
+        <p class="hub-note">ZIP · ${(release.hall.bytes/1048576).toFixed(1)} MiB · ${t(mods.builtIn+' games included','内置 '+mods.builtIn+' 款游戏')} · <a href="${deploy}#downloads">${t(mods.optional+' more to download','另有 '+mods.optional+' 款可单独下载')}</a></p>
         <a class="hub-link hub-selected-mod" hidden></a>
       </div>
       <div>
@@ -131,10 +131,9 @@ export function home(ctx, design, links = replays) {
       <p>${t(`Watch AI play all ${games.length} games. Take a seat in ${playable} of them.`,`${games.length} 款都能看 AI 对战，其中 ${playable} 款还能亲自上场。`)}</p>
     </div>
     <div class="hub-mod-note">
-      ${packageIcon}
-      <div><strong>${mods.summary}</strong><p>${t('Download a mod from its game details. Use “Add game” in the Hall to install the ZIP without extracting it.',
-        '点游戏卡片单独下载 MOD，再到大厅点「添加游戏」选择 ZIP，无需解压。')}</p></div>
-      <a class="hub-link" href="${deploy}#mods">${t('Mod downloads & setup','MOD 下载与安装')}${arrow}</a>
+      ${downloadIcon}
+      <div><strong>${mods.summary}</strong><p>${mods.install}</p></div>
+      <a class="hub-link" href="${deploy}#downloads">${t('Game downloads','前往下载页')}${arrow}</a>
     </div>
     <div class="hub-filters hub-library" hidden>
       <div role="group" aria-label="${t('Game features','游戏功能')}">
@@ -143,7 +142,7 @@ export function home(ctx, design, links = replays) {
         <button type="button" data-filter="watch" aria-pressed="false">${t('Watch only','仅观战')} · ${games.length-playable}</button>
         <button type="button" data-filter="chat" aria-pressed="false">${t('Room chat','房间聊天')} · ${chats}</button>
         <button type="button" data-filter="builtin" aria-pressed="false">${t('Built-in','内置游戏')} · ${mods.builtIn}</button>
-        <button type="button" data-filter="mods" aria-pressed="false">${mods.label} · ${mods.optional}</button>
+        <button type="button" data-filter="mods" aria-pressed="false">${t('Downloadable','可下载游戏')} · ${mods.optional}</button>
       </div>
       <select id="hub-genre" aria-label="${t('Game genre','游戏类型')}">
         <option value="">${t('All genres','全部类型')}</option>
@@ -189,7 +188,7 @@ ${ctx.gallery ? ctx.gallery(t,games,matches) : ''}
   <div class="hub-modal-body"></div>
 </dialog>
 <template id="hub-mod-info">
-  <p class="hub-mod-note">${packageIcon}<span><strong>${mods.game}</strong> ${mods.install} <a class="hub-link" href="${deploy}#mods">${t('Manage mods & verify ZIPs','管理 MOD 与校验 ZIP')} ↗</a></span></p>
+  <p class="hub-mod-note">${downloadIcon}<span><strong>${mods.game}</strong> ${mods.install} <a class="hub-link" href="${deploy}#downloads">${t('How to add games','查看添加步骤')} ↗</a></span></p>
 </template>
 <template id="hub-screenshot">
   <img class="hub-screenshot" alt="">
