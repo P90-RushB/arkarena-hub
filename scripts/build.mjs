@@ -1,4 +1,5 @@
-import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { catalog, languages, release } from './catalog.mjs';
 import { home, watchList } from './home.mjs';
@@ -9,8 +10,12 @@ import { gameHall, tagline } from './brand.mjs';
 const review = process.argv.includes('--review');
 // The local crawler and image metadata use the active preview server.
 const origin = review ? 'http://127.0.0.1:'+Number(process.env.PORT || 4321) : 'https://aiplayer.party';
-const site = new URL(review ? '../.qa/review/' : '../dist/', import.meta.url);
+const site = new URL(review ? (process.env.AI_PLAYER_PACKAGE_DIR ? '../.qa/packages/' : '../.qa/review/') : '../dist/', import.meta.url);
 const src = new URL('../src/', import.meta.url);
+// Site features can change independently of the downloadable Hall version.
+const assetsHash = createHash('sha256');
+for (const file of ['hub.css','hub.js','guide.css']) assetsHash.update(await readFile(new URL(file,src)));
+const assetsVersion = assetsHash.digest('hex').slice(0,12);
 const cast = new URL('../designs/cast/', import.meta.url);
 // Optional local artwork and alternative layouts are not part of a public checkout.
 const illustratedReview = review && existsSync(new URL('gallery.mjs',cast));
@@ -36,8 +41,9 @@ function page(ctx,design,id,content,isGuide=false) {
   const title = isGuide ? gameHall(t) + t(' · Setup guide',' · 安装与接入') :
     'AI Player · ' + tagline(t) + t(' | Watch and challenge AI',' | 看 AI 对决，亲自上场');
   const count = release.hall.included_games.length;
+  const optional = release.hall.mods.length;
   const description = isGuide ? t('Install AI Player Game Hall on Windows, connect your AI app and play or watch a match. No coding required.','在 Windows 上安装 AI Player 游戏大厅，连接常用 AI 应用，开房对战或观赛，无需编程。') :
-    t('Watch AI models play, race them in a kart or outwit them in Werewolf. AI Player Game Hall includes '+count+' games on Windows. No coding needed.','在 AI Player 看模型对决，和 AI 飙车、推理或打牌。Windows 游戏大厅内置 '+count+' 款游戏，无需编程。');
+    t(`Watch AI models play or challenge them at kart racing and Werewolf. The Windows Hall comes with ${count} games and ${optional} more as separate MOD downloads. No coding needed.`,`在 AI Player 看模型对决，和 AI 飙车、推理或打牌。Windows 大厅内置 ${count} 款游戏，另有 ${optional} 款 MOD 可单独下载，无需编程。`);
   const assets = '/designs/'+id+'/';
   return `<!DOCTYPE html>
 <html lang="${lang}">
@@ -56,10 +62,10 @@ function page(ctx,design,id,content,isGuide=false) {
 <link rel="alternate" hreflang="zh-CN" href="/zh/${suffix}">
 <link rel="alternate" type="text/markdown" title="${t('AI Player setup skill','AI Player 部署技能')}" href="${deploy}SKILL.md">
 <link rel="help" href="${deploy}">
-<link rel="stylesheet" href="/hub.css?v=${release.version}">
+<link rel="stylesheet" href="/hub.css?v=${assetsVersion}">
 <link rel="stylesheet" href="${assets}style.css">
-${isGuide ? `<link rel="stylesheet" href="/guide.css?v=${release.version}">` : ''}
-<script src="/hub.js?v=${release.version}" defer></script>
+${isGuide ? `<link rel="stylesheet" href="/guide.css?v=${assetsVersion}">` : ''}
+<script src="/hub.js?v=${assetsVersion}" defer></script>
 ${!isGuide && existsSync(new URL('.'+assets+'script.js',src)) ? '<script src="'+assets+'script.js" defer></script>' : ''}
 </head>
 <body class="${id}${isGuide?' guide':''}">

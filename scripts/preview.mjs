@@ -1,15 +1,28 @@
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-const root = resolve(fileURLToPath(new URL('../.qa/review/', import.meta.url)));
+import { previewPackages } from './preview-packages.mjs';
+const directory = process.env.AI_PLAYER_PACKAGE_DIR;
+const root = resolve(fileURLToPath(new URL(directory ? '../.qa/packages/' : '../.qa/review/', import.meta.url)));
 const port = Number(process.env.PORT || 4321);
+const packages = directory ? await previewPackages(directory,
+  JSON.parse(await readFile(resolve(root, 'releases/hall.json'), 'utf8')).hall) : new Map();
 const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.svg':'image/svg+xml', '.json':'application/json; charset=utf-8', '.txt':'text/plain; charset=utf-8', '.md':'text/plain; charset=utf-8', '.jpg':'image/jpeg', '.png':'image/png', '.webp':'image/webp' };
 createServer(async (req, res) => {
   try {
     if (!['GET','HEAD'].includes(req.method)) { res.writeHead(405, {Allow:'GET, HEAD'}); return res.end(); }
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    const zip = packages.get(pathname);
+    if (zip) {
+      res.writeHead(200, {
+        'Content-Type': 'application/zip', 'Content-Length': zip.data.length,
+        'Content-Disposition': 'attachment; filename="' + zip.filename + '"',
+        'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
+      });
+      return res.end(req.method === 'HEAD' ? undefined : zip.data);
+    }
     let target = resolve(root, '.' + pathname);
     if (target !== root && !target.startsWith(root + sep)) { res.writeHead(403); return res.end('Forbidden'); }
     if ((await stat(target)).isDirectory()) {

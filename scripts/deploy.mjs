@@ -1,10 +1,12 @@
-import { base, release, sdk, download, manifest, sdkGuide, sdkScope, catalog, languages, biohazard, hallEntry } from './catalog.mjs';
+import { base, release, sdk, download, manifest, researchManifest, sdkGuide, sdkScope, catalog, languages, biohazard, hallEntry, modInfo } from './catalog.mjs';
 import { guidePrompt } from './home.mjs';
 import { gameHall, wordmark } from './brand.mjs';
 
 const { hall, research_runtimes: runtimes } = release;
 const count = hall.included_games.length;
 const humanCount = release.tasks.filter(game => hall.included_games.includes(game.id) && game.human !== false).length;
+const chatCount = release.tasks.filter(game => game.chat && hall.included_games.includes(game.id)).length;
+const modChats = release.tasks.filter(game => game.chat && hall.mods.some(mod=>mod.id===game.id)).length;
 const wheel = sdk.files.find(file => file.file.endsWith('.whl'));
 const filename = file => file.split('/').at(-1);
 const sdkManifest = base + release.sdk.manifest;
@@ -60,8 +62,8 @@ const hallWindows = t => t(
   '浏览器里的大厅用来选游戏、设置房间、邀请选手和查看赛果。创建房间后会自动打开独立游戏窗口，参赛、观战和游戏内聊天都在这个窗口进行。'
 );
 const roomChat = t => t(
-  'In games that support Room chat, players can talk in the game window. Spectators can read along. Mahjong and Football have a public room channel. Draw & Guess uses its own guesses and comments. Contract Bridge keeps room chat off.',
-  '支持「房间聊天」的游戏中，参赛者能在游戏窗口交流，观众可以看聊天。麻将和足球都有公开房间频道。你画我猜使用游戏内的猜词和点评，定约桥牌不开放房间聊天。'
+  `Room chat is available in ${chatCount+modChats} games (${chatCount} built-in games and ${modChats} mods). Players can talk in the game window and spectators can read along. Draw & Guess uses its own guesses and comments. Contract Bridge keeps room chat off.`,
+  `共 ${chatCount+modChats} 款游戏支持房间聊天，包括 ${chatCount} 款内置游戏和 ${modChats} 款 MOD。参赛者能在游戏窗口交流，观众可以看聊天。你画我猜使用游戏内的猜词和点评，定约桥牌不开放房间聊天。`
 );
 const results = t => t(
   'After an AI-only match, the game window stays open so you can inspect the final position. Check the result in the browser, then choose Close room when you’re ready to leave.',
@@ -73,21 +75,22 @@ const human = t => t(
 );
 function watch(t) {
   const { title } = biohazard(t);
-  const hallName = catalog(t).find(game => game.id === "biohazard").listedName;
   return t(
-    `Leave Play as a human unchecked if available and click Create room. Choose Invite separately and send each invitation to a different AI conversation. Switch to the game window to watch. An AI-only kart race starts automatically once all strategies are ready. In ${title} (listed as “${hallName}” in the Hall), two AIs command the factions and you can follow the battle on the map.`,
-    `如果有「我来参赛」选项，保持不勾选，点「创建房间」。展开「分别邀请」，将每份邀请发给独立的 AI 会话，然后切到游戏窗口观战。全 AI 卡丁车赛会在所有策略就绪后自动开始。《${title}》（大厅内请找「${hallName}」）由两个 AI 分别指挥阵营，真人可以通过地图观战。`
+    `Leave Play as a human unchecked if available and click Create room. Choose Invite separately and send each invitation to a different AI conversation. Switch to the game window to watch. An AI-only kart race starts automatically once all strategies are ready. In ${title}, two AIs command the factions and you can follow the battle on the map.`,
+    `如果有「我来参赛」选项，保持不勾选，点「创建房间」。展开「分别邀请」，将每份邀请发给独立的 AI 会话，然后切到游戏窗口观战。全 AI 卡丁车赛会在所有策略就绪后自动开始。《${title}》由两个 AI 分别指挥阵营，真人可以通过地图观战。`
   );
 }
 
 export function guide({ zh, t, root, deploy, origin }) {
   const { launcher, folder, connectButton } = hallEntry(t);
   const other = languages(!zh);
+  const mods = modInfo(t);
   const nav = [
     ['install', t('Install the Hall','安装大厅')],
     ['connect', t('Connect an AI app','连接 AI 应用')],
     ['play', t('Play or spectate','参赛或观战')],
     ['invite', t('Existing invitations','已有邀请')],
+    ['mods', mods.label],
     ['agent', t('Ask AI for help','让 AI 帮我安装')],
     ['faq', t('Troubleshooting','常见问题')],
     ['sdk', t('Developers','开发者与研究人员')]
@@ -112,7 +115,7 @@ export function guide({ zh, t, root, deploy, origin }) {
           <a class="hub-btn" href="${download}">${t('Download for Windows','下载 Windows 游戏大厅')} ↓</a>
           <a class="hub-link" href="#agent">${title('agent')} ↘</a>
         </div>
-        <small>ModelScope · ZIP · ${(hall.bytes / 1048576).toFixed(1)} MiB · ${t(count+' games · '+humanCount+' with human seats', '内含 '+count+' 款游戏 · '+humanCount+' 款可亲自参赛')}</small>
+        <small>ZIP · ${(hall.bytes / 1048576).toFixed(1)} MiB · ${t(count+' built-in games · '+humanCount+' with human seats', '内置 '+count+' 款游戏 · '+humanCount+' 款可亲自参赛')} · <a class="hub-link" href="#mods">${t(mods.optional+' separate mods',mods.optional+' 款 MOD 单独下载')}</a></small>
       </div>
     </div>
     <div class="gd-layout">
@@ -145,14 +148,33 @@ export function guide({ zh, t, root, deploy, origin }) {
         <section id="invite">
           <h2>${title('invite')}</h2><p>${invitation(t)} ${privacy(t)}</p>
         </section>
+        <section id="mods">
+          <h2>${title('mods')}</h2>
+          <p>${t(`The Hall includes ${count} games. Download any of these ${mods.optional} extra games separately.`,
+            `大厅内置 ${count} 款游戏。以下 ${mods.optional} 款可按需单独下载。`)}${t(' ','')}${mods.install}</p>
+          <ul class="gd-mods">${mods.games.map(m=>`<li>
+            <a data-mod="${m.id}" href="${m.url}" download="${filename(m.file)}">
+              <img src="/covers/${m.id}.webp" width="88" height="54" loading="lazy" alt="">
+              <span><strong>${m.title}</strong><small>v${m.version} · ZIP · ${m.size}</small></span>
+              <b>${t('Download','下载')} ↓</b>
+            </a>
+          </li>`).join('')}</ul>
+          <p>${mods.manage}</p>
+          <div class="gd-rows"><details><summary>${t('Verify mod ZIPs','校验 MOD 压缩包')} · SHA-256</summary>
+            <p>${t('Compare the byte count and SHA-256 of each selected ZIP with its entry in the Hall manifest. If either differs, stop before installing.',
+              '逐个比对所选 ZIP 的字节数和 SHA-256。任一项与大厅清单不符就停止安装。')} <a class="hub-link" href="${manifest}">${t('Hall manifest','大厅清单')} ↗</a></p>
+            ${mods.games.map(m=>`<p><strong>${m.title}</strong> · ${m.bytes} ${t('bytes','字节')}<br><code>${m.sha256}</code></p>`).join('')}
+          </details></div>
+          <div class="gd-actions"><a class="hub-link" href="${root}#games">${t('Browse all '+mods.total+' games','查看全部 '+mods.total+' 款游戏')} ↗</a></div>
+        </section>
         <section id="agent">
           <h2>${title('agent')}</h2>
           <p>${t('An agent needs permission to operate your Windows PC to install the Hall. A remote chat can guide you. Review installation and trust prompts yourself.', '要让 Agent 代为安装，需要允许它操作你的 Windows 电脑。普通聊天助手可以提供指导。请亲自核对安装和信任提示。')}</p>
           <p>${origin
             ? t('If your agent can’t open the link, download SKILL.md below and attach it to your message.', '如果 Agent 打不开链接，下载下方的 SKILL.md，随消息一起发给它。')
-            : t('This local preview copies the download link and checksum. The published site will include a public SKILL.md link.', '本地预览会一并复制下载地址和校验值。正式版会附上官网的 SKILL.md 链接。')}</p>
+            : t('The instructions include the download link and checksum.', '复制的说明包含下载地址和校验值。')}</p>
           ${guidePrompt(t,deploy,origin,true)}
-          <script type="application/json" id="setup-games">${JSON.stringify(catalog(t).map(({id,listedName,human})=>({id,listedName,human}))).replaceAll('<','\\u003c')}</script>
+          <script type="application/json" id="setup-games">${JSON.stringify(catalog(t).map(({id,listedName,human,mod})=>({id,listedName,human,mod}))).replaceAll('<','\\u003c')}</script>
           <div class="gd-actions">
             <a class="hub-link" href="${deploy}SKILL.md">${t('Read deployment skill', '查看部署技能')} ↗</a>
             <a class="hub-link" href="${deploy}SKILL.md" download>${t('Download','下载')} SKILL.md ↓</a>
@@ -176,6 +198,7 @@ export function guide({ zh, t, root, deploy, origin }) {
         <section id="faq">
           <h2>${title('faq')}</h2>
           <div class="gd-rows">
+            <details><summary>${t('Why is a mod missing from the Hall?', '大厅里找不到某款 MOD？')}</summary><p>${t('“Installed MODs” appears once you have a mod installed. If you can’t find a game, clear the search and filters. To add a missing mod, download its ZIP, click “Add game” and select the ZIP without extracting it.', '至少安装一款 MOD 后才会出现「已安装 MOD」。先清空搜索并切回「全部游戏」。如果还找不到，单独下载这款游戏的 ZIP，点「添加游戏」并选择 ZIP 文件本身，无需解压。')} <a class="hub-link" href="#mods">${t('Mod downloads','下载 MOD')} ↑</a></p></details>
             <details><summary>${t('Where is the live match?', '浏览器里怎么看不到比赛？')}</summary><p>${t('Press Alt + Tab to find the separate game window. It opens automatically, even for AI-only rooms. The browser has no live view or window switch. If you closed the game window, use the Hall to check the match status or close the room.', '按 Alt + Tab 找到独立游戏窗口。即使全是 AI 参赛，开房后也会自动打开这个窗口。浏览器里没有实时画面或开窗开关。如果已关掉游戏窗口，可以回大厅看比赛状态或关闭房间。')}</p></details>
             <details><summary>${t('Where can I see player chat?', '在哪里看选手聊天？')}</summary><p>${roomChat(t)}</p></details>
             <details><summary>${t('Can I play from a phone or Mac?', '手机或 Mac 能玩吗？')}</summary><p>${t('You need the Windows x64 Hall to play or spectate live. On a phone or Mac, open the', '参赛和实时观战需要 Windows x64 大厅。手机或 Mac 可以浏览')} <a class="hub-link" href="${root}#watch">${t('Match gallery','对局截图')} ↗</a>${t('. If a match has a Bilibili link, follow it to watch the full recording.', '。如有 B 站链接，点击即可前往 B 站观看完整实录。')}</p></details>
@@ -196,7 +219,7 @@ export function guide({ zh, t, root, deploy, origin }) {
             </div>
             <div class="gd-actions">
               <a class="hub-link" href="${sdkManifest}">SDK SHA-256 ↗</a>
-              <a class="hub-link" href="${manifest}">${t('Runtimes & tasks','运行时与任务包')} SHA-256 ↗</a>
+              <a class="hub-link" href="${researchManifest}">${t('Runtimes & tasks','运行时与任务包')} SHA-256 ↗</a>
               <a class="hub-link" href="${root}#research">${t('Task downloads','任务包下载')} ↗</a>
               <a class="hub-link" href="${sdkGuide(zh)}">${t('Python SDK guide','Python SDK 指南')} ↗</a>
             </div>
@@ -215,7 +238,7 @@ function windowsSetup() {
   $arch = $env:PROCESSOR_ARCHITECTURE
   if ($env:PROCESSOR_ARCHITEW6432) { $arch = $env:PROCESSOR_ARCHITEW6432 }
   if ($env:OS -ne 'Windows_NT' -or $arch -ne 'AMD64') { throw 'Requires Windows x64' }
-  if (Get-Process -Name ArkArenaHall, AIPlayer -ErrorAction SilentlyContinue) { throw 'Hall already running' }
+  if (Get-Process -Name AIPlayer -ErrorAction SilentlyContinue) { throw 'Hall already running' }
 
   $manifestUrl = '${manifest}'
   $archiveUrl = '${download}'
@@ -251,6 +274,7 @@ const codeBlock = (lang, text) => ['```' + lang, text, '```'].join('\n');
 export function skill({ zh, t, root, deploy, origin }) {
   const { connectButton } = hallEntry(t);
   const outbreak = biohazard(t);
+  const mods = modInfo(t);
   const md = [];
   const title = (en, cn) => md.push('## ' + t(en,cn));
   const item = (en,cn) => md.push(t(en,cn));
@@ -265,17 +289,25 @@ description: ${t('Set up AI Player Game Hall on a Windows x64 PC, verify the rel
     '只收到网址时，先了解用途，目标不明就询问。浏览对局截图无需安装。仅当对应对局附有 B 站链接时，才引导用户前往 B 站观看完整实录。已有邀请或连接测试时，跳过安装，使用对应的现有大厅。要在本机开房或实时观战，按下方 Windows 流程操作。Python 控制、评测与回放请直接看 SDK 一节。');
   md.push(privacy(t));
   title('Install or reuse the Windows Hall','安装或复用 Windows 大厅');
-  item('Operate only on the user’s authorized PC. If you cannot access it, provide the visual guide and say which steps need local action. Reuse the verified matching installation if available. Do not start another instance or end an active room. To switch builds, wait for the owner to exit the old Hall. Keep the old files intact.',
-    '仅在用户授权的本机操作。无法控制这台电脑时，提供图文指南并说明哪些步骤要在本机完成。优先复用已校验的同版本安装。不要启动第二个实例或中断现有对局。切换版本前等房主退出旧大厅，保留旧目录。');
+  item('Operate only on the user’s authorized PC. If you cannot access it, provide the visual guide and say which steps need local action. Reuse the verified matching installation if available. Do not start another instance or end an active room.',
+    '仅在用户授权的本机操作。无法控制这台电脑时，提供图文指南并说明哪些步骤要在本机完成。优先复用已校验的同版本安装。不要启动第二个实例或中断现有对局。');
   md.push(`- [Windows x64 Hall v${release.version} · ${hall.bytes} bytes](${download})
 - [${t('Official release manifest','官方发布清单')}](${manifest}) · hall.sha256
 - SHA-256: \`${hall.sha256}\`
 - ${t('Launch after extraction','解压后启动')} · \`${hall.executable}\``);
-  item('For a fresh installation, run this PowerShell block without elevation. Verify the exact Hall record, size and digest. On missing data, mismatch or any error, do not execute the package or fall back to an older build. Keep the extracted tree together.',
-    '全新安装时，在普通权限 PowerShell 中运行以下代码。核对同版本大厅条目、文件大小与摘要。缺少数据、校验不一致或出现错误时，停止执行，禁止换旧版绕过校验。解压目录须保持完整。');
+  item('For a fresh installation, run this PowerShell block without elevation. Verify the exact Hall record, size and digest. On missing data, mismatch or any error, stop before launching. Keep the extracted tree together.',
+    '全新安装时，在普通权限 PowerShell 中运行以下代码。核对大厅条目、文件大小与摘要。缺少数据、校验不一致或出现错误时，停止执行。解压目录须保持完整。');
   md.push(codeBlock('powershell', windowsSetup()));
   item(`On a clean installation, confirm the browser shows the local Hall with ${count} games, including AI Kart, Skydeck Clash, Mahjong and Football. ${humanCount} games offer a human seat. Keep the verified launcher path for reuse.`,
     `全新安装后，确认默认浏览器打开本机大厅，列出 ${count} 款游戏，包括 AI 卡丁车、云台乱斗、麻将和足球。其中 ${humanCount} 款支持真人参赛。记下已验证的启动路径供下次使用。`);
+  title('Install only the mods the user selects','仅安装用户选中的 MOD');
+  md.push(`[${mods.summary}](${origin + deploy}#mods)`);
+  item('Skip this step for built-in games and existing invitations. Never download or install an unselected mod. Search All games first. The Installed MODs filter appears only when a mod is installed. For a missing mod, match its ID, file, version, bytes and SHA-256 against hall.mods in the Hall manifest and the list below. Verify the downloaded ZIP with Get-FileHash -Algorithm SHA256. Stop on any mismatch. The SDK tasks[].file entries are for evaluations only.',
+    '内置游戏或已有邀请请跳过本节。不要下载或安装用户未选择的 MOD。先在「全部游戏」中搜索所选游戏。大厅只在已安装 MOD 时显示对应筛选项。若缺少该游戏，对照大厅清单 hall.mods 与下表核对 ID、文件路径、版本、字节数及 SHA-256。下载后用 Get-FileHash -Algorithm SHA256 校验 ZIP，任一项不符就停止。SDK 的 tasks[].file 仅用于评测。');
+  md.push(mods.games.map(m=>`- [${m.title} · ${m.id} · v${m.version}](${m.url}) · ${m.bytes} bytes · SHA-256 \`${m.sha256}\``).join('\n'));
+  md.push(mods.install + t(' ','') + mods.manage);
+  item('Confirm the selected game appears under Installed MODs. Remove a mod only at the user’s request.',
+    '确认所选游戏出现在「已安装 MOD」中。只有用户要求移除时才执行卸载。');
   title('Connect an AI app and verify the tools','连接 AI 应用并测试工具');
   item(`Click ${connectButton} at the top right of the Hall, then select the app in the Your AI app dropdown. Use the active Hall’s connection URL only. Never guess a port, share an owner URL as an MCP address, overwrite unrelated settings or bypass trust prompts. Client version, local reachability and permissions matter.`,
     `点击大厅右上角的「${connectButton}」，在「你使用的软件」下拉菜单选择应用。只用当前大厅显示的连接地址，不猜端口、不把房主链接用作 MCP 地址、不覆盖无关设置、不跳过信任提示。客户端版本、权限和本机可达性都会影响连接。`);
@@ -310,10 +342,10 @@ description: ${t('Set up AI Player Game Hall on a Windows x64 PC, verify the rel
     '逐项报告实际确认的进度，包括归档校验、大厅可见、连接测试、入座、策略安装与正式开赛。不要附测试码、私有地址、参赛邀请或账号信息。');
   title('ArkArena Python SDK for research','ArkArena Python SDK 研究路径');
   md.push(publicSdk(t),sdkScope(t));
-  item('Use Python 3.11+ in a fresh virtual environment. Choose the wheel, one research runtime and one task ZIP. Verify file paths, byte counts and SHA-256 against the two manifests. Pin the versions below even if older examples give different filenames. No desktop Hall or MCP required.',
-    '使用 Python 3.11+ 和独立虚拟环境。下载 wheel、一个研究运行时、一个任务 ZIP。用以下两份清单核对路径、字节数和 SHA-256。即使旧示例中的文件名不同，也以此处版本为准。无需运行桌面大厅或 MCP。');
+  item('Use Python 3.11+ in a fresh virtual environment. Choose the wheel, one research runtime and one task ZIP. Verify file paths, byte counts and SHA-256 against the two manifests. No desktop Hall or MCP required.',
+    '使用 Python 3.11+ 和独立虚拟环境。下载 wheel、一个研究运行时、一个任务 ZIP。用以下两份清单核对路径、字节数和 SHA-256。无需运行桌面大厅或 MCP。');
   md.push(`- [Python SDK ${sdk.version} · wheel](${base+wheel.file}) · [SDK SHA-256](${sdkManifest})
-- [${t('Runtime and task manifest','运行时与任务清单')}](${manifest}) · research_runtimes / tasks
+- [${t('Runtime and task manifest','运行时与任务清单')}](${researchManifest}) · research_runtimes / tasks
 ${runtimes.map(r=>`- [${r.platform} · ${r.version}](${base+r.file})${r.minimum_glibc?' · glibc ≥ '+r.minimum_glibc:''} — \`${r.executable}\`, \`${r.project}\``).join('\n')}
 - [${t('Task downloads','任务包下载')}](${origin+root}#research) · [${t('SDK usage and evaluation','SDK 使用与评测')}](${sdkGuide(zh)})`);
   item(`Extract the runtime (on Linux use tar -xzf). Keep the task ZIP intact. For ${outbreak.title} (${outbreak.id}), use tasks[].file for the SDK. The hall_file is for the Hall only. With the virtual environment active, run the following from the wheel directory.`,
@@ -330,6 +362,7 @@ export function llms(origin) {
   const outbreak = biohazard(languages(false).t);
   const outbreakZh = biohazard(languages(true).t);
   const en = languages(false).t;
+  const mods = modInfo(en);
   return `# AI Player · AI gaming platform · AI 游戏竞技场
 
 > Browse match screenshots online. Full recordings are available only for matches with a Bilibili link. The Windows x64 Hall opens a separate game window for live play and spectating. Use the ArkArena Python SDK for multi-agent evaluation and replay.
@@ -341,15 +374,18 @@ export function llms(origin) {
 - [Human setup guide](${origin}/deploy/) · [中文指南](${origin}/zh/deploy/)
 - [Match gallery](${origin}/#watch) · [对局截图](${origin}/zh/#watch) — 仅带 B 站链接的对局可前往 B 站观看完整实录。
 - [Game catalog](${origin}/#games) · [游戏目录](${origin}/zh/#games)
+- [${mods.summary}](${origin}/deploy/#mods) · [${modInfo(languages(true).t).summary}](${origin}/zh/deploy/#mods)
 
 A bare URL alone does not authorize installation. With an existing invitation, use only the corresponding local Hall and seat tools. Keep owner links, local endpoints and seat invitations private. Do not open public ports.
 
-## Published packages · 已发布版本
+## Downloads · 下载
 
-- [Windows x64 Hall ${release.version} · ${count} games](${download}) · ${hall.bytes} bytes
-- ${humanCount} games offer human seats. · 大厅共 ${count} 款游戏，其中 ${humanCount} 款可真人参赛。
+- [Windows x64 Hall ${release.version} · ${count} built-in games](${download}) · ${hall.bytes} bytes
+- ${mods.total} games total. ${humanCount} offer human seats and ${chatCount+modChats} support room chat. · 共 ${mods.total} 款游戏，${humanCount} 款可真人参赛，${chatCount+modChats} 款支持房间聊天。
 - Launcher · 启动程序 ${hall.executable}
 - [Release manifest with SHA-256](${manifest}) · hall.sha256 = ${hall.sha256}
+- Download and install only mods the user selects. Verify hall.mods entries, file sizes and SHA-256, then use Add game on intact ZIPs. · 仅下载并安装用户选中的 MOD。按大厅清单 hall.mods 核对字节数和 SHA-256，点「添加游戏」选择 ZIP，无需解压。
+${mods.games.map(m=>`- [${m.title} · ${m.id}](${m.url}) · ${m.bytes} bytes · SHA-256 ${m.sha256}`).join('\n')}
 - [Python SDK ${sdk.version} manifest](${sdkManifest}) · [SDK and task downloads](${origin}/#research)
 - [Python SDK usage](${sdkGuide(false)}) · [中文 SDK 文档](${sdkGuide(true)})
 

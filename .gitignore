@@ -4,6 +4,7 @@ node_modules/
 .preview.pid
 .qa/
 dist/
+*.zip
 /preview.out
 /preview.err
 

@@ -38,6 +38,13 @@
 .gd-content section + section {margin-top:40px;padding-top:40px;border-top:1px solid var(--line)}
 .gd-content h2 {font-size:clamp(25px,2.35vw,32px);letter-spacing:-.03em;line-height:1.25;margin-bottom:14px}
 .gd-content h3 {margin-block:24px 6px;font-size:19px}
+.gd-mods {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px;list-style:none;padding:0;margin:20px 0}
+.gd-mods a {display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px 10px 10px;height:100%}
+.gd-mods a:is(:hover,:focus-visible) {border-color:var(--accent)}
+.gd-mods img {border-radius:8px;object-fit:cover}
+.gd-mods span {display:grid;gap:3px;font-size:15px}
+.gd-mods small {color:var(--muted);font-size:12px}
+.gd-mods b {color:var(--accent);font-size:14px;white-space:nowrap;margin-left:auto}
 .gd-content code {font:14px/1.65 Consolas,monospace;overflow-wrap:anywhere;color:#dceaff}
 .gd-content .gd-actions {margin-top:15px;font-size:15px}
 .gd-content .hub-prompt,.gd-command,.gd-rows {background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-top:18px}
@@ -72,4 +79,9 @@
   .gd-layout nav a {font-size:13px;padding:8px}
   .gd-content p {font-size:15px}
   .gd-content code {font-size:13px}
+}
+@media (max-width:390px) {
+  .gd-mods img {width:60px;height:49px}
+  .gd-mods a {gap:8px;padding:8px}
+  .gd-mods b {font-size:13px}
 }

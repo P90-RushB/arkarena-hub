@@ -7,11 +7,15 @@ function matchGoal(game,spectate) {
     ? t('Help me set up a match between two AIs in AI Kart. I want to watch.',
       '请带我开一局双人 AI 卡丁车，两席都由 AI 参赛，我来观战。')
     : t('Help me race one AI in AI Kart.', '带我开一局双人 AI 卡丁车，我要亲自参赛。');
-  return spectate
+  const setup = game.mod ? t(
+    `If “${game.listedName}” is missing, verify only its mod ZIP against hall.mods in the Hall manifest, including its path, size and SHA-256. Stop on mismatch. Use Add game to install the intact ZIP.`,
+    `若尚未安装「${game.listedName}」，只下载这一款 MOD，按大厅清单 hall.mods 核对路径、字节数和 SHA-256。不一致就停止。用「添加游戏」安装原始 ZIP，无需解压。`
+  ) + `\n${game.mod.url}\n${game.mod.bytes} bytes · SHA-256 ${game.mod.sha256}\n` : '';
+  return setup + (spectate
     ? t('Help me set up an AI-only match of “'+game.listedName+'” and watch it in the game window.',
       '我想在游戏窗口里观看「'+game.listedName+'」的 AI 对战，请帮我开一个纯 AI 房间。')
     : t('Help me join “'+game.listedName+'” as a human player with AI opponents.',
-      '请带我在「'+game.listedName+'」里开房，我要亲自上场和 AI 一起玩。');
+      '请带我在「'+game.listedName+'」里开房，我要亲自上场和 AI 一起玩。'));
 }
 
 const guide = $('.gd-wrap');
@@ -95,6 +99,14 @@ if ($('#hub-data')) {
   const body = $('.hub-modal-body');
   const search = $('.hub-search input');
   const filters = [...document.querySelectorAll('[data-filter]')];
+  const matchesFilter = {
+    released: () => true,
+    human: game => game.human,
+    watch: game => !game.human,
+    chat: game => game.chat,
+    builtin: game => !game.optionalMod,
+    mods: game => game.optionalMod
+  };
   const genre = $('#hub-genre');
   const reset = $('#hub-reset');
   let filter = 'released';
@@ -103,7 +115,7 @@ if ($('#hub-data')) {
     const game = games.find(g => g.id === tile.dataset.detail);
     const mode = game.human ? '真人可参赛 Play vs AI' : '仅观战 Spectate only Watch only';
     const fields = [game.id,game.title,game.full,game.listedName,game.genre,game.categoryName,game.task,mode,
-      ...game.searchNames,game.chat ? '房间聊天 Room chat' : ''];
+      ...game.searchNames,game.chat ? '房间聊天 Room chat' : '',game.optionalMod ? '可选 MOD Optional mods' : '内置 Built-in'];
     return {tile,game,keywords:fields.map(normalize)};
   });
   function update() {
@@ -111,8 +123,7 @@ if ($('#hub-data')) {
     let count = 0;
     for (const button of filters) button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
     for (const {tile,game,keywords} of tiles) {
-      const eligible = filter === 'released' || (filter === 'chat' ? game.chat : filter === 'human' ? game.human : !game.human);
-      tile.hidden = !eligible || (genre.value && genre.value !== game.category) ||
+      tile.hidden = !matchesFilter[filter](game) || (genre.value && genre.value !== game.category) ||
         !keywords.some(name => name.includes(query));
       if (!tile.hidden) count++;
     }
@@ -146,6 +157,13 @@ if ($('#hub-data')) {
   const guides = [...document.querySelectorAll('a[href]')].filter(link =>
     link.origin === location.origin && link.pathname === (zh ? '/zh/deploy/' : '/deploy/'));
   let selectedGame;
+  function modLink(link,game) {
+    link.href = game.mod.url;
+    link.download = game.mod.file.split('/').at(-1);
+    link.dataset.mod = game.task;
+    link.textContent = t('Download mod','下载 MOD')+' · '+game.mod.size+' ↓';
+    link.setAttribute('aria-label',game.title+' · '+link.textContent);
+  }
   function showSteps(spectate, game) {
     selectedGame = game;
     for (const control of modes) control.setAttribute('aria-pressed', String((control.dataset.mode === 'watch') === spectate));
@@ -162,6 +180,16 @@ if ($('#hub-data')) {
     } else if (game && game.id !== 'kart') {
       instructions = choose + t('Select Play as a human. ', '勾选「我来参赛」。') + invite +
         t('Play in the game window and click Start match if prompted.', '在弹出的游戏窗口里操作，若提示确认开赛，点「开始正式比赛」。');
+    }
+    const mod = $('.hub-selected-mod');
+    mod.hidden = !game?.mod;
+    if (game?.mod) {
+      modLink(mod,game);
+      mod.textContent = game.title+' · '+mod.textContent;
+      instructions = t('First install the mod ZIP with “Add game” if needed. ', '若尚未安装，先点「添加游戏」选择下载的 MOD ZIP。') + instructions;
+    } else if (mod.hasAttribute('href')) {
+      for (const attr of ['href','download','data-mod','aria-label']) mod.removeAttribute(attr);
+      mod.textContent = '';
     }
     step.querySelector('p').textContent = instructions;
     const target = game || kart;
@@ -247,10 +275,17 @@ if ($('#hub-data')) {
     }
     info.textContent = notes.join(zh ? '' : ' ');
     const links = panel.querySelector('.hub-links');
+    if (game.mod) {
+      info.after($('#hub-mod-info').content.cloneNode(true));
+      const zip = document.createElement('a');
+      zip.className = 'hub-btn';
+      modLink(zip,game);
+      links.append(zip);
+    }
     function setupLink(spectate) {
       const link = document.createElement('a');
       link.href = '#play';
-      link.className = !spectate || !game.human ? 'hub-btn' : 'hub-link';
+      link.className = !game.mod && (!spectate || !game.human) ? 'hub-btn' : 'hub-link';
       link.textContent = spectate ? t('Watch in the Hall','去大厅观战') : t('Play in the Hall','去大厅参赛');
       link.addEventListener('click', event => {
         event.preventDefault();

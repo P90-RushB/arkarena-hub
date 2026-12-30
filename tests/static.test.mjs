@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { readFile, stat, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { base, download, manifest, release, sdk, languages, hallEntry } from '../scripts/catalog.mjs';
+import { base, download, manifest, release, sdk, languages, hallEntry, modDownload } from '../scripts/catalog.mjs';
 
 const root = new URL('../.qa/review/', import.meta.url);
 const preview = 'http://127.0.0.1:'+Number(process.env.PORT || 4321);
@@ -114,9 +114,9 @@ for (const path of pages) {
     assert.equal(published.length,31);
     assert.equal(games.length,31);
     assert.equal(games.filter(g=>g.human).length,21);
-    assert.equal(games.filter(g=>g.chat).length,18);
+    assert.equal(games.filter(g=>g.chat).length,26);
     assert.doesNotMatch(html,/data-(?:filter|release)="preview"|aiplayer\.preview/);
-    assert.deepEqual(published.map(g=>g.task).sort(),[...release.hall.included_games].sort());
+    assert.deepEqual(published.filter(g=>!g.optionalMod).map(g=>g.task).sort(),[...release.hall.included_games].sort());
     const poker = games.find(g=>g.task==='texas_holdem');
     assert.equal(poker.seats,'2–9');
     assert.match(poker.desc,dir ? /默认 6 人/ : /6 by default/);
@@ -145,28 +145,83 @@ for (const path of pages) {
   });
 }
 
-test('Hall entry copy follows the pinned launcher in both languages',()=>{
+test('24 built-in games and seven independently downloadable Hall mods in both languages',async()=>{
+  const expected = ['artillery_duel','bridge_duel','lane_siege','submarine_duel',
+    'block_duel','infiltration_duel','modular_duel'];
+  const {included_games:builtIn,mods} = release.hall;
+  assert.deepEqual(mods.map(m=>m.id),expected);
+  assert.equal(builtIn.length,24);
+  assert.equal(new Set([...builtIn,...expected]).size,31);
+  assert.throws(()=>modDownload(builtIn[0]));
+  const published = file => readFile(new URL('../dist/'+file,import.meta.url),'utf8');
+  const agents = await published('llms.txt');
+  for (const dir of langs) {
+    const html = await published(dir+'index.html');
+    const guide = await published(dir+'deploy/index.html');
+    const skill = await published(dir+'deploy/SKILL.md');
+    const {games} = JSON.parse(html.match(/<script type="application\/json" id="hub-data">([^<]+)<\/script>/)[1]);
+    assert.deepEqual(games.filter(g=>g.optionalMod).map(g=>g.task).sort(),[...expected].sort());
+    assert.equal(games.filter(g=>!g.optionalMod&&g.mod===null).length,24);
+    assert.equal(games.filter(g=>!g.optionalMod&&g.chat).length,19);
+    assert.equal(games.filter(g=>g.optionalMod&&g.chat&&!g.human).length,7);
+    const cards = [...html.matchAll(/<button [^>]*data-game="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g)];
+    assert.equal(cards.length,31);
+    for(const [,id,card] of cards) {
+      assert.equal(card.includes('class="hub-mod-badge"'),expected.includes(id),id);
+    }
+    assert.match(html,/data-filter="builtin" aria-pressed="false">(?:内置游戏|Built-in) · 24</);
+    assert.match(html,/data-filter="mods" aria-pressed="false">(?:可选 MOD|Optional mods) · 7</);
+    assert.ok(html.includes('href="/'+dir+'deploy/#mods"'));
+    const info = guide.match(/<section id="mods">([\s\S]*?)<\/section>/)[1];
+    assert.ok(guide.includes(dir?'至少安装一款 MOD 后才会出现':'appears once you have a mod installed'));
+    assert.ok(skill.includes(dir?'先在「全部游戏」中搜索':'Search All games first'));
+    assert.deepEqual([...info.matchAll(/<a data-mod="([^"]+)"/g)].map(m=>m[1]),expected);
+    for (const text of [info,html,skill,agents]) {
+      assert.doesNotMatch(text,/内置全部 31 款|尚未发布的新版|unreleased Hall|includes all 31 games|previewMod|0\.1\.7\b/);
+    }
+    for (const text of [html,skill,agents]) {
+      assert.ok(text.includes(dir?'24 款内置游戏 + 7 款可选 MOD':'24 built-in games + 7 optional mods'));
+    }
+    for (const text of [info,skill]) {
+      assert.match(text,dir ? /无需解压.*添加游戏.*可信.*ZIP/ : /ZIP intact.*Add game.*trusted.*ZIP/);
+      assert.ok(text.includes(dir?'已安装 MOD':'Installed MODs'));
+      assert.ok(text.includes(dir?'移除 MOD':'Remove MOD'));
+    }
+    for (const m of mods) {
+      const g=games.find(g=>g.task===m.id);
+      const url=modDownload(m.id);
+      assert.equal(m.file,'env/'+release.version+'/mods/'+m.id+'.zip');
+      assert.equal(url,base+m.file);
+      assert.equal(g.version,m.version);
+      assert.equal(g.mod.url,url);
+      assert.equal(g.mod.sha256,m.sha256);
+      assert.equal(g.mod.bytes,m.bytes);
+      assert.ok(info.includes('data-mod="'+m.id+'" href="'+url+'" download="'+m.id+'.zip"'));
+      assert.notEqual(release.tasks.find(t=>t.id===m.id).file,m.file);
+      for (const text of [info,skill,agents]) {
+        for (const value of [url,m.bytes+'',m.sha256]) assert.ok(text.includes(value),value);
+      }
+    }
+  }
+});
+
+test('Hall entry and connection instructions name the bundled launcher',()=>{
   for(const zh of [false,true]) {
-    const {t} = languages(zh);
-    const legacy = hallEntry(t,{executable:'ArkArenaHall/ArkArenaHall.exe'});
-    assert.deepEqual(legacy,{launcher:'ArkArenaHall.exe',folder:'ArkArenaHall',pluginName:'ArkArena',
-      connectButton:zh?'连接 ArkArena':'Connect ArkArena'});
-    const renamed = hallEntry(t,{executable:'AIPlayer/AIPlayer.exe'});
-    assert.deepEqual(renamed,{launcher:'AIPlayer.exe',folder:'AIPlayer',pluginName:'AI Player',
+    assert.deepEqual(hallEntry(languages(zh).t),{launcher:'AIPlayer.exe',folder:'AIPlayer',pluginName:'AI Player',
       connectButton:zh?'连接 AI Player':'Connect AI Player'});
   }
 });
 
-test('release files pinned to the published checksums',async()=>{
-  assert.equal(createHash('sha256').update(await read('releases/hall.json')).digest('hex'),'2ee5f6ee863023f6a920838e9a4cea4d81f7bd093c6e739c0bdc5d8b824484d4');
+test('release files pinned to the reviewed checksums',async()=>{
+  assert.equal(createHash('sha256').update(await read('releases/hall.json')).digest('hex'),'1fbde0fcaeb39893393a8a45751ced94c77dfee2d957875176e14bd942904414');
   assert.equal(createHash('sha256').update(await read('releases/sdk.json')).digest('hex'),'c1d5464d4bc0616075e9664eae32c49458323a22c141a4cd7799dc92f9f00fac');
-  assert.equal(release.version,'0.1.7');
+  assert.equal(release.version,'0.1.8-preview.1');
   assert.equal(release.sdk.version,sdk.version);
   assert.deepEqual(release.research_runtimes.map(r=>r.version),['0.1.4','0.1.4']);
-  assert.equal(release.hall.bytes,72007097);
+  assert.equal(release.hall.bytes,84823960);
   assert.equal(release.hall.executable,'AIPlayer/AIPlayer.exe');
-  assert.equal(release.hall.sha256,'46a94fe877801ea37386eaea58e140bb6d8d4e01d3ce3ca0ce5346f9d49a8d3c');
-  assert.deepEqual(release.tasks.map(t=>t.id),release.hall.included_games);
+  assert.equal(release.hall.sha256,'58ba0fbf20fb0f60bac54bb548731d322b170336339e094a6eff77c8cdfc71ed');
+  assert.deepEqual(release.tasks.map(t=>t.id).sort(),[...release.hall.included_games,...release.hall.mods.map(m=>m.id)].sort());
   for(const [id,chat] of Object.entries({mahjong:true,football:true,draw_guess:false,contract_bridge:false})) {
     assert.equal(release.tasks.find(t=>t.id===id).chat,chat,id);
   }
@@ -174,7 +229,7 @@ test('release files pinned to the published checksums',async()=>{
     assert.match(row.hall_sha256,/^[0-9a-f]{64}$/);
     assert.ok(row.hall_bytes>0);
   }
-  for(const row of [release.hall,...release.tasks,...release.research_runtimes,...sdk.files]) {
+  for(const row of [release.hall,...release.hall.mods,...release.tasks,...release.research_runtimes,...sdk.files]) {
     assert.match(row.sha256,/^[0-9a-f]{64}$/);
     assert.ok(row.bytes>0);
   }

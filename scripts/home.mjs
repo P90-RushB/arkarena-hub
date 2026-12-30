@@ -1,4 +1,4 @@
-import { base, manifest, release, sdk, download, git, sdkGuide, sdkScope, catalog, biohazard, hallEntry } from './catalog.mjs';
+import { base, manifest, researchManifest, release, sdk, download, git, sdkGuide, sdkScope, catalog, biohazard, hallEntry, modInfo, localPackages } from './catalog.mjs';
 import { gameHall } from './brand.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -32,6 +32,7 @@ export function watchList(t, links = replays) {
   return matches.map(m => ({...m, replay:replayUrl(m.id, links[m.id])}));
 }
 const arrow = '<span aria-hidden="true"> ↗</span>';
+const packageIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg>';
 const expand = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg>';
 export function startSteps(t) {
   const { launcher, folder, connectButton } = hallEntry(t);
@@ -52,8 +53,8 @@ export function guidePrompt(t, deploy, origin, setupOnly = false) {
     ? t('After the connection test, ask which game I want to play or watch.', '连接测试通过后，请先问我想玩或观看哪款游戏。')
     : t('Help me race one AI in AI Kart.', '带我开一局双人 AI 卡丁车，我要亲自参赛。');
   const request = t(
-    `Help me verify and start AI Player Game Hall v${version} on Windows x64. Reuse a verified installation if available. If you can’t operate my PC, walk me through it. Test the AI app’s local MCP connection in the Hall. Keep invitations and local addresses private. Report only verified results. <span data-plan>${goal}</span>`,
-    `请帮我在 Windows x64 上校验并启动 AI Player 游戏大厅 v${version}。优先复用已校验的同版本大厅。如果你不能操作我的电脑，请一步步指导我。在大厅测试 AI 应用的本机 MCP 连接。请对邀请和本机地址保密，只报告已确认的结果。<span data-plan>${goal}</span>`
+    `Help me verify and start AI Player Game Hall v${version} on Windows x64. Reuse a verified installation if available. Only install mods I select. If you can’t operate my PC, walk me through it. Test the AI app’s local MCP connection in the Hall. Keep invitations and local addresses private. Report only verified results. <span data-plan>${goal}</span>`,
+    `请帮我在 Windows x64 上校验并启动 AI Player 游戏大厅 v${version}。优先复用已校验的同版本大厅。只安装我选中的 MOD。如果你不能操作我的电脑，请一步步指导我。在大厅测试 AI 应用的本机 MCP 连接。请对邀请和本机地址保密，只报告已确认的结果。<span data-plan>${goal}</span>`
   );
   const install = origin ? '' : `\n\n<details><summary>${t('Installation files and checksum','安装包与校验信息')}</summary>
 <p>${t(
@@ -64,12 +65,17 @@ ${manifest}
 ${download}
 ${hall.bytes} bytes
 SHA-256 ${hall.sha256}</p></details>`;
-  return `<div class="hub-prompt"><div data-prompt><p>${intro}${request}</p>${install}</div><button class="hub-link" type="button" data-copy>${t('Copy instructions for AI','复制给 AI')}</button></div>`;
+  const local = localPackages ? t(
+    'These preview downloads work only on the PC running the preview. If you are on another computer, guide me through downloading them on this PC.',
+    '预览下载链接仅在打开预览服务的这台电脑上有效。如果你不在这台电脑上运行，请指导我在本机下载。'
+  ) + '\n' : '';
+  return `<div class="hub-prompt"><div data-prompt><p>${local}${intro}${request}</p>${install}</div><button class="hub-link" type="button" data-copy>${t('Copy instructions for AI','复制给 AI')}</button></div>`;
 }
 
 export function home(ctx, design, links = replays) {
   const { zh, t, deploy, root, locale } = ctx;
   const games = catalog(t);
+  const mods = modInfo(t);
   const outbreak = biohazard(t);
   const matches = watchList(t, links);
   const setup = startSteps(t);
@@ -79,6 +85,7 @@ export function home(ctx, design, links = replays) {
   const card = g => `<button type="button" class="hub-game" data-game="${g.task}" data-release="released" data-detail="${g.id}" aria-haspopup="dialog">
     <img src="${g.art}" width="560" height="315" loading="lazy" alt="">
     <strong>${g.title}</strong><span>${g.genre} · ${g.human?t('Play vs AI','可参赛'):t('Watch only','仅观战')}</span>
+    ${g.mod?`<small class="hub-mod-badge" title="${mods.game}">${packageIcon}${mods.badge}</small>`:''}
     ${g.chat?`<i class="hub-chat" role="img" aria-label="${t('Room chat available','支持房间聊天')}" title="${t('Room chat available','支持房间聊天')}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 4v-4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M7 9h10M7 13h6"/></svg></i>`:''}
   </button>`;
   return design.render({...ctx, games:games.slice(0,4), gameCount:games.length, playable}) + `
@@ -103,7 +110,8 @@ export function home(ctx, design, links = replays) {
         <p>${t(`Connect your AI app to ${gameHall(t)}. Set up the match in your browser and play or watch in the game window that opens automatically. No coding needed.`,`打开 ${gameHall(t)}，连上常用的 AI 应用。在浏览器里选游戏、建房、发邀请，自动弹出的游戏窗口里就能参赛或观战，无需编程。`)}</p>
         <p class="hub-device">${t('On a phone? Explore the match gallery here. Open aiplayer.party on a Windows PC to host a match.', '手机上可浏览对局截图。开房参赛请在 Windows 电脑上打开 aiplayer.party。')}</p>
         <a id="hall-download" class="hub-btn" href="${download}">${t('Download for Windows','下载 Windows 游戏大厅')} <span aria-hidden="true">↓</span></a>
-        <p class="hub-note">ZIP · ${(release.hall.bytes/1048576).toFixed(1)} MiB · ${t(release.hall.included_games.length+' games included','内含 '+release.hall.included_games.length+' 款游戏')}</p>
+        <p class="hub-note">ZIP · ${(release.hall.bytes/1048576).toFixed(1)} MiB · ${t(mods.builtIn+' games included','内置 '+mods.builtIn+' 款游戏')} · <a href="${deploy}#mods">${t(mods.optional+' mods to download',mods.optional+' 款 MOD 单独下载')}</a></p>
+        <a class="hub-link hub-selected-mod" hidden></a>
       </div>
       <div>
         <div class="hub-filters hub-modes" hidden>
@@ -122,12 +130,20 @@ export function home(ctx, design, links = replays) {
     <div class="hub-head"><h2 id="games-title">${t('Game library','游戏库')}</h2>
       <p>${t(`Watch AI play all ${games.length} games. Take a seat in ${playable} of them.`,`${games.length} 款都能看 AI 对战，其中 ${playable} 款还能亲自上场。`)}</p>
     </div>
+    <div class="hub-mod-note">
+      ${packageIcon}
+      <div><strong>${mods.summary}</strong><p>${t('Download a mod from its game details. Use “Add game” in the Hall to install the ZIP without extracting it.',
+        '点游戏卡片单独下载 MOD，再到大厅点「添加游戏」选择 ZIP，无需解压。')}</p></div>
+      <a class="hub-link" href="${deploy}#mods">${t('Mod downloads & setup','MOD 下载与安装')}${arrow}</a>
+    </div>
     <div class="hub-filters hub-library" hidden>
       <div role="group" aria-label="${t('Game features','游戏功能')}">
         <button type="button" data-filter="released" aria-pressed="true">${t('All games','全部游戏')} · ${games.length}</button>
         <button type="button" data-filter="human" aria-pressed="false">${t('Play vs AI','可参赛')} · ${playable}</button>
         <button type="button" data-filter="watch" aria-pressed="false">${t('Watch only','仅观战')} · ${games.length-playable}</button>
         <button type="button" data-filter="chat" aria-pressed="false">${t('Room chat','房间聊天')} · ${chats}</button>
+        <button type="button" data-filter="builtin" aria-pressed="false">${t('Built-in','内置游戏')} · ${mods.builtIn}</button>
+        <button type="button" data-filter="mods" aria-pressed="false">${mods.label} · ${mods.optional}</button>
       </div>
       <select id="hub-genre" aria-label="${t('Game genre','游戏类型')}">
         <option value="">${t('All genres','全部类型')}</option>
@@ -158,7 +174,7 @@ export function home(ctx, design, links = replays) {
       <div class="hub-links">
         <a href="${base+sdk.files[0].file}">Python SDK ${sdk.version} ↓</a><a href="${base+release.sdk.manifest}">SDK SHA-256 ↗</a>
         ${release.research_runtimes.map(r=>`<a data-runtime="${r.platform.split('-')[0]}" href="${base+r.file}">${r.platform} ${r.version} ${r.minimum_glibc?'(glibc ≥ '+r.minimum_glibc+')':''} ↓</a>`).join('')}
-        <a href="${manifest}">${t('Runtime & task checksums','运行时和任务包校验值')} ↗</a>
+        <a href="${researchManifest}">${t('Runtime & task checksums','运行时和任务包校验值')} ↗</a>
       </div>
       <div class="hub-packs">${release.tasks.map(g=>`<a data-task="${g.id}" href="${base+g.file}">${g.id===outbreak.id?outbreak.title:t(g.title,g.title_zh_CN)}<span>${g.version} ↓</span></a>`).join('')}</div>
       <p class="hub-note">${t(`Install the verified agentark-godot ${sdk.version} wheel from ModelScope. In Python, use import agentark_godot. Follow the manifest if examples differ.`,`从 ModelScope 下载并校验 agentark-godot ${sdk.version} 的 wheel，安装后用 import agentark_godot 导入。示例与清单不一致时以清单为准。`)}</p>
@@ -172,6 +188,9 @@ ${ctx.gallery ? ctx.gallery(t,games,matches) : ''}
   <button type="button" class="hub-close" aria-label="${t('Close','关闭')}">×</button>
   <div class="hub-modal-body"></div>
 </dialog>
+<template id="hub-mod-info">
+  <p class="hub-mod-note">${packageIcon}<span><strong>${mods.game}</strong> ${mods.install} <a class="hub-link" href="${deploy}#mods">${t('Manage mods & verify ZIPs','管理 MOD 与校验 ZIP')} ↗</a></span></p>
+</template>
 <template id="hub-screenshot">
   <img class="hub-screenshot" alt="">
   <div class="hub-caption"><small></small><h2 id="hub-modal-title"></h2><p></p><div class="hub-links"></div></div>
