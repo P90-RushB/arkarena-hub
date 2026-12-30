@@ -6,7 +6,7 @@ A bilingual static site for aiplayer.party. Browse match screenshots, explore th
 
 The Windows x64 Game Hall includes 24 games, with human seats in 21. Download seven more games individually to watch AI matches. See the [player guide](https://aiplayer.party/deploy/) for setup. The Python SDK is for developers and researchers.
 
-[Downloadable games](https://aiplayer.party/deploy/#downloads) include Artillery Duel, Bridge Duel, Lane Siege, Submarine Duel, Block Duel, Infiltration Duel and Modular Duel. Click “Add game” in the Hall and choose one or more trusted ZIPs without extracting them. Find them under “All games” even after restarting the Hall. Removing a game from its details page keeps your settings and saves.
+[Downloadable games](https://aiplayer.party/deploy/#downloads) include Artillery Duel, Bridge Duel, Lane Siege, Submarine Duel, Block Duel, Infiltration Duel and Modular Duel. Click “Add game” in the Hall and choose one or more trusted ZIPs without extracting them. Find them under “Added games” even after restarting the Hall. Choosing “Remove game” in the game details keeps your settings and saves.
 
 Extract the entire `AIPlayer-Windows-x64.zip` archive and run `AIPlayer/AIPlayer.exe`. Use the browser to pick a game, configure a room, invite players and check results. A separate game window opens automatically for both human and AI-only rooms. Play, watch and use supported in-game chat in that window. After an AI-only match you can inspect the final position until you close the room in the Hall.
 
@@ -36,12 +36,12 @@ npm run preview
 
 Open the [English homepage](http://127.0.0.1:4321/) or [Chinese homepage](http://127.0.0.1:4321/zh/). The server listens on loopback only. Override the default port with `PORT`.
 
-To check the actual downloads, set `AI_PLAYER_PACKAGE_DIR` before `npm run preview` to an external review directory containing `AIPlayer-Windows-x64-Preview.zip` and `MODs/<game ID>.zip`. The server checks each size and SHA-256 before serving just the listed files on loopback. This writes `.qa/packages/`. Links work only on that PC. `npm run build` always uses the production paths. Verify the corresponding remote artifacts before publishing.
+To check the actual downloads, set `AI_PLAYER_PACKAGE_DIR` before `npm run preview` to an external review directory containing `AIPlayer-Windows-x64.zip` and `games/<game ID>.zip`. The server checks each size and SHA-256 before serving just the listed files on loopback. This writes `.qa/packages/`. Links work only on that PC. `npm run build` always uses the production paths. Verify the corresponding remote artifacts before publishing.
 
 With the preview running, use `npm run test:browser` in a second terminal for optional interaction checks. This requires a local Chrome installation and the `playwright` Node module.
 
 - The preview build goes to `.qa/review/`. GitHub Pages publishes only `dist/`. Both can be built with this checkout alone. Optional local design studies stay out of Git and the public build.
-- `scripts/catalog.mjs` reads `src/releases/hall.json` and `sdk.json`. The Hall manifest separates `hall.included_games`, `hall.mods`, and the evaluation archives in `tasks`. Keep the release bytes intact, recheck checksums, match the actual Hall inventory and audit human support when changing versions. The Hall, research runtimes and SDK are versioned separately.
+- `scripts/catalog.mjs` reads `src/releases/hall.json` and `sdk.json`. The Hall manifest separates `hall.included_games`, `hall.downloadable_games`, and the evaluation archives in `tasks`. Keep the release bytes intact, recheck checksums, match the actual Hall inventory and audit human support when changing versions. The Hall, research runtimes and SDK are versioned separately.
 - Check the Hall’s human seats and room chat against the release manifest. Mahjong and Football support public room chat. Draw & Guess uses its own guesses and comments, and Contract Bridge keeps room chat off. The catalog’s Counter-Whale: Biohazard Surge uses the `biohazard_dust1_team` pack with two AI seats.
 - `scripts/home.mjs` and `designs/*.mjs` render the localized homepages. `scripts/deploy.mjs` generates the guides at `/deploy/` and `/zh/deploy/`, their `SKILL.md` files, and `/llms.txt`.
 - Normal previews include the Hall download, manifest URL and SHA-256 in the copied instructions. Previews using local files flag their loopback-only links. The Pages build links to the localized public skill. Attach the downloaded `SKILL.md` if the agent cannot read links.

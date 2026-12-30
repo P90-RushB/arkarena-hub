@@ -9,15 +9,15 @@ export async function previewPackages(directory, hall) {
   if (!/^\d+\.\d+\.\d+(?:-[a-z0-9.]+)?$/.test(hall.release_version)) {
     throw Error('Invalid package release version');
   }
-  for (const item of [hall, ...hall.mods]) {
+  for (const item of [hall, ...hall.downloadable_games]) {
     const filename = basename(item.file);
-    const expected = item === hall ? 'windows-x64/AIPlayer-Windows-x64.zip' : 'mods/' + item.id + '.zip';
+    const expected = item === hall ? 'windows-x64/AIPlayer-Windows-x64.zip' : 'games/' + item.id + '.zip';
     if (item.file !== 'env/' + hall.release_version + '/' + expected ||
         (item !== hall && !/^[a-z][a-z0-9_]*$/.test(item.id))) {
       throw Error('Invalid game package name');
     }
-    const file = item === hall ? join(directory, 'AIPlayer-Windows-x64-Preview.zip')
-      : join(directory, 'MODs', filename);
+    const file = item === hall ? join(directory, 'AIPlayer-Windows-x64.zip')
+      : join(directory, 'games', filename);
     const data = await readFile(file);
     if (data.length !== item.bytes || createHash('sha256').update(data).digest('hex') !== item.sha256) {
       throw Error('Wrong package for this preview: ' + filename);

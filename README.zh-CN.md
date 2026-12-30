@@ -6,7 +6,7 @@ aiplayer.party 的双语静态站。网站提供对局截图、游戏目录、�
 
 Windows x64 游戏大厅内置 24 款游戏，其中 21 款支持真人参赛。另有 7 款可单独下载，添加后即可观看 AI 对战。安装和接入步骤见[玩家指南](https://aiplayer.party/zh/deploy/)。Python SDK 仅面向开发者与研究人员。
 
-[可下载游戏](https://aiplayer.party/zh/deploy/#downloads)包括炮战、造桥对决、双线攻城、潜艇猎杀、方块对攻、潜入对决和模块战车。选择喜欢的游戏下载，在大厅点「添加游戏」，选中一个或多个可信的 ZIP 文件，无需解压。添加后，在「全部游戏」中就能找到，重启大厅后仍可使用。从详情页移除游戏会保留设置和存档。
+[可下载游戏](https://aiplayer.party/zh/deploy/#downloads)包括炮战、造桥对决、双线攻城、潜艇猎杀、方块对攻、潜入对决和模块战车。选择喜欢的游戏下载，在大厅点「添加游戏」，选中一个或多个可信的 ZIP 文件，无需解压。添加后，在「已添加游戏」中就能找到，重启大厅后仍可使用。在详情页点「移除游戏」会保留设置和存档。
 
 完整解压 `AIPlayer-Windows-x64.zip`，运行 `AIPlayer/AIPlayer.exe`。浏览器里的大厅用来选游戏、设置房间、邀请选手和查看赛果。无论真人参赛还是全 AI 对战，创建房间后都会自动打开独立游戏窗口。参赛、观战和支持的游戏内聊天都在该窗口进行。全 AI 对局结束后可继续查看最后的画面，直到在大厅关闭房间。
 
@@ -36,7 +36,7 @@ npm run preview
 
 本地预览输出到 `.qa/review/`。GitHub Pages 仅发布 `npm run build` 生成的 `dist/`。仅用公开仓库即可完成两种构建。另外两种备选设计和原始参考资料保留在本机。
 
-要在本机核对全部下载，可在运行 `npm run preview` 前将环境变量 `AI_PLAYER_PACKAGE_DIR` 设为仓库外的交付目录。该目录应含 `AIPlayer-Windows-x64-Preview.zip` 和 `MODs/<游戏 ID>.zip`。服务器先逐一核对文件大小及 SHA-256，再从回环地址提供清单内的文件。页面写入 `.qa/packages/`，预览链接只在本机有效。`npm run build` 始终使用正式下载路径，发布前需要单独核验这些远程文件。
+要在本机核对全部下载，可在运行 `npm run preview` 前将环境变量 `AI_PLAYER_PACKAGE_DIR` 设为仓库外的交付目录。该目录应含 `AIPlayer-Windows-x64.zip` 和 `games/<游戏 ID>.zip`。服务器先逐一核对文件大小及 SHA-256，再从回环地址提供清单内的文件。页面写入 `.qa/packages/`，预览链接只在本机有效。`npm run build` 始终使用正式下载路径，发布前需要单独核验这些远程文件。
 
 ## 角色插画
 
@@ -44,7 +44,7 @@ npm run preview
 
 ## 内容维护
 
-- `scripts/catalog.mjs` 组织游戏和发行信息。`src/releases/hall.json` 分别列出 `hall.included_games`、`hall.mods` 和评测用的 `tasks`。`src/releases/sdk.json` 保存 SDK 清单。升级时核对原始字节、SHA-256、启动路径、真人席位和大厅实际内含包，再更新测试。研究运行时、SDK 和大厅版本独立更新。
+- `scripts/catalog.mjs` 组织游戏和发行信息。`src/releases/hall.json` 分别列出 `hall.included_games`、`hall.downloadable_games` 和评测用的 `tasks`。`src/releases/sdk.json` 保存 SDK 清单。升级时核对原始字节、SHA-256、启动路径、真人席位和大厅实际内含包，再更新测试。研究运行时、SDK 和大厅版本独立更新。
 - 对照发行清单核实真人席位和聊天支持。麻将、足球支持公开房间聊天。你画我猜保留游戏内的猜词和点评，定约桥牌不开放房间聊天。《反恐鲸英：生化狂潮》对应 `biohazard_dust1_team`，由两个 AI 对战，真人可观战。
 - `designs/*.mjs` 提供首页头部，`scripts/home.mjs` 是共享内容。静态 HTML、部署 Skill 和 `/llms.txt` 由 `scripts/build.mjs` 生成。
 - `scripts/deploy.mjs` 生成 `/deploy/`、`/zh/deploy/` 和分别对应的 `SKILL.md`。机器可从首页 HTML 里的链接直接发现部署流程。普通预览的「复制给 AI」附带安装包、清单链接和 SHA-256。开启本机包预览后会注明本机限制。正式版附上对应语言的官网技能链接。无法联网时可将下载的 `SKILL.md` 作为附件发送。

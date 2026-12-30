@@ -1,12 +1,12 @@
 {
   "schema": "aiplayer.hall-release/1",
-  "version": "0.1.8-preview.1",
+  "version": "0.1.8",
   "engine": "Godot 4.6.3",
   "hall": {
-    "release_version": "0.1.8-preview.1",
-    "file": "env/0.1.8-preview.1/windows-x64/AIPlayer-Windows-x64.zip",
-    "bytes": 84823960,
-    "sha256": "58ba0fbf20fb0f60bac54bb548731d322b170336339e094a6eff77c8cdfc71ed",
+    "release_version": "0.1.8",
+    "file": "env/0.1.8/windows-x64/AIPlayer-Windows-x64.zip",
+    "bytes": 84824456,
+    "sha256": "d7ea06a67a426863fffdab18852d6b46cd479955f40dbc514d2b4648399d82d1",
     "platform": "windows-x64",
     "executable": "AIPlayer/AIPlayer.exe",
     "included_games": [
@@ -35,55 +35,55 @@
       "backgammon",
       "contract_bridge"
     ],
-    "mods": [
+    "downloadable_games": [
       {
         "id": "artillery_duel",
-        "file": "env/0.1.8-preview.1/mods/artillery_duel.zip",
+        "file": "env/0.1.8/games/artillery_duel.zip",
         "version": "0.2.0",
         "bytes": 515197,
-        "sha256": "53067721c426975ec86ceb5b37b1155d7e501ec4c3244d7dbead1bd61252378e"
+        "sha256": "7a0226140c2041c0f6db9f0d4d3dde73e1b27d63aeafb046a412cabd058f64b4"
       },
       {
         "id": "bridge_duel",
-        "file": "env/0.1.8-preview.1/mods/bridge_duel.zip",
+        "file": "env/0.1.8/games/bridge_duel.zip",
         "version": "0.1.0",
         "bytes": 972072,
-        "sha256": "31e6bc15833e206aa70e6cc30d86c10c509a43ea6eba1fc1cdb786a8da74e71f"
+        "sha256": "4257b3b93c177b7f859b390662fba131be5692d26883adf2001befa0a08b2d0f"
       },
       {
         "id": "lane_siege",
-        "file": "env/0.1.8-preview.1/mods/lane_siege.zip",
+        "file": "env/0.1.8/games/lane_siege.zip",
         "version": "0.2.0",
         "bytes": 995505,
-        "sha256": "9cfef137d2ba46bd78f95ad75dd01af9cf7b4e1714be20186cf98b9d6eb0216a"
+        "sha256": "9def3d6786b31179dbd86c8bdc07fd2eb79a38cc3409820b1c3a28be27dbac90"
       },
       {
         "id": "submarine_duel",
-        "file": "env/0.1.8-preview.1/mods/submarine_duel.zip",
+        "file": "env/0.1.8/games/submarine_duel.zip",
         "version": "0.1.0",
         "bytes": 783104,
-        "sha256": "6f35e7a1a48e47465a944e61e63f8b664cc9be50fcce1e6a454aa43d5bf9bce8"
+        "sha256": "fee56e648757cd7fc0347820e1de6dba9aa07f1f082e3d967e615be78e48e6f4"
       },
       {
         "id": "block_duel",
-        "file": "env/0.1.8-preview.1/mods/block_duel.zip",
+        "file": "env/0.1.8/games/block_duel.zip",
         "version": "0.1.0",
         "bytes": 384893,
-        "sha256": "a4520671468e10750b828c8d7df414301b0f3f70afccb88e2bb578d30eba109f"
+        "sha256": "9dc743045a643b66913a2c3cb36ecb01ffc44e5955bd15eb16029ce77576504f"
       },
       {
         "id": "infiltration_duel",
-        "file": "env/0.1.8-preview.1/mods/infiltration_duel.zip",
+        "file": "env/0.1.8/games/infiltration_duel.zip",
         "version": "0.1.1",
         "bytes": 700587,
-        "sha256": "25ab70dcbef3464232b0246217ebcf8e68da5939f3307e494df2cd3f1d4402f8"
+        "sha256": "9aee95d0a39d7b4f333f3693a04d0a7d8a7a4edf666943c21cf8cacd0f0bf04d"
       },
       {
         "id": "modular_duel",
-        "file": "env/0.1.8-preview.1/mods/modular_duel.zip",
+        "file": "env/0.1.8/games/modular_duel.zip",
         "version": "0.1.0",
         "bytes": 654604,
-        "sha256": "01b2a92841eccefafbee316e5c15b6d25a3a5c5639014c4f29230ba1af3f7a84"
+        "sha256": "764632a6ca2484da66b4e1fba2165d2b1b2e74baaa3dd0b9dfdbacc59c8d4978"
       }
     ],
     "runtime_protection": "godot-aes256-pck",
@@ -529,6 +529,6 @@
     "version": "0.15.0.dev2",
     "manifest": "sdk/0.15.0.dev2/manifest.json"
   },
-  "notes_en": "The Hall includes 24 games and supports seven separate MOD downloads. Use Add game to open the selected ZIP listed in hall.mods without extracting it. The archives in tasks are for SDK evaluations.",
-  "notes_zh_CN": "大厅内置 24 款游戏，另有 7 款 MOD 可单独下载。用大厅的「添加游戏」打开 hall.mods 中选定的 ZIP，无需解压。仅在研究评测时使用 tasks 中的 SDK 任务包。"
+  "notes_en": "The Hall includes 24 games, with seven more to download. Click Add game in the Hall and select the downloaded ZIP without extracting it. Look under Added games to find it. For SDK evaluations, use files from tasks.",
+  "notes_zh_CN": "大厅内置 24 款游戏，另有 7 款可单独下载。在大厅点「添加游戏」，选中刚下载的 ZIP 文件，无需解压。添加后可在「已添加游戏」中找到。研究评测请使用 tasks 中的 SDK 任务包。"
 }

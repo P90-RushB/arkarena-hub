@@ -14,14 +14,14 @@ export const manifest = origin + '/releases/hall.json';
 export const researchManifest = manifest;
 export const download = files + release.hall.file;
 export function modDownload(id) {
-  const mod = release.hall.mods.find(item => item.id === id);
+  const mod = release.hall.downloadable_games.find(item => item.id === id);
   if (!mod) throw Error('No optional game package for ' + id);
   return files + mod.file;
 }
 
 export function modInfo(t) {
   const builtIn = release.hall.included_games.length;
-  const games = release.hall.mods.map(mod => {
+  const games = release.hall.downloadable_games.map(mod => {
     const task = release.tasks.find(item => item.id === mod.id);
     if (!task || release.hall.included_games.includes(mod.id)) throw Error('Invalid Hall mod: '+mod.id);
     return {
@@ -40,8 +40,8 @@ export function modInfo(t) {
       '在大厅点「添加游戏」，选中刚下载的 ZIP 文件，无需解压。'),
     batch: t('You can select several ZIPs at once. Only add games from sources you trust.',
       '一次可以选多个文件。请只添加来源可信的游戏。'),
-    manage: t('Find your new games under “All games”. They stay there after you restart the Hall. To remove a game, close its room and open the game details. Your downloads, settings and saves are kept.',
-      '添加后，在「全部游戏」里就能找到，重启大厅后依然可用。要移除游戏，先关闭对应房间，再到游戏详情页操作。下载的文件、设置和存档都会保留。')
+    manage: t('Once you add a game, the “Added games” filter appears. Your games stay available after you restart the Hall. To remove one, close its room and choose “Remove game” in its details. Your downloads, settings and saves are kept.',
+      '添加第一款游戏后，大厅会显示「已添加游戏」，重启后仍可使用。先关闭对应房间，再到游戏详情页点「移除游戏」。下载的文件、设置和存档都会保留。')
   };
 }
 
@@ -215,7 +215,7 @@ export function catalog(t) {
       '布阵护旗，试探暗棋。一次交换可能暴露对手的主力位置。')
   ].filter(Boolean);
   if (new Set(games.map(g=>g.task)).size !== included.size + mods.size ||
-      games.length !== release.hall.included_games.length + release.hall.mods.length)
+      games.length !== release.hall.included_games.length + release.hall.downloadable_games.length)
     throw Error('Check catalog against Hall manifest');
   return games;
 }

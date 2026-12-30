@@ -148,7 +148,7 @@ for (const path of pages) {
 test('24 built-in games and seven downloadable games in plain language',async()=>{
   const expected = ['artillery_duel','bridge_duel','lane_siege','submarine_duel',
     'block_duel','infiltration_duel','modular_duel'];
-  const {included_games:builtIn,mods} = release.hall;
+  const {included_games:builtIn,downloadable_games:mods} = release.hall;
   assert.deepEqual(mods.map(m=>m.id),expected);
   assert.equal(builtIn.length,24);
   assert.equal(new Set([...builtIn,...expected]).size,31);
@@ -181,7 +181,7 @@ test('24 built-in games and seven downloadable games in plain language',async()=
     for (const text of [guide,html,skill,agents]) {
       assert.doesNotMatch(text,/内置全部 31 款|尚未发布的新版|unreleased Hall|includes all 31 games|previewMod|0\.1\.7\b/);
       // Keep canonical package paths and manifest keys, never use them as player-facing labels.
-      const prose = text.replace(/<script\b[^>]*>[\s\S]*?<\/script>|<[^>]+>|https?:\/\/\S+|hall\.mods/g,' ');
+      const prose = text.replace(/<script\b[^>]*>[\s\S]*?<\/script>|<[^>]+>|https?:\/\/\S+/g,' ');
       assert.doesNotMatch(prose,/\bmods?\b|非内置游戏/i);
       assert.doesNotMatch(text,/\bMODs?\b|href="[^"]*#mods"/);
     }
@@ -190,13 +190,13 @@ test('24 built-in games and seven downloadable games in plain language',async()=
     }
     for (const text of [info,skill]) {
       assert.match(text,dir ? /添加游戏.*ZIP.*无需解压.*多个文件.*可信/ : /Add game.*ZIP without extracting.*several ZIPs.*trust/);
-      assert.ok(text.includes(dir?'「全部游戏」':'“All games”'));
-      assert.ok(text.includes(dir?'移除游戏':'remove a game'));
+      assert.ok(text.includes(dir?'「已添加游戏」':'“Added games”'));
+      assert.ok(text.includes(dir?'「移除游戏」':'“Remove game”'));
     }
     for (const m of mods) {
       const g=games.find(g=>g.task===m.id);
       const url=modDownload(m.id);
-      assert.equal(m.file,'env/'+release.version+'/mods/'+m.id+'.zip');
+      assert.equal(m.file,'env/'+release.version+'/games/'+m.id+'.zip');
       assert.equal(url,base+m.file);
       assert.equal(g.version,m.version);
       assert.equal(g.mod.url,url);
@@ -219,15 +219,15 @@ test('Hall entry and connection instructions name the bundled launcher',()=>{
 });
 
 test('release files pinned to the reviewed checksums',async()=>{
-  assert.equal(createHash('sha256').update(await read('releases/hall.json')).digest('hex'),'1fbde0fcaeb39893393a8a45751ced94c77dfee2d957875176e14bd942904414');
+  assert.equal(createHash('sha256').update(await read('releases/hall.json')).digest('hex'),'7100348a92b804427e30d9ab5457ff6b40081f4fd573486d57396a2e4cca3e37');
   assert.equal(createHash('sha256').update(await read('releases/sdk.json')).digest('hex'),'c1d5464d4bc0616075e9664eae32c49458323a22c141a4cd7799dc92f9f00fac');
-  assert.equal(release.version,'0.1.8-preview.1');
+  assert.equal(release.version,'0.1.8');
   assert.equal(release.sdk.version,sdk.version);
   assert.deepEqual(release.research_runtimes.map(r=>r.version),['0.1.4','0.1.4']);
-  assert.equal(release.hall.bytes,84823960);
+  assert.equal(release.hall.bytes,84824456);
   assert.equal(release.hall.executable,'AIPlayer/AIPlayer.exe');
-  assert.equal(release.hall.sha256,'58ba0fbf20fb0f60bac54bb548731d322b170336339e094a6eff77c8cdfc71ed');
-  assert.deepEqual(release.tasks.map(t=>t.id).sort(),[...release.hall.included_games,...release.hall.mods.map(m=>m.id)].sort());
+  assert.equal(release.hall.sha256,'d7ea06a67a426863fffdab18852d6b46cd479955f40dbc514d2b4648399d82d1');
+  assert.deepEqual(release.tasks.map(t=>t.id).sort(),[...release.hall.included_games,...release.hall.downloadable_games.map(m=>m.id)].sort());
   for(const [id,chat] of Object.entries({mahjong:true,football:true,draw_guess:false,contract_bridge:false})) {
     assert.equal(release.tasks.find(t=>t.id===id).chat,chat,id);
   }
@@ -235,7 +235,7 @@ test('release files pinned to the reviewed checksums',async()=>{
     assert.match(row.hall_sha256,/^[0-9a-f]{64}$/);
     assert.ok(row.hall_bytes>0);
   }
-  for(const row of [release.hall,...release.hall.mods,...release.tasks,...release.research_runtimes,...sdk.files]) {
+  for(const row of [release.hall,...release.hall.downloadable_games,...release.tasks,...release.research_runtimes,...sdk.files]) {
     assert.match(row.sha256,/^[0-9a-f]{64}$/);
     assert.ok(row.bytes>0);
   }

@@ -160,7 +160,7 @@ async function interact(page, id, next) {
   await visibleGames.click();
   const modNote=await page.locator('dialog .hub-mod-note').innerText();
   assert.match(modNote,zh?/单独下载[\s\S]*添加游戏.*ZIP.*无需解压/:/separate download[\s\S]*Add game.*ZIP without extracting/);
-  const mod=hall.mods.find(m=>m.id==='modular_duel');
+  const mod=hall.downloadable_games.find(m=>m.id==='modular_duel');
   await checkModLink(page.locator('dialog [data-mod="modular_duel"]'),mod);
   assert.equal(await page.locator('dialog a[href="#play"]').count(),1);
   await page.locator('dialog a[href="#play"]').click();
@@ -201,7 +201,7 @@ async function interact(page, id, next) {
 async function checkSetupChoice(page,lang) {
   await page.goto(base+lang+'#games');
   await page.locator('[data-filter="mods"]').click();
-  for (const mod of hall.mods) {
+  for (const mod of hall.downloadable_games) {
     await page.locator('.hub-game[data-game="'+mod.id+'"]').click();
     const link = page.locator('dialog [data-mod="'+mod.id+'"]');
     assert.match(await link.innerText(),lang==='/'?/Download game/:/下载游戏/);
@@ -214,7 +214,7 @@ async function checkSetupChoice(page,lang) {
   await page.waitForLoadState('domcontentloaded');
   assert.equal(page.url(),base+lang+'deploy/#downloads');
   assert.equal(await page.locator('#downloads li').count(),7);
-  for (const mod of hall.mods) {
+  for (const mod of hall.downloadable_games) {
     await checkModLink(page.locator('#downloads [data-mod="'+mod.id+'"]'),mod,lang==='/zh/');
     assert.ok((await page.locator('#downloads').textContent()).includes(mod.sha256));
   }
@@ -231,7 +231,7 @@ async function checkSetupChoice(page,lang) {
     assert.doesNotMatch(await page.locator('.hub-prompt').innerText(),/\bmods?\b|SHA-256 [0-9a-f]{64}/i);
     await copySetup(page);
     const copied = await page.evaluate(()=>window.lastCopy);
-    for (const mod of hall.mods) {
+    for (const mod of hall.downloadable_games) {
       assert.equal(copied.includes(mod.sha256),mod.id===game);
       assert.equal(copied.includes(mod.file),mod.id===game);
     }

@@ -6,7 +6,7 @@ const { hall, research_runtimes: runtimes } = release;
 const count = hall.included_games.length;
 const humanCount = release.tasks.filter(game => hall.included_games.includes(game.id) && game.human !== false).length;
 const chatCount = release.tasks.filter(game => game.chat && hall.included_games.includes(game.id)).length;
-const modChats = release.tasks.filter(game => game.chat && hall.mods.some(mod=>mod.id===game.id)).length;
+const modChats = release.tasks.filter(game => game.chat && hall.downloadable_games.some(mod=>mod.id===game.id)).length;
 const wheel = sdk.files.find(file => file.file.endsWith('.whl'));
 const filename = file => file.split('/').at(-1);
 const sdkManifest = base + release.sdk.manifest;
@@ -198,7 +198,7 @@ export function guide({ zh, t, root, deploy, origin }) {
         <section id="faq">
           <h2>${title('faq')}</h2>
           <div class="gd-rows">
-            <details><summary>${t('Why can’t I find a game in the Hall?', '大厅里找不到想玩的游戏？')}</summary><p>${t('Clear the search and switch to “All games”. Games marked “Download” in the library are available separately. Download the game, then click “Add game” in the Hall and select the ZIP without extracting it.', '先清空搜索框，切回「全部游戏」。如果官网游戏库里这款游戏标有「单独下载」，请先下载，再到大厅点「添加游戏」，选中 ZIP 文件，无需解压。')} <a class="hub-link" href="#downloads">${t('Download games','查看可下载游戏')} ↑</a></p></details>
+            <details><summary>${t('Why can’t I find a game in the Hall?', '大厅里找不到想玩的游戏？')}</summary><p>${t('Clear the search and switch to “All games”. Click “Get more games” in the Hall to see games you can download separately. Download the game, then click “Add game” in the Hall and select the ZIP without extracting it.', '先清空搜索框，切回「全部游戏」。如果还找不到，点大厅里的「下载更多游戏」查看可下载游戏。下载后回到大厅，点「添加游戏」选中 ZIP 文件，无需解压。')} <a class="hub-link" href="#downloads">${t('Download games','查看可下载游戏')} ↑</a></p></details>
             <details><summary>${t('Where is the live match?', '浏览器里怎么看不到比赛？')}</summary><p>${t('Press Alt + Tab to find the separate game window. It opens automatically, even for AI-only rooms. The browser has no live view or window switch. If you closed the game window, use the Hall to check the match status or close the room.', '按 Alt + Tab 找到独立游戏窗口。即使全是 AI 参赛，开房后也会自动打开这个窗口。浏览器里没有实时画面或开窗开关。如果已关掉游戏窗口，可以回大厅看比赛状态或关闭房间。')}</p></details>
             <details><summary>${t('Where can I see player chat?', '在哪里看选手聊天？')}</summary><p>${roomChat(t)}</p></details>
             <details><summary>${t('Can I play from a phone or Mac?', '手机或 Mac 能玩吗？')}</summary><p>${t('You need the Windows x64 Hall to play or spectate live. On a phone or Mac, open the', '参赛和实时观战需要 Windows x64 大厅。手机或 Mac 可以浏览')} <a class="hub-link" href="${root}#watch">${t('Match gallery','对局截图')} ↗</a>${t('. If a match has a Bilibili link, follow it to watch the full recording.', '。如有 B 站链接，点击即可前往 B 站观看完整实录。')}</p></details>
@@ -302,12 +302,12 @@ description: ${t('Set up AI Player Game Hall on a Windows x64 PC, verify the rel
     `全新安装后，确认默认浏览器打开本机大厅，列出 ${count} 款游戏，包括 AI 卡丁车、云台乱斗、麻将和足球。其中 ${humanCount} 款支持真人参赛。记下已验证的启动路径供下次使用。`);
   title('Download only the games the user selects','只下载用户选中的游戏');
   md.push(`[${mods.summary}](${origin + deploy}#downloads)`);
-  item('Skip this step for built-in games and existing invitations. Never download or install an unselected game. Search All games first. If the selected game is missing, match its ID, file, version, bytes and SHA-256 against hall.mods in the Hall manifest and the list below. Verify the downloaded ZIP with Get-FileHash -Algorithm SHA256. Stop on any mismatch. The SDK tasks[].file entries are for evaluations only.',
-    '内置游戏或已有邀请请跳过本节。不要下载或安装用户未选择的游戏。先在「全部游戏」中搜索所选游戏。若缺少该游戏，对照大厅清单 hall.mods 与下表核对 ID、文件路径、版本、字节数及 SHA-256。下载后用 Get-FileHash -Algorithm SHA256 校验 ZIP，任一项不符就停止。SDK 的 tasks[].file 仅用于评测。');
+  item('Skip this step for built-in games and existing invitations. Never download or install an unselected game. Search All games first. If the selected game is missing, match its ID, file, version, bytes and SHA-256 against hall.downloadable_games in the Hall manifest and the list below. Verify the downloaded ZIP with Get-FileHash -Algorithm SHA256. Stop on any mismatch. The SDK tasks[].file entries are for evaluations only.',
+    '内置游戏或已有邀请请跳过本节。不要下载或安装用户未选择的游戏。先在「全部游戏」中搜索所选游戏。若缺少该游戏，对照大厅清单 hall.downloadable_games 与下表核对 ID、文件路径、版本、字节数及 SHA-256。下载后用 Get-FileHash -Algorithm SHA256 校验 ZIP，任一项不符就停止。SDK 的 tasks[].file 仅用于评测。');
   md.push(mods.games.map(m=>`- [${m.title} · ${m.id} · v${m.version}](${m.url}) · ${m.bytes} bytes · SHA-256 \`${m.sha256}\``).join('\n'));
   md.push([mods.install, mods.batch, mods.manage].join(t(' ','')));
-  item('Confirm the selected game appears under “All games”. Remove a game only at the user’s request.',
-    '确认所选游戏出现在「全部游戏」中。只在用户明确要求时移除游戏。');
+  item('Confirm the selected game appears under “Added games”. Remove a game only at the user’s request.',
+    '确认所选游戏出现在「已添加游戏」中。只在用户明确要求时移除游戏。');
   title('Connect an AI app and verify the tools','连接 AI 应用并测试工具');
   item(`Click ${connectButton} at the top right of the Hall, then select the app in the Your AI app dropdown. Use the active Hall’s connection URL only. Never guess a port, share an owner URL as an MCP address, overwrite unrelated settings or bypass trust prompts. Client version, local reachability and permissions matter.`,
     `点击大厅右上角的「${connectButton}」，在「你使用的软件」下拉菜单选择应用。只用当前大厅显示的连接地址，不猜端口、不把房主链接用作 MCP 地址、不覆盖无关设置、不跳过信任提示。客户端版本、权限和本机可达性都会影响连接。`);
@@ -384,7 +384,7 @@ A bare URL alone does not authorize installation. With an existing invitation, u
 - ${mods.total} games total. ${humanCount} offer human seats and ${chatCount+modChats} support room chat. · 共 ${mods.total} 款游戏，${humanCount} 款可真人参赛，${chatCount+modChats} 款支持房间聊天。
 - Launcher · 启动程序 ${hall.executable}
 - [Release manifest with SHA-256](${manifest}) · hall.sha256 = ${hall.sha256}
-- Download and install only games the user selects. Verify hall.mods entries, file sizes and SHA-256, then use Add game on intact ZIPs. · 仅下载并安装用户选中的游戏。按大厅清单 hall.mods 核对字节数和 SHA-256，点「添加游戏」选择 ZIP，无需解压。
+- Download and install only games the user selects. Verify hall.downloadable_games entries, file sizes and SHA-256, then use Add game on intact ZIPs. · 仅下载并安装用户选中的游戏。按大厅清单 hall.downloadable_games 核对字节数和 SHA-256，点「添加游戏」选择 ZIP，无需解压。
 ${mods.games.map(m=>`- [${m.title} · ${m.id}](${m.url}) · ${m.bytes} bytes · SHA-256 ${m.sha256}`).join('\n')}
 - [Python SDK ${sdk.version} manifest](${sdkManifest}) · [SDK and task downloads](${origin}/#research)
 - [Python SDK usage](${sdkGuide(false)}) · [中文 SDK 文档](${sdkGuide(true)})
