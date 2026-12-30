@@ -1,5 +1,6 @@
 import { base, manifest, researchManifest, release, sdk, download, git, sdkGuide, sdkScope, catalog, biohazard, hallEntry, modInfo, localPackages } from './catalog.mjs';
 import { gameHall } from './brand.mjs';
+import { cardImage } from './card-image.mjs';
 import { readFileSync } from 'node:fs';
 
 const replays = JSON.parse(readFileSync(new URL('../src/replays.json', import.meta.url)));
@@ -83,7 +84,7 @@ export function home(ctx, design, links = replays) {
   const chats = games.filter(g => g.chat).length;
   const categories = new Map(games.map(g => [g.category,g.categoryName]));
   const card = g => `<button type="button" class="hub-game" data-game="${g.task}" data-release="released" data-detail="${g.id}" aria-haspopup="dialog">
-    <img src="${g.art}" width="560" height="315" loading="lazy" alt="">
+    ${cardImage(g.art,560,315)}
     <strong>${g.title}</strong><span>${g.genre} · ${g.human?t('Play vs AI','可参赛'):t('Watch only','仅观战')}</span>
     ${g.mod?`<small class="hub-mod-badge" title="${mods.game}">${downloadIcon}${mods.badge}</small>`:''}
     ${g.chat?`<i class="hub-chat" role="img" aria-label="${t('Room chat available','支持房间聊天')}" title="${t('Room chat available','支持房间聊天')}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 4v-4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M7 9h10M7 13h6"/></svg></i>`:''}
@@ -94,7 +95,7 @@ export function home(ctx, design, links = replays) {
     <div class="hub-films">${matches.map(({id,still,replay,title,story,players})=>`
       <article class="hub-film">
         <button type="button" data-watch="${id}" aria-haspopup="dialog">
-          <span class="hub-still"><img src="${still}" loading="lazy" width="640" height="360" alt=""><i>${expand}</i></span>
+          <span class="hub-still">${cardImage(still,640,360)}<i>${expand}</i></span>
           <span class="hub-text"><small>${title}</small><strong>${story}</strong><span>${players}</span></span>
         </button>
         ${replay?`<a class="hub-replay-link hub-link" href="${replay}" target="_blank" rel="noopener noreferrer">${t('Watch on Bilibili','去 B 站看实录')}${arrow}</a>`:''}

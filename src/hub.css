@@ -11,6 +11,7 @@ button,summary {cursor:pointer}
 button {background:none;padding:0;border:0}
 :focus-visible {outline:3px solid var(--accent);outline-offset:4px}
 [hidden] {display:none!important}
+.hub-art {display:contents}
 ::selection {background:var(--accent);color:var(--on-accent)}
 .hub-skip {position:fixed;left:16px;top:-100px;padding:10px;background:var(--accent);color:var(--on-accent);z-index:99}
 .hub-skip:focus {top:12px}

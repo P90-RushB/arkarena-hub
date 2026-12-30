@@ -253,7 +253,43 @@ async function checkSetupChoice(page,lang) {
   assert.doesNotMatch(await page.locator('[data-plan]').innerText(),/untrusted/);
 }
 
+async function checkLibraryArt(browser) {
+  for (const mode of ['interactive','disabled','blocked']) {
+    const page = await browser.newPage({javaScriptEnabled: mode!=='disabled', viewport:{width:390,height:844}, reducedMotion:'reduce'});
+    page.setDefaultTimeout(6500);
+    try {
+      if (mode==='blocked') await page.route('**/hub.js?*',route=>route.abort('failed'));
+      await page.goto(base+'/zh/#games', {waitUntil:'domcontentloaded'});
+      if (mode==='interactive') {
+        for (const key of ['mods','builtin','watch','mods']) {
+          await page.locator('[data-filter="'+key+'"]').click();
+        }
+        assert.equal(await page.locator('.hub-game:visible').count(),7);
+      }
+      // A decoded placeholder is not a loaded cover. Check each exact source,
+      // including cards that were off screen or hidden by another filter.
+      async function reveal(selector) {
+        for (const image of await page.locator(selector).all()) {
+          await image.evaluate(img => img.scrollIntoView({block:'center',behavior:'instant'}));
+          await page.waitForFunction(img => img.complete && img.naturalWidth>0 && img.currentSrc===img.src,
+            await image.elementHandle());
+        }
+      }
+      if (mode==='interactive') {
+        await reveal('.hub-game:visible img');
+        await page.locator('[data-filter="released"]').click();
+      }
+      assert.equal(await page.locator('.hub-game:visible').count(),31);
+      await reveal('.hub-game img, .hub-still img, .ar-tile img');
+      await reveal('.hub-game:first-child img');
+    } finally {
+      await page.close();
+    }
+  }
+}
+
 async function check(browser) {
+  await checkLibraryArt(browser);
   const page = await browser.newPage({reducedMotion:'reduce'});
   page.setDefaultTimeout(6500);
   // Check the copied instructions without overwriting the reviewer's clipboard.

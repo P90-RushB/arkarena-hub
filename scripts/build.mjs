@@ -65,7 +65,7 @@ function page(ctx,design,id,content,isGuide=false) {
 <link rel="stylesheet" href="/hub.css?v=${assetsVersion}">
 <link rel="stylesheet" href="${assets}style.css">
 ${isGuide ? `<link rel="stylesheet" href="/guide.css?v=${assetsVersion}">` : ''}
-<script src="/hub.js?v=${assetsVersion}" defer></script>
+<script src="/hub.js?v=${assetsVersion}" defer onerror="document.querySelectorAll('.hub-art source').forEach(s=>s.remove())"></script>
 ${!isGuide && existsSync(new URL('.'+assets+'script.js',src)) ? '<script src="'+assets+'script.js" defer></script>' : ''}
 </head>
 <body class="${id}${isGuide?' guide':''}">

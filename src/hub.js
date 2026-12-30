@@ -112,6 +112,29 @@ for (const button of document.querySelectorAll('[data-copy]')) {
 }
 
 if ($('#hub-data')) {
+  // Avoid spending a slow connection on hidden rows. Only start a download
+  // after scrolling or rapid filter changes have settled. Keep finished art.
+  const covers = document.querySelectorAll('.hub-art img');
+  if ('IntersectionObserver' in window && matchMedia('(scripting: enabled)').matches) {
+    const timers = new WeakMap();
+    const observer = new IntersectionObserver(entries => {
+      for (const {target: image, isIntersecting} of entries) {
+        const source = image.previousElementSibling;
+        clearTimeout(timers.get(image));
+        if (image.complete && image.currentSrc === image.src) {
+          observer.unobserve(image);
+        } else if (isIntersecting) {
+          timers.set(image, setTimeout(() => { source.media = 'not all'; }, 120));
+        } else {
+          source.media = '(scripting: enabled)';
+        }
+      }
+    }, {rootMargin:'90px 0px'});
+    for (const image of covers) observer.observe(image);
+  } else {
+    for (const image of covers) image.previousElementSibling.remove();
+  }
+
   const {games,matches} = JSON.parse($('#hub-data').textContent);
   const dialog = $('#hub-dialog');
   const body = $('.hub-modal-body');
