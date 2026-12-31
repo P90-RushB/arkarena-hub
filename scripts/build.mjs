@@ -12,9 +12,16 @@ const review = process.argv.includes('--review');
 const origin = review ? 'http://127.0.0.1:'+Number(process.env.PORT || 4321) : 'https://aiplayer.party';
 const site = new URL(review ? (process.env.AI_PLAYER_PACKAGE_DIR ? '../.qa/packages/' : '../.qa/review/') : '../dist/', import.meta.url);
 const src = new URL('../src/', import.meta.url);
+// Hash and emit identical text bytes on Windows and Linux. Release manifests
+// and binary artwork keep their original bytes.
+const webText = async file => (await readFile(new URL(file,src),'utf8')).replaceAll('\r\n','\n');
 // Site features can change independently of the downloadable Hall version.
 const assetsHash = createHash('sha256');
-for (const file of ['hub.css','hub.js','guide.css']) assetsHash.update(await readFile(new URL(file,src)));
+const shared = new Map();
+for (const file of ['hub.css','hub.js','guide.css']) {
+  shared.set(file, await webText(file));
+  assetsHash.update(shared.get(file));
+}
 const assetsVersion = assetsHash.digest('hex').slice(0,12);
 const cast = new URL('../designs/cast/', import.meta.url);
 // Optional local artwork and alternative layouts are not part of a public checkout.
@@ -29,7 +36,9 @@ async function put(file, content = new URL(file,src)) {
 }
 
 // Publish only known static assets. Local QA runs and design documents stay out.
-for (const file of ['CNAME','favicon.svg','hub.css','hub.js','guide.css','releases/hall.json','releases/sdk.json']) await put(file);
+for (const [file,content] of shared) await put(file,content);
+for (const file of ['CNAME','favicon.svg']) await put(file,await webText(file));
+for (const file of ['releases/hall.json','releases/sdk.json']) await put(file);
 const en = languages(false);
 for (const g of catalog(en.t)) await put(g.art.slice(1));
 await put('covers/biohazard-poster.webp');
@@ -81,7 +90,7 @@ for (const id of designs) {
   await put('designs/'+id+'/hero.webp',id==='arena' ? undefined : new URL(id+'.webp',cast));
   for (const file of ['style.css','script.js']) {
     const asset = 'designs/'+id+'/'+file;
-    if (file!=='script.js' || existsSync(new URL(asset,src))) await put(asset);
+    if (file!=='script.js' || existsSync(new URL(asset,src))) await put(asset,await webText(asset));
   }
   for (const zh of [false,true]) {
     const ctx = languages(zh);

@@ -17,6 +17,18 @@ const illustratedReview = existsSync(new URL('../designs/cast/gallery.mjs',impor
 const routes = illustratedReview ? ['','broadcast/','arcade/','deploy/'] : ['','deploy/'];
 const pages = langs.flatMap(dir => routes.map(path=>dir+path+'index.html'));
 
+test('shared cache keys use the exact published CSS and script bytes on any checkout', async () => {
+  const files = ['hub.css','hub.js','guide.css'];
+  const hash = createHash('sha256');
+  for (const file of files) hash.update(await read(file));
+  const id = hash.digest('hex').slice(0,12);
+  const guide = String(await read('zh/deploy/index.html'));
+  for (const file of files) assert.ok(guide.includes('/'+file+'?v='+id+'"'));
+  for (const file of [...files,'CNAME','favicon.svg','designs/arena/style.css','designs/arena/script.js']) {
+    assert.ok(!String(await read(file)).includes('\r'),file);
+  }
+});
+
 test('cost example accounts for both players, cached requests and the legal final move', () => {
   assert.equal(example.prompt + example.completion, 12672);
   assert.equal(costCny(example).toFixed(8), '0.01414556');
