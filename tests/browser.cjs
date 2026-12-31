@@ -43,7 +43,9 @@ async function screenshot(page, expected) {
   await image.evaluate(el=>el.decode());
   assert.equal(await image.getAttribute('src'), '/media/'+expected+'.jpg');
   assert.equal(await page.locator('video').count(),0);
-  const card=page.locator('.hub-film').filter({has:page.locator('img[src="/media/'+expected+'.jpg"]')});
+  const card=page.locator('.hub-film').filter({has:page.locator('img[data-full="/media/'+expected+'.jpg"]')});
+  assert.equal(await card.count(),1);
+  assert.ok(await image.evaluate(img => img.naturalWidth >= 1280));
   const url=await card.locator('.hub-replay-link').count() ? await card.locator('a').getAttribute('href') : null;
   const link=page.locator('dialog a[target="_blank"]');
   assert.equal(await link.count(),url?1:0);
@@ -290,6 +292,30 @@ async function checkLibraryArt(browser) {
   }
 }
 
+async function checkPreviewFallback(browser) {
+  const page = await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  const originals = [];
+  try {
+    await page.route('**/thumbs/covers-kart-*.webp', route=>route.abort('failed'));
+    await page.route('**/media/*.jpg', route=>{
+      originals.push(new URL(route.request().url()).pathname);
+      return route.abort('failed');
+    });
+    await page.goto(base+'/zh/');
+    const tile = page.locator('.ar-tile[data-detail="kart"] img');
+    await tile.scrollIntoViewIfNeeded();
+    await page.waitForFunction(i=>i.src.startsWith('data:image/webp') && i.naturalWidth===112,await tile.elementHandle());
+    const card = page.locator('.hub-film [data-watch="kart"]');
+    await card.scrollIntoViewIfNeeded();
+    await page.waitForFunction(i=>i.complete && i.naturalWidth===848, await card.locator('img').elementHandle());
+    assert.deepEqual(originals,[]);
+    await card.click();
+    await page.waitForFunction(()=>document.querySelector('dialog .hub-screenshot')?.naturalWidth===848);
+    assert.deepEqual(originals,['/media/kart.jpg']);
+  } finally {
+    await page.close();
+  }
+}
 async function checkSounds(page, path) {
   const requests = [];
   const record = request => {
@@ -338,6 +364,7 @@ async function checkSounds(page, path) {
 
 async function check(browser) {
   await checkLibraryArt(browser);
+  await checkPreviewFallback(browser);
   const page = await browser.newPage({reducedMotion:'reduce'});
   page.setDefaultTimeout(6500);
   // Check the copied instructions without overwriting the reviewer's clipboard.

@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import { home, watchList } from '../scripts/home.mjs';
+import { previews } from '../scripts/card-image.mjs';
 import { costCny, example } from '../scripts/match-cost.mjs';
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
@@ -288,6 +289,25 @@ test('release files pinned to the reviewed checksums',async()=>{
     assert.match(row.sha256,/^[0-9a-f]{64}$/);
     assert.ok(row.bytes>0);
   }
+});
+test('featured cards and gallery use compact previews with the original available on demand', async () => {
+  const dist = new URL('../dist/',import.meta.url);
+  const emitted = await readdir(new URL('thumbs/',dist));
+  assert.equal(previews.size,7);
+  assert.deepEqual(emitted.sort(),[...previews.values()].map(v=>v.card.slice('thumbs/'.length)).sort());
+  const html = await Promise.all(langs.map(dir=>readFile(new URL(dir+'index.html',dist),'utf8')));
+  let budget = 0;
+  for (const [src,{card,tiny}] of previews) {
+    const inline = (await readFile(new URL('../src/'+tiny,import.meta.url))).toString('base64');
+    const size = (await stat(new URL(card,dist))).size;
+    assert.ok(size > 0 && size < (await stat(new URL(src.slice(1),dist))).size);
+    budget += inline.length + size;
+    for (const page of html) {
+      assert.equal(page.split('data:image/webp;base64,'+inline).length, 2);
+      assert.ok(page.includes(`<img src="/${card}" data-full="${src}"`));
+    }
+  }
+  assert.ok(budget < 420000);
 });
 test('Pages includes the selected illustrations, poster and credits without other review designs',async()=>{
   const dist = new URL('../dist/',import.meta.url);

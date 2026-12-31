@@ -172,7 +172,8 @@ button {background:none;padding:0;border:0}
 .hub-modal::backdrop {background:#030712c9;backdrop-filter:blur(7px)}
 .hub-close {font:26px/1 Arial,sans-serif;position:absolute;top:12px;right:12px;z-index:1;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#080c19d9;color:#fff;border:1px solid #ffffff78}
 .hub-close:focus-visible {outline-color:white;outline-offset:2px}
-.hub-modal .hub-screenshot {display:block;object-fit:contain;width:100%;max-height:59dvh;background:#06070b}
+.hub-modal .hub-screenshot {display:block;object-fit:contain;aspect-ratio:auto 16/9;width:100%;max-height:59dvh;background:#06070b center/contain no-repeat}
+.hub-modal .hub-cover {background:center/cover no-repeat}
 .hub-caption {padding:clamp(18px,2.5vw,32px)}
 .hub-caption small {display:block;margin:0 0 10px}
 .hub-caption h2 {font-size:clamp(21px,2vw,29px)}

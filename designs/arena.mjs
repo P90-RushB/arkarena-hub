@@ -28,7 +28,7 @@ export function render({ zh, games, gameCount, playable, t, locale, deploy, home
   const feature = game => {
     const aiOnly = !game.human;
     return `<button class="ar-tile" type="button" data-detail="${game.id}" aria-haspopup="dialog">
-      ${cardImage(game.art,680,400)}
+      ${cardImage(game.art,680,400,true)}
       <strong class="ar-title">${game.title}</strong>
       <span class="ar-genre">${game.genre}</span>
       <span class="ar-mode">${icon(aiOnly ? 'eye' : 'gamepad')}${aiOnly ? t('Watch only', '仅观战') : t('Play vs AI', '可参赛')}</span>

@@ -97,7 +97,7 @@ export function home(ctx, design, links = replays) {
     <div class="hub-films">${matches.map(({id,still,replay,title,story,players})=>`
       <article class="hub-film">
         <button type="button" data-watch="${id}" aria-haspopup="dialog">
-          <span class="hub-still">${cardImage(still,640,360)}<i>${expand}</i></span>
+          <span class="hub-still">${cardImage(still,640,360,true)}<i>${expand}</i></span>
           <span class="hub-text"><small>${title}</small><strong>${story}</strong><span>${players}</span></span>
         </button>
         ${replay?`<a class="hub-replay-link hub-link" href="${replay}" target="_blank" rel="noopener noreferrer">${t('Watch on Bilibili','去 B 站看实录')}${arrow}</a>`:''}

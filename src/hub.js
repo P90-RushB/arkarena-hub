@@ -201,6 +201,13 @@ if ($('#hub-data')) {
   // Avoid spending a slow connection on hidden rows. Only start a download
   // after scrolling or rapid filter changes have settled. Keep finished art.
   const covers = document.querySelectorAll('.hub-art img');
+  for (const image of covers) {
+    if (!image.dataset.full) continue;
+    const inline = image.previousElementSibling.srcset;
+    image.addEventListener('error', () => {
+      image.src = inline.startsWith('data:image/webp') ? inline : image.dataset.full;
+    }, {once:true});
+  }
   if ('IntersectionObserver' in window && matchMedia('(scripting: enabled)').matches) {
     const timers = new WeakMap();
     const observer = new IntersectionObserver(entries => {
@@ -352,13 +359,29 @@ if ($('#hub-data')) {
     el.textContent = label;
     parent.append(el);
   }
+  // Keep the visible preview in place while the larger file is in flight.
+  function fullImage(image, src) {
+    const card = $('img[data-full="'+src+'"]');
+    if (card) {
+      const ready = card.complete && card.naturalWidth && !card.currentSrc.startsWith('data:image/svg');
+      const inline = card.previousElementSibling?.srcset || '';
+      const url = ready ? card.currentSrc : inline.startsWith('data:image/webp') ? inline : card.src;
+      if (ready && image.classList.contains('hub-screenshot')) {
+        image.style.aspectRatio = 'auto '+card.naturalWidth+'/'+card.naturalHeight;
+      }
+      image.style.backgroundImage = 'url("'+url+'")';
+      image.addEventListener('load', () => image.style.removeProperty('background-image'), {once:true});
+      image.addEventListener('error', () => { image.src = url; }, {once:true});
+    }
+    image.src = src;
+  }
   function watch(id) {
     const match = matches.find(m => m.id === id);
     if (!match) return;
     const {still,title,story,players,description,replay} = match;
     const content = $('#hub-screenshot').content.cloneNode(true);
     const image = content.querySelector('img');
-    image.src = still;
+    fullImage(image, still);
     image.alt = title+' · '+story;
     content.querySelector('small').textContent = t('Match screenshot','对局截图')+' '+(matches.indexOf(match)+1)+' / '+matches.length;
     content.querySelector('h2').textContent = image.alt;
@@ -382,7 +405,7 @@ if ($('#hub-data')) {
     if (!game) return;
     const panel = document.createElement('div');
     panel.innerHTML = '<img class="hub-cover" alt=""><div class="hub-caption"><small></small><h2 id="hub-modal-title"></h2><p></p><p class="hub-room"></p><div class="hub-links"></div></div>';
-    panel.querySelector('img').src = game.art;
+    fullImage(panel.querySelector('img'), game.art);
     panel.querySelector('small').textContent = [game.genre,t(game.seats+' seats',game.seats+' 席'),
       game.human ? t('Human seat available','真人可参赛') : t('AI vs AI · Watch only','AI 对战 · 真人仅观战'),
       'v'+game.version].join(' · ');
