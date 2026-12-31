@@ -268,14 +268,14 @@ test('Hall entry and connection instructions name the bundled launcher',()=>{
 });
 
 test('release files pinned to the reviewed checksums',async()=>{
-  assert.equal(createHash('sha256').update(await read('releases/hall.json')).digest('hex'),'7100348a92b804427e30d9ab5457ff6b40081f4fd573486d57396a2e4cca3e37');
+  assert.equal(createHash('sha256').update(await read('releases/hall.json')).digest('hex'),'f1e5a4eeb37e81cb5e763a0b39b852e799fd2f81b4730d6e0c9a9d21d4e5c8f7');
   assert.equal(createHash('sha256').update(await read('releases/sdk.json')).digest('hex'),'c1d5464d4bc0616075e9664eae32c49458323a22c141a4cd7799dc92f9f00fac');
-  assert.equal(release.version,'0.1.8');
+  assert.equal(release.version,'0.1.9');
   assert.equal(release.sdk.version,sdk.version);
   assert.deepEqual(release.research_runtimes.map(r=>r.version),['0.1.4','0.1.4']);
-  assert.equal(release.hall.bytes,84824456);
+  assert.equal(release.hall.bytes,86303708);
   assert.equal(release.hall.executable,'AIPlayer/AIPlayer.exe');
-  assert.equal(release.hall.sha256,'d7ea06a67a426863fffdab18852d6b46cd479955f40dbc514d2b4648399d82d1');
+  assert.equal(release.hall.sha256,'cab7bbaddea0042b4f4bf5be00ea3cfff40ecab55e4dadbaaf88084f47461966');
   assert.deepEqual(release.tasks.map(t=>t.id).sort(),[...release.hall.included_games,...release.hall.downloadable_games.map(m=>m.id)].sort());
   for(const [id,chat] of Object.entries({mahjong:true,football:true,draw_guess:false,contract_bridge:false})) {
     assert.equal(release.tasks.find(t=>t.id===id).chat,chat,id);
@@ -354,9 +354,39 @@ test('domain leads to setup, private seat flow, checksums and SDK',async()=>{
     assert.ok(skill.indexOf('Expand-Archive')<skill.indexOf('Start-Process'));
   }
 });
+const reviewedSounds = {
+  'media/boost.wav': '8c3605fd1ac6a15e72c67346fbd453b0cba90b56aed9c5127eee5faad5197e81',
+  'media/chips.wav': '1c07dc9c784b94fc137f4db8477c6837f319bf453f7723059544989539274493',
+  'media/goal.wav': '2735a6bb327af1267dd41990d4d6b115b304d2c1dd9f3d1b2588d5f1a8a8ba35',
+  'media/shot.wav': 'a4fa792910386211a336e730c5c25f9381d8b19af76cad0e902f2dc9046eb681',
+};
+test('the four on-demand sound previews match the Hall and only ship on explicit controls',async()=>{
+  for (const tree of [root,new URL('../dist/',import.meta.url)]) {
+    const wavs = (await readdir(tree,{recursive:true})).map(f=>f.replaceAll('\\','/')).filter(f=>f.endsWith('.wav'));
+    assert.deepEqual(wavs.sort(),Object.keys(reviewedSounds));
+    for(const file of wavs) {
+      const data=await readFile(new URL(file,tree));
+      assert.equal(createHash('sha256').update(data).digest('hex'),reviewedSounds[file]);
+      assert.equal(data.toString('ascii',0,4),'RIFF');
+    }
+    for (const lang of langs) {
+      const page=await readFile(new URL(lang+'index.html',tree),'utf8');
+      assert.deepEqual(Array.from(page.matchAll(/data-sound="\/([^"]+)"/g),m=>m[1]).sort(),wavs);
+      assert.doesNotMatch(page,/<audio\b|autoplay|<video\b|<iframe\b/i);
+      assert.ok(page.includes('v'+release.version));
+      for (const name of ['deploy/index.html','deploy/SKILL.md']) {
+        const guide=await readFile(new URL(lang+name,tree),'utf8');
+        assert.ok(guide.includes(lang?'调节音量':'adjust the volume'));
+        assert.ok(guide.includes(lang?'匹配头像':'to a portrait'));
+      }
+    }
+  }
+});
+
 test('no package binaries, private resources or local paths in output',async()=>{
   const files=await readdir(root,{recursive:true,withFileTypes:true});
   for(const item of files.filter(i=>i.isFile())){
+    if (Object.hasOwn(reviewedSounds,'media/'+item.name)) continue;
     assert.match(item.name,/^(?:CNAME|[a-zA-Z0-9_-]+\.(?:webp|jpg|svg|html|md|txt|css|js|json))$/);
   }
   for(const path of [...pages,'llms.txt','deploy/SKILL.md','zh/deploy/SKILL.md','hub.js','hub.css']){

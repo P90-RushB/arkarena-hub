@@ -2,6 +2,43 @@ const zh = document.documentElement.lang === 'zh-CN';
 const t = (en, cn) => zh ? cn : en;
 const $ = selector => document.querySelector(selector);
 
+const samples = $('[data-samples]');
+if (samples && typeof Audio === 'function') {
+  const status = samples.querySelector('[role=status]');
+  let current;
+  function stopSample() {
+    if (!current) return;
+    current.audio.pause();
+    current.button.setAttribute('aria-pressed','false');
+    current = undefined;
+  }
+  samples.addEventListener('click', event => {
+    const button = event.target.closest('button[data-sound]');
+    if (!button) return;
+    const stop = current?.button === button;
+    stopSample();
+    status.textContent = '';
+    if (stop) return;
+    const audio = new Audio(button.dataset.sound);
+    audio.volume = .55;
+    current = {audio,button};
+    button.setAttribute('aria-pressed','true');
+    function failed() {
+      if (current?.audio !== audio) return;
+      stopSample();
+      status.textContent = t('Unable to play this sample. Try again.', '暂时无法播放这段声音，请重试。');
+    }
+    audio.addEventListener('error',failed,{once:true});
+    audio.addEventListener('ended',()=>{ if (current?.audio === audio) stopSample(); },{once:true});
+    audio.play().catch(failed);
+  });
+  document.addEventListener('visibilitychange',()=>{ if (document.hidden) stopSample(); });
+  document.addEventListener('keydown',event=>{ if (event.key === 'Escape') stopSample(); });
+  document.addEventListener('click',event=>{ if (!samples.contains(event.target)) stopSample(); });
+  window.addEventListener('pagehide',stopSample);
+  samples.hidden = false;
+}
+
 const moveIndex = $('#move-index');
 if (moveIndex) {
   const cost = $('#cost');

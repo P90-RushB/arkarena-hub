@@ -290,6 +290,52 @@ async function checkLibraryArt(browser) {
   }
 }
 
+async function checkSounds(page, path) {
+  const requests = [];
+  const record = request => {
+    const route = new URL(request.url()).pathname;
+    if (route.endsWith('.wav')) requests.push(route);
+  };
+  page.on('request',record);
+  try {
+    await layout(page,path,path==='/zh/' ? 320 : 1440);
+    const group = page.locator('[data-samples]');
+    await group.scrollIntoViewIfNeeded();
+    assert.deepEqual(requests,[]);
+    assert.equal(await group.locator('button').count(),4);
+    assert.ok(await group.evaluate(node=>node.scrollWidth<=node.clientWidth+1));
+    await page.evaluate(()=>{
+      window.heard=[];
+      window.tracks=[];
+      const play=HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play=function() {
+        window.tracks.push(this);
+        this.addEventListener('playing',()=>window.heard.push(new URL(this.src).pathname),{once:true});
+        return play.call(this);
+      };
+    });
+    for (const name of ['boost','goal','shot','chips']) {
+      const url = '/media/'+name+'.wav';
+      const key = group.locator('[data-sound="'+url+'"]');
+      await key.click();
+      await page.waitForFunction(u=>window.heard.includes(u),url);
+      assert.ok(requests.includes(url));
+      assert.ok(await page.evaluate(()=>window.tracks.slice(0,-1).every(audio=>audio.paused)));
+      assert.ok((await group.locator('[aria-pressed=true]').count())<=1);
+    }
+    await page.waitForFunction(()=>window.tracks.at(-1).ended);
+    await page.waitForFunction(()=>!document.querySelector('[data-sound][aria-pressed=true]'));
+    const first=group.locator('button').first();
+    await first.press('Enter');
+    await page.keyboard.press('Escape');
+    assert.equal(await group.locator('[aria-pressed=true]').count(),0);
+    assert.ok(await page.evaluate(()=>window.tracks.every(audio=>audio.paused)));
+    assert.equal(await group.locator('[role=status]').textContent(),'');
+  } finally {
+    page.off('request',record);
+  }
+}
+
 async function check(browser) {
   await checkLibraryArt(browser);
   const page = await browser.newPage({reducedMotion:'reduce'});
@@ -302,6 +348,7 @@ async function check(browser) {
   page.on('pageerror', e => errors.push(e.message));
   page.on('response', r => { if (r.status() >= 400) errors.push(r.url()); });
   for (const lang of ['/', '/zh/']) {
+    await checkSounds(page,lang);
     await checkSetupChoice(page,lang);
     for (const path of [...variants,'deploy/']) {
       for (const w of widths) {

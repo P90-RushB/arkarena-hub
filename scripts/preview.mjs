@@ -9,7 +9,7 @@ const root = resolve(fileURLToPath(new URL(directory ? '../.qa/packages/' : '../
 const port = Number(process.env.PORT || 4321);
 const packages = directory ? await previewPackages(directory,
   JSON.parse(await readFile(resolve(root, 'releases/hall.json'), 'utf8')).hall) : new Map();
-const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.svg':'image/svg+xml', '.json':'application/json; charset=utf-8', '.txt':'text/plain; charset=utf-8', '.md':'text/plain; charset=utf-8', '.jpg':'image/jpeg', '.png':'image/png', '.webp':'image/webp' };
+const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.svg':'image/svg+xml', '.json':'application/json; charset=utf-8', '.txt':'text/plain; charset=utf-8', '.md':'text/plain; charset=utf-8', '.wav':'audio/wav', '.jpg':'image/jpeg', '.png':'image/png', '.webp':'image/webp' };
 createServer(async (req, res) => {
   try {
     if (!['GET','HEAD'].includes(req.method)) { res.writeHead(405, {Allow:'GET, HEAD'}); return res.end(); }

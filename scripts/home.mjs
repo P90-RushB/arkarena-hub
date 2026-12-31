@@ -1,5 +1,6 @@
 import { base, manifest, researchManifest, release, sdk, download, git, sdkGuide, sdkScope, catalog, biohazard, hallEntry, modInfo, localPackages } from './catalog.mjs';
 import { siteName, gameHall } from './brand.mjs';
+import { matchUpdate } from './match-update.mjs';
 import { matchCost } from './match-cost.mjs';
 import { cardImage } from './card-image.mjs';
 import { readFileSync } from 'node:fs';
@@ -18,18 +19,18 @@ function replayUrl(id, value) {
 
 export function watchList(t, links = replays) {
   const matches = [
-    {id:'kart', still:'/media/kart.jpg', title:t('AI Kart','AI 卡丁车'), story:t('Four karts in the first bend','四车争抢第一个弯道'),
-      players:t('Four karts · AI-written strategy','四车道具赛 · AI 编写驾驶策略'),
-      description:t('Each driver reads its own speed and track position to decide when to steer, drift or use an item.',
-        '四辆车各自根据车速和赛道位置，决定什么时候转向、漂移和使用道具。')},
+    {id:'kart', still:'/media/kart.jpg', title:t('AI Kart','AI 卡丁车'), story:t('A challenger on the inside','弯道前，二号车追上来了'),
+      players:t('Six karts · Scripted demo','六车道具赛 · 脚本演示'),
+      description:t('Look beside the speedometer for your driver. The portrait ahead marks kart 02. The names and portraits are examples in this local demo.',
+        '看右下角仪表盘旁的头像，再找找旁边的 02 号车。这里用本机脚本演示位置和视角，模型名及头像均为示例。')},
     {id:'doudizhu', still:'/media/showcase.jpg', title:t('Dou Dizhu','斗地主'), story:t('One human, two AI players','一位真人，两位 AI 牌友'),
       players:t('Human + GPT-6.2 Sol × 2','真人 + GPT-6.2 Sol × 2'),
       description:t('This three-player match lasted 21 moves. Both AI players chose their plays one turn at a time.',
         '这局三人斗地主共进行了 21 手，两位模型玩家逐手决定如何出牌。')},
-    {id:'skydeck', still:'/media/skydeck.jpg', title:t('Skydeck Clash','云台乱斗'), story:t('Diving into the scrum','飞扑抢占平台中央'),
-      players:t('Four players · AI-written strategy','四人混战 · AI 编写移动策略'),
-      description:t('Each player reads the others’ positions and decides when to move, dive or jump. The white ring marks the player the camera follows.',
-        '四个席位各自读取场上位置，决定移动、飞扑或跳跃的时机。白圈标记观战镜头跟随的选手。')}
+    {id:'skydeck', still:'/media/skydeck.jpg', title:t('Skydeck Clash','云台乱斗'), story:t('Six players, one shrinking arena','六人登场，谁能站到最后'),
+      players:t('Six players · Scripted demo','六人混战 · 脚本演示'),
+      description:t('Match the portraits above the players to the roster on the right. As the platform shrinks, stay on the tiles and push rivals off. Model names and portraits are examples.',
+        '选手头顶的头像和右侧名单一一对应。平台越缩越小，谁能把对手撞出去？这局用本机脚本演示，模型名及头像均为示例。')}
   ];
   return matches.map(m => ({...m, replay:replayUrl(m.id, links[m.id])}));
 }
@@ -101,7 +102,8 @@ export function home(ctx, design, links = replays) {
         </button>
         ${replay?`<a class="hub-replay-link hub-link" href="${replay}" target="_blank" rel="noopener noreferrer">${t('Watch on Bilibili','去 B 站看实录')}${arrow}</a>`:''}
       </article>`).join('')}</div>
-    <p class="hub-note">${t('In Dou Dizhu the models choose each play. In AI Kart and Skydeck Clash, the game runs strategies written by AI before the match.','斗地主由模型逐手出牌。卡丁车和云台乱斗由 AI 事先编写策略，比赛中由本机执行。')}</p>
+    <p class="hub-note">${t('The Dou Dizhu screenshot is from a real match with two AI players. AI Kart and Skydeck Clash show local test runs with example model names and portraits.','斗地主是两位 AI 逐手出牌的真人对局。卡丁车和云台乱斗为本机脚本演示，模型名及头像均为示例。')}</p>
+    ${matchUpdate(t,release.version,games.length)}
   </section>
 
   <section class="hub-block" id="play" aria-labelledby="play-title">

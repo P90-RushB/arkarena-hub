@@ -1,12 +1,12 @@
 {
   "schema": "aiplayer.hall-release/1",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "engine": "Godot 4.6.3",
   "hall": {
-    "release_version": "0.1.8",
-    "file": "env/0.1.8/windows-x64/AIPlayer-Windows-x64.zip",
-    "bytes": 84824456,
-    "sha256": "d7ea06a67a426863fffdab18852d6b46cd479955f40dbc514d2b4648399d82d1",
+    "release_version": "0.1.9",
+    "file": "env/0.1.9/windows-x64/AIPlayer-Windows-x64.zip",
+    "bytes": 86303708,
+    "sha256": "cab7bbaddea0042b4f4bf5be00ea3cfff40ecab55e4dadbaaf88084f47461966",
     "platform": "windows-x64",
     "executable": "AIPlayer/AIPlayer.exe",
     "included_games": [
@@ -38,52 +38,52 @@
     "downloadable_games": [
       {
         "id": "artillery_duel",
-        "file": "env/0.1.8/games/artillery_duel.zip",
+        "file": "env/0.1.9/games/artillery_duel.zip",
         "version": "0.2.0",
         "bytes": 515197,
-        "sha256": "7a0226140c2041c0f6db9f0d4d3dde73e1b27d63aeafb046a412cabd058f64b4"
+        "sha256": "182a19886b914091d022bae3b3b71dbdb76f16141803018d5fea7c31a6e83ed5"
       },
       {
         "id": "bridge_duel",
-        "file": "env/0.1.8/games/bridge_duel.zip",
+        "file": "env/0.1.9/games/bridge_duel.zip",
         "version": "0.1.0",
         "bytes": 972072,
-        "sha256": "4257b3b93c177b7f859b390662fba131be5692d26883adf2001befa0a08b2d0f"
+        "sha256": "6eae99da84e538cf45882bd421b3462ad7a933309bd9b66640e7b06f246479d9"
       },
       {
         "id": "lane_siege",
-        "file": "env/0.1.8/games/lane_siege.zip",
+        "file": "env/0.1.9/games/lane_siege.zip",
         "version": "0.2.0",
         "bytes": 995505,
-        "sha256": "9def3d6786b31179dbd86c8bdc07fd2eb79a38cc3409820b1c3a28be27dbac90"
+        "sha256": "e6d3901c65d68e37357a86febf94092eb640c4b8ace587686c4ebe9072347ad4"
       },
       {
         "id": "submarine_duel",
-        "file": "env/0.1.8/games/submarine_duel.zip",
+        "file": "env/0.1.9/games/submarine_duel.zip",
         "version": "0.1.0",
         "bytes": 783104,
-        "sha256": "fee56e648757cd7fc0347820e1de6dba9aa07f1f082e3d967e615be78e48e6f4"
+        "sha256": "75ca6a70a89cc9cc1af59966fabc6f35763afda706bd4adb481989df673e5fc2"
       },
       {
         "id": "block_duel",
-        "file": "env/0.1.8/games/block_duel.zip",
+        "file": "env/0.1.9/games/block_duel.zip",
         "version": "0.1.0",
         "bytes": 384893,
-        "sha256": "9dc743045a643b66913a2c3cb36ecb01ffc44e5955bd15eb16029ce77576504f"
+        "sha256": "899ef917e399fa120c9ed858584fd8ba4e834898e0c4b760b6cdc9af27a2479c"
       },
       {
         "id": "infiltration_duel",
-        "file": "env/0.1.8/games/infiltration_duel.zip",
+        "file": "env/0.1.9/games/infiltration_duel.zip",
         "version": "0.1.1",
         "bytes": 700587,
-        "sha256": "9aee95d0a39d7b4f333f3693a04d0a7d8a7a4edf666943c21cf8cacd0f0bf04d"
+        "sha256": "1a32d53b167fe2e8157c5bfc9c6f5a492508a9119456d8f89328429a16af4e32"
       },
       {
         "id": "modular_duel",
-        "file": "env/0.1.8/games/modular_duel.zip",
+        "file": "env/0.1.9/games/modular_duel.zip",
         "version": "0.1.0",
         "bytes": 654604,
-        "sha256": "764632a6ca2484da66b4e1fba2165d2b1b2e74baaa3dd0b9dfdbacc59c8d4978"
+        "sha256": "258f4ba051d1f9750933f7f7af4e28f83a7070e3482644df977e839c710a1408"
       }
     ],
     "runtime_protection": "godot-aes256-pck",
@@ -529,6 +529,6 @@
     "version": "0.15.0.dev2",
     "manifest": "sdk/0.15.0.dev2/manifest.json"
   },
-  "notes_en": "The Hall includes 24 games, with seven more to download. Click Add game in the Hall and select the downloaded ZIP without extracting it. Look under Added games to find it. For SDK evaluations, use files from tasks.",
-  "notes_zh_CN": "大厅内置 24 款游戏，另有 7 款可单独下载。在大厅点「添加游戏」，选中刚下载的 ZIP 文件，无需解压。添加后可在「已添加游戏」中找到。研究评测请使用 tasks 中的 SDK 任务包。"
+  "notes_en": "All 31 games now have sound effects. Adjust the volume or mute in the top right of the game window. The Hall matches portraits to model names supplied by the client. Eight games now show portraits beside players or on in-game panels. The Hall includes 24 games, with seven more to download. Click Add game and select the downloaded ZIP without extracting it. For SDK evaluations, use files from tasks.",
+  "notes_zh_CN": "31 款游戏均已加入动作音效，游戏窗口右上角可以调节音量或静音。大厅按客户端提供的模型名称匹配头像，8 款游戏新增角色旁或面板头像。内置 24 款游戏，另有 7 款可单独下载。点「添加游戏」，选中下载的 ZIP 文件，无需解压。研究评测请使用 tasks 中的 SDK 任务包。"
 }

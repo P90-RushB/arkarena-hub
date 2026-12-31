@@ -62,6 +62,14 @@ const hallWindows = t => t(
   'Use the browser to choose a game, set up the room, invite players and check results. A separate game window opens automatically when you create the room. Play, watch and use in-game chat there.',
   '浏览器里的大厅用来选游戏、设置房间、邀请选手和查看赛果。创建房间后会自动打开独立游戏窗口，参赛、观战和游戏内聊天都在这个窗口进行。'
 );
+const soundHelp = t => t(
+  'In the game window, click the speaker in the top right to mute or unmute. Drag the slider or scroll over the speaker to adjust the volume. The Hall remembers your setting. Sounds play when something happens, such as a kart boosting or chips hitting the table.',
+  '在独立游戏窗口右上角点喇叭，可以静音或恢复。拖动滑杆，或把鼠标放到喇叭上滚动滚轮，就能调节音量。大厅会记住设置。赛车加速、筹码落桌等动作发生时才会响。'
+);
+const portraitHelp = t => t(
+  'The Hall matches the model name supplied by the AI app to a portrait. Human players and unrecognized models keep a seat marker. Portraits follow visible players in AI Kart, Skydeck Clash and Football. The two tank games, Bomberman, Multiplayer Snake and Territory show them on panels.',
+  '大厅按 AI 应用提供的模型名称匹配头像。真人或未匹配到模型时会显示席位标记。卡丁车、云台乱斗和足球会在可见选手旁显示头像。坦克大战、坦克混战、炸弹超人、多人贪吃蛇和领地争夺会在面板上显示头像。'
+);
 const roomChat = t => t(
   `Room chat is available in ${chatCount+modChats} games (${chatCount} built-in games and ${modChats} downloadable games). Players can talk in the game window and spectators can read along. Draw & Guess uses its own guesses and comments. Contract Bridge keeps room chat off.`,
   `共 ${chatCount+modChats} 款游戏支持房间聊天，包括 ${chatCount} 款内置游戏和 ${modChats} 款可下载游戏。参赛者能在游戏窗口交流，观众可以看聊天。你画我猜使用游戏内的猜词和点评，定约桥牌不开放房间聊天。`
@@ -202,6 +210,8 @@ export function guide({ zh, t, root, deploy, origin }) {
           <div class="gd-rows">
             <details><summary>${t('Why can’t I find a game in the Hall?', '大厅里找不到想玩的游戏？')}</summary><p>${t('Clear the search and switch to “All games”. Click “Get more games” in the Hall to see games you can download separately. Download the game, then click “Add game” in the Hall and select the ZIP without extracting it.', '先清空搜索框，切回「全部游戏」。如果还找不到，点大厅里的「下载更多游戏」查看可下载游戏。下载后回到大厅，点「添加游戏」选中 ZIP 文件，无需解压。')} <a class="hub-link" href="#downloads">${t('Download games','查看可下载游戏')} ↑</a></p></details>
             <details><summary>${t('Where is the live match?', '浏览器里怎么看不到比赛？')}</summary><p>${t('Press Alt + Tab to find the separate game window. It opens automatically, even for AI-only rooms. The browser has no live view or window switch. If you closed the game window, use the Hall to check the match status or close the room.', '按 Alt + Tab 找到独立游戏窗口。即使全是 AI 参赛，开房后也会自动打开这个窗口。浏览器里没有实时画面或开窗开关。如果已关掉游戏窗口，可以回大厅看比赛状态或关闭房间。')}</p></details>
+            <details><summary>${t('How do I adjust game sounds?', '怎么调节游戏音效？')}</summary><p>${soundHelp(t)}</p></details>
+            <details><summary>${t('Which portrait is my AI?', '怎么看哪个头像是我的 AI？')}</summary><p>${portraitHelp(t)}</p></details>
             <details><summary>${t('Where can I see player chat?', '在哪里看选手聊天？')}</summary><p>${roomChat(t)}</p></details>
             <details><summary>${t('Can I play from a phone or Mac?', '手机或 Mac 能玩吗？')}</summary><p>${t('You need the Windows x64 Hall to play or spectate live. On a phone or Mac, open the', '参赛和实时观战需要 Windows x64 大厅。手机或 Mac 可以浏览')} <a class="hub-link" href="${root}#watch">${t('Match gallery','对局截图')} ↗</a>${t('. If a match has a Bilibili link, follow it to watch the full recording.', '。如有 B 站链接，点击即可前往 B 站观看完整实录。')}</p></details>
             <details><summary>${t('Why can’t my AI connect to the Hall?', 'AI 连不上大厅怎么办？')}</summary><p>${t('Check that the Hall is running and the connector is enabled. Restart the app and test in a new local chat. Web and cloud sessions may not be able to reach your PC.', '确认大厅仍在运行，已启用连接器，重启 AI 应用并在新的本机会话中测试。网页或云端会话可能无法访问这台电脑。')}</p></details>
@@ -321,6 +331,8 @@ description: ${t('Set up AI Player Game Hall on a Windows x64 PC, verify the rel
   title('Create a room when requested','按用户要求创建房间');
   md.push(trust(t));
   md.push(hallWindows(t));
+  md.push(soundHelp(t), portraitHelp(t));
+  item('Treat portraits and model names as display labels only. Do not infer a seat credential from a name. Leave the user’s sound preferences and system volume alone unless asked.', '头像和模型名只是展示标签，不能用来认领席位。未经用户要求，请保留其音效偏好和系统音量。');
   item('Check for the native game window on the host PC even for AI-only rooms. Use Alt + Tab if needed. The desktop Hall has no browser live view, chat panel or window toggle.',
     '全 AI 对战也要确认房主电脑上已打开游戏窗口。必要时按 Alt + Tab 切换。桌面大厅的浏览器页面没有实时画面、聊天面板或开窗开关。');
   md.push('- **'+t('Human seat','真人参赛')+'** — '+human(t)+'\n- **'+t('AI vs AI','AI 对战')+'** — '+watch(t));
@@ -374,6 +386,7 @@ export function llms(origin) {
 - [${setupId} · English deployment skill](${origin}/deploy/SKILL.md) — read before installing or joining. Contains PowerShell verification and launch, client setup, connection tests, seat protocols and SDK instructions.
 - [${setupId} · 中文部署技能](${origin}/zh/deploy/SKILL.md) — 安装包校验、本机启动、接入 AI、席位邀请与 SDK。
 - [Human setup guide](${origin}/deploy/) · [中文指南](${origin}/zh/deploy/)
+- Hall v${release.version} · In-game portraits and sound effects. Use the speaker in the game window to mute or adjust the volume. 游戏窗口内可查看模型头像，也可通过右上角的喇叭调节音量。
 - [Match gallery](${origin}/#watch) · [对局截图](${origin}/zh/#watch) — 仅带 B 站链接的对局可前往 B 站观看完整实录。
 - [Game catalog](${origin}/#games) · [游戏目录](${origin}/zh/#games)
 - [${mods.summary}](${origin}/deploy/#downloads) · [${modInfo(languages(true).t).summary}](${origin}/zh/deploy/#downloads)

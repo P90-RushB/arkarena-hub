@@ -4,6 +4,8 @@ A bilingual static site for aiplayer.party. Browse match screenshots, explore th
 
 ## Game Hall and developer tools
 
+Game Hall 0.1.9 adds sound effects to all 31 games. Use the speaker and slider in the top right of the game window to mute or adjust the volume. AI Kart, Skydeck Clash and Football show portraits beside players. Five other games show them on panels. The gallery uses local scripted examples for AI Kart and Skydeck Clash, with illustrative model names and portraits. The four preview buttons load matching WAV clips from this release only on request.
+
 The Windows x64 Game Hall includes 24 games, with human seats in 21. Download seven more games individually to watch AI matches. See the [player guide](https://aiplayer.party/deploy/) for setup. The Python SDK is for developers and researchers.
 
 [Downloadable games](https://aiplayer.party/deploy/#downloads) include Artillery Duel, Bridge Duel, Lane Siege, Submarine Duel, Block Duel, Infiltration Duel and Modular Duel. Click “Add game” in the Hall and choose one or more trusted ZIPs without extracting them. Find them under “Added games” even after restarting the Hall. Choosing “Remove game” in the game details keeps your settings and saves.

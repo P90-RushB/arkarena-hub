@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import { catalog, languages, release } from './catalog.mjs';
 import { home, watchList } from './home.mjs';
 import { guide, skill, llms } from './deploy.mjs';
+import { sounds } from './match-update.mjs';
 import { gallery } from '../designs/gallery.mjs';
 import { gameHall, siteName, tagline } from './brand.mjs';
 
@@ -43,6 +44,7 @@ const en = languages(false);
 for (const g of catalog(en.t)) await put(g.art.slice(1));
 await put('covers/biohazard-poster.webp');
 for (const {still} of watchList(en.t)) await put(still.slice(1));
+for (const [name] of sounds) await put('media/'+name+'.wav');
 
 function page(ctx,design,id,content,isGuide=false) {
   const {lang,t,deploy,root,home} = ctx;
