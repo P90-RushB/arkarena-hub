@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import { home, watchList } from '../scripts/home.mjs';
+import { costCny, example } from '../scripts/match-cost.mjs';
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -16,6 +17,34 @@ const illustratedReview = existsSync(new URL('../designs/cast/gallery.mjs',impor
 const routes = illustratedReview ? ['','broadcast/','arcade/','deploy/'] : ['','deploy/'];
 const pages = langs.flatMap(dir => routes.map(path=>dir+path+'index.html'));
 
+test('cost example accounts for both players, cached requests and the legal final move', () => {
+  assert.equal(example.prompt + example.completion, 12672);
+  assert.equal(costCny(example).toFixed(8), '0.01414556');
+  assert.equal(costCny(example,true).toFixed(8), '0.02829112');
+  assert.equal(example.moves.length,29);
+  assert.equal(example.requests - example.moves.length,24);
+  const board = new Map();
+  for (const [n,[x,y]] of example.moves.entries()) {
+    assert.ok(x>=0 && x<15 && y>=0 && y<15 && !board.has(15*y+x));
+    board.set(15*y+x,n%2);
+    let longest = 0;
+    for (const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]) {
+      let run = 1;
+      for (const sign of [-1,1]) {
+        let i=x+sign*dx, j=y+sign*dy;
+        while (i>=0 && i<15 && j>=0 && j<15 && board.get(j*15+i)===n%2) {
+          ++run;
+          i+=sign*dx;
+          j+=sign*dy;
+        }
+      }
+      longest = Math.max(longest,run);
+    }
+    assert.equal(longest>=5, n===28);
+  }
+  for (const y of [4,5,6,7,8]) assert.equal(board.get(y*15+8),0);
+});
+
 function setupRequest(html) {
   const prompt = html.match(/<div data-prompt>([\s\S]*?)<\/div>/)?.[1];
   assert.ok(prompt);
@@ -28,10 +57,18 @@ for (const path of pages) {
   const html = await read(path);
   const dir = path.startsWith('zh/') ? 'zh/' : '';
   test(path+' identifies the game platform and distinguishes the public release',()=>{
-    const subtitle=dir?'AI 游戏竞技场':'AI gaming platform';
-    assert.ok(html.includes('<meta property="og:site_name" content="AI Player">'));
-    assert.match(html,/<title>AI Player [^<]+<\/title>/);
-    assert.ok(html.includes('<span>AI Player</span><small>'+subtitle+'</small>'));
+    const name=dir?'AI玩家网':'AI Player';
+    const subtitle=dir?'AI Player':'AI gaming platform';
+    assert.ok(html.includes('<meta property="og:site_name" content="'+name+'">'));
+    assert.match(html,/<title>[^<]*AI Player[^<]+<\/title>/);
+    assert.equal(html.match(/<title>([^<]+)<\/title>/)[1].includes('AI玩家网'), !!dir);
+    assert.ok(html.includes('<span>'+name+'</span><small>'+subtitle+'</small>'));
+    assert.ok(html.includes(dir?'aria-label="AI玩家网首页"':'aria-label="AI Player home"'));
+    if (!dir) assert.doesNotMatch(html,/AI玩家网/);
+    assert.match(html,/DeepSeek V4\.1 Flash/);
+    assert.ok(html.includes(dir?'约 1.4 分钱':'About ¥0.014'));
+    assert.ok(html.includes(dir?'2.8 分钱':'¥0.028'));
+    assert.ok(html.includes('0.001478') && html.includes('12,139'));
     assert.ok(html.includes(dir?'AI Player 游戏大厅':'AI Player Game Hall'));
     assert.ok(html.includes('v'+release.version));
     assert.doesNotMatch(html,/公开版以 ArkArena|仍使用 ArkArena|品牌|ArkArenaHall\.exe|Published as ArkArena|still say ArkArena/);

@@ -70,8 +70,10 @@ async function layout(page, path, width) {
   if (!path.startsWith('/review/')) {
     assert.doesNotMatch(await page.locator('meta[name="description"]').getAttribute('content'),/\bmods?\b/i);
     const mark = page.locator('header .hub-wordmark');
-    assert.equal(await mark.locator('span').innerText(),'AI Player');
-    assert.equal(await mark.locator('small').innerText(),path.startsWith('/zh/')?'AI 游戏竞技场':'AI gaming platform');
+    const zh = path.startsWith('/zh/');
+    assert.equal(await mark.locator('span').innerText(),zh?'AI玩家网':'AI Player');
+    assert.equal(await mark.locator('small').innerText(),zh?'AI Player':'AI gaming platform');
+    assert.equal(await mark.locator('..').getAttribute('aria-label'),zh?'AI玩家网首页':'AI Player home');
     assert.ok(await mark.evaluate(el => {
       const box = el.getBoundingClientRect();
       const nav = el.closest('header').getBoundingClientRect();
@@ -304,6 +306,24 @@ async function check(browser) {
     for (const path of [...variants,'deploy/']) {
       for (const w of widths) {
         await layout(page, lang+path, w);
+        if ([320,1440].includes(w)) {
+          const cost = page.locator('#cost');
+          await cost.locator(':scope > summary').click();
+          assert.ok(await cost.locator('input').isVisible());
+          await cost.locator('input').press('Home');
+          assert.equal(await cost.locator('[data-moves] circle:visible').count(),1);
+          assert.ok(!await cost.locator('[data-five]').isVisible());
+          await cost.locator('input').press('End');
+          assert.equal(await cost.locator('[data-moves] circle:visible').count(),29);
+          assert.ok(await cost.locator('[data-five]').isVisible());
+          await cost.locator('[data-replay-moves]').click();
+          assert.equal(await cost.locator('[data-moves] circle:visible').count(),1);
+          await cost.locator('[data-replay-moves]').click();
+          await cost.locator('.hub-usage summary').click();
+          assert.ok((await cost.locator('.hub-usage').innerText()).includes('12,139'));
+          assert.ok(await cost.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+          await cost.locator(':scope > summary').click();
+        }
         if (![390,1440].includes(w)) continue;
         if (path === 'deploy/') {
           assert.ok(await page.locator('a[href*="SKILL.md"]').count());
@@ -367,11 +387,34 @@ async function check(browser) {
   await page.locator('.hub-game[data-detail="biohazard"]').click();
   assert.ok(await page.locator('dialog a[href="#play"]').evaluate(link => link.getBoundingClientRect().bottom <= innerHeight));
   await page.locator('dialog .hub-close').click();
+  await page.waitForFunction(() => !history.state?.hubDialog);
 
   await page.locator('.hub-game[data-game="artillery_duel"]').click();
   assert.ok(await page.locator('dialog a[href="#play"]').evaluate(link=>link.getBoundingClientRect().bottom<=innerHeight));
   await page.locator('dialog .hub-close').click();
+  await page.waitForFunction(() => !history.state?.hubDialog);
 
+  // Direct links from the cost example survive a language change. Play the last
+  // two moves to check the timer stops and the winning line visibly returns.
+  for (const route of ['', 'deploy/']) {
+    console.log('Checking cost replay and language switch on /zh/'+route);
+    await page.goto(base+'/zh/'+route+'#cost');
+    await page.locator('#cost[open] input').waitFor();
+    await page.locator('header a[hreflang]').click();
+    await page.waitForURL(base+'/'+route+'#cost');
+    const slider = page.locator('#cost[open] input');
+    const play = page.locator('[data-replay-moves]');
+    await slider.press('End');
+    await slider.press('ArrowLeft');
+    await slider.press('ArrowLeft');
+    assert.equal(await slider.getAttribute('aria-valuetext'),'Move 27 of 29');
+    assert.equal(await play.textContent(),'Resume');
+    await play.click();
+    await page.locator('[data-five]').waitFor();
+    assert.equal(await play.textContent(),'Replay game');
+    assert.equal(await slider.inputValue(),'29');
+    assert.equal(await page.locator('[data-moves] circle:visible').count(),29);
+  }
   if (illustratedReview) {
     await layout(page, '/review/?compare=1', 1440);
     assert.equal(await page.locator('iframe').count(), 3);

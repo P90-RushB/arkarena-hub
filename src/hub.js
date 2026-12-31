@@ -2,6 +2,55 @@ const zh = document.documentElement.lang === 'zh-CN';
 const t = (en, cn) => zh ? cn : en;
 const $ = selector => document.querySelector(selector);
 
+const moveIndex = $('#move-index');
+if (moveIndex) {
+  const cost = $('#cost');
+  const button = $('[data-replay-moves]');
+  const stones = Array.from($('[data-moves]').children);
+  const last = $('[data-last]');
+  const caption = $('[data-move-count]');
+  let timer;
+  function stop() {
+    clearTimeout(timer);
+    timer = undefined;
+    button.textContent = moveIndex.valueAsNumber === stones.length
+      ? t('Replay game','播放棋局') : t('Resume','继续播放');
+  }
+  function showMove(count) {
+    moveIndex.value = String(count);
+    caption.textContent = String(count);
+    moveIndex.setAttribute('aria-valuetext', t(`Move ${count} of ${stones.length}`,`第 ${count} 手，共 ${stones.length} 手`));
+    stones.forEach((stone, i) => stone.style.display = i < count ? '' : 'none');
+    for (const axis of ['cx','cy']) last.setAttribute(axis, stones[count-1].getAttribute(axis));
+    $('[data-five]').style.display = count === stones.length ? '' : 'none';
+  }
+  function tick() {
+    const count = Math.min(moveIndex.valueAsNumber + 1, stones.length);
+    showMove(count);
+    if (count === stones.length) stop();
+    else timer = setTimeout(tick,count < stones.length - 4 ? 230 : 560);
+  }
+  function reveal() {
+    if (location.hash === '#cost') cost.open = true;
+  }
+  reveal();
+  window.addEventListener('hashchange',reveal);
+  button.addEventListener('click', () => {
+    if (timer !== undefined) return stop();
+    if (moveIndex.valueAsNumber === stones.length) showMove(1);
+    button.textContent = t('Pause','暂停');
+    timer = setTimeout(tick,320);
+  });
+  cost.addEventListener('toggle', () => { if (!cost.open) stop(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+  moveIndex.addEventListener('input', () => {
+    stop();
+    showMove(moveIndex.valueAsNumber);
+  });
+  showMove(moveIndex.valueAsNumber);
+  moveIndex.hidden = button.hidden = false;
+}
+
 function matchGoal(game,spectate) {
   if (game.id === 'kart') return spectate
     ? t('Help me set up a match between two AIs in AI Kart. I want to watch.',
@@ -35,9 +84,16 @@ function setPlan(game, spectate) {
   prompt.append(details);
 }
 
+const languages = document.querySelectorAll('header a[hreflang], .hub-footer a[hreflang]');
+function syncLanguageLinks() {
+  const section = document.getElementById(location.hash.slice(1));
+  for (const link of languages) link.hash = section?.matches('.gd-content section, #cost') ? location.hash : '';
+}
+syncLanguageLinks();
+window.addEventListener('hashchange', syncLanguageLinks);
+
 const guide = $('.gd-wrap');
 if (guide) {
-  const languages = document.querySelectorAll('.gd-bar [hreflang], .hub-footer [hreflang]');
   // Only a known game and valid seat choice may affect the copied agent request.
   const params = new URLSearchParams(location.search);
   const games = JSON.parse($('#setup-games')?.textContent || '[]');
@@ -47,13 +103,6 @@ if (guide) {
     setPlan(game,mode === 'watch');
     for (const link of languages) link.search = new URLSearchParams({game:game.id,mode});
   }
-  function syncLanguageLinks() {
-    const section = document.getElementById(location.hash.slice(1));
-    for (const link of languages) link.hash = section?.matches('.gd-content section') ? location.hash : '';
-  }
-  syncLanguageLinks();
-  window.addEventListener('hashchange', syncLanguageLinks);
-
   const verify = $('.gd-verify');
   const input = $('#hall-file');
   const result = $('#hall-result');

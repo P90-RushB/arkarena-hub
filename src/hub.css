@@ -18,11 +18,12 @@ button {background:none;padding:0;border:0}
 .hub-wordmark {display:flex;flex-direction:column;align-items:flex-start;gap:4px;white-space:nowrap;line-height:1;text-transform:none}
 .hub-wordmark > span {word-spacing:.045em}
 .hub-wordmark small {font:650 11.5px/1.1 "Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.018em;color:var(--muted)}
-.hub-wordmark small:lang(zh) {letter-spacing:.16em}
+.hub-wordmark:lang(zh) > span {font:850 .9em/1.08 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.015em}
+.hub-wordmark:lang(zh) small {color:var(--accent);font-weight:750;letter-spacing:.21em}
 @media(max-width:540px) {
   .hub-wordmark {gap:3px}
   .hub-wordmark small {font-size:10px;letter-spacing:0}
-  .hub-wordmark small:lang(zh) {letter-spacing:.11em}
+  .hub-wordmark:lang(zh) small {letter-spacing:.13em}
 }
 .hub-block,.hub-footer {width:min(92%, var(--max));margin:clamp(45px,5.1vw,85px) auto 0}
 .hub-block p,.hub-modal p {color:var(--muted);line-height:1.72;overflow-wrap:anywhere;text-wrap:pretty}
@@ -64,6 +65,35 @@ button {background:none;padding:0;border:0}
 .hub-steps li::before {counter-increment:step;content:counter(step,decimal-leading-zero);font:bold 15px/1 ui-monospace,monospace;position:absolute;left:0;top:0;display:grid;place-items:center;width:35px;aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,var(--accent) 10%,var(--bg));color:var(--accent)}
 .hub-steps p {font-size:15px;margin-top:4px}
 .hub-steps+.hub-link {margin-left:50px}
+.hub-cost {background:color-mix(in srgb,var(--accent) 5%,var(--bg));border:1px solid var(--line);margin:15px 0;scroll-margin-top:90px;border-radius:min(14px,var(--radius));overflow:hidden}
+.hub-cost summary {position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px 28px;flex-wrap:wrap;padding:20px 58px 20px 24px;list-style:none;cursor:pointer;color:var(--muted);font-size:14px}
+.hub-cost summary::-webkit-details-marker {display:none}
+.hub-cost summary::after {position:absolute;content:"+";right:22px;top:50%;transform:translateY(-50%);font-size:23px;color:var(--accent)}
+.hub-cost[open]>summary::after,.hub-usage[open]>summary::after {content:"−"}
+.hub-cost summary:hover {background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.hub-cost summary:focus-visible {outline-offset:-4px}
+.hub-cost strong {display:block;color:var(--ink);font-weight:750;font-size:19px;line-height:1.4;margin-bottom:3px}
+.hub-estimate b {display:block;font-size:23px;line-height:1.4;color:var(--accent);font-variant-numeric:tabular-nums}
+.hub-cost-body {display:grid;grid-template-columns:clamp(168px,17vw,226px) minmax(0,1fr);align-items:center;gap:24px;border-top:1px solid var(--line);padding:24px}
+.hub-cost-body p {font-size:15px;max-width:72ch;color:var(--muted)}
+.hub-cost-body p+p {margin-top:12px}
+.hub-cost .hub-usage summary {flex-wrap:nowrap;justify-content:flex-start;padding:10px 0;min-height:44px;gap:7px;font-size:14px;color:var(--accent);font-weight:650}
+.hub-cost .hub-usage summary::after {position:static;font-size:19px;line-height:1;transform:none}
+.hub-cost .hub-usage p {font-size:14px}
+.hub-cost .hub-usage {margin-top:8px}
+.hub-gomoku button {min-height:36px;padding:3px 12px}
+.hub-gomoku {text-align:center;width:100%;max-width:240px;margin:auto}
+.hub-gomoku svg {display:block;width:100%;height:auto}
+.hub-gomoku figcaption {margin-top:9px;font-size:14px;font-variant-numeric:tabular-nums}
+.hub-gomoku input {display:block;margin:0;width:100%;height:34px;cursor:ew-resize;accent-color:var(--accent)}
+@media(max-width:640px) {
+  .hub-cost {scroll-margin-top:12px}
+  .hub-cost summary {padding:17px 41px 17px 17px}
+  .hub-cost summary::after {right:14px}
+  .hub-cost-body {grid-template-columns:1fr;gap:12px;padding:17px}
+  .hub-cost strong {font-size:17px}
+  .hub-estimate b {font-size:21px}
+}
 .hub-grid {grid-template-columns:repeat(5,minmax(0,1fr))}
 .hub-game {position:relative;display:flex;flex-direction:column;align-items:stretch}
 .hub-chat {position:absolute;top:9px;right:9px;width:29px;height:29px;display:grid;place-items:center;border:1px solid #fff5;border-radius:9px;background:#091023db;color:#fff}

@@ -1,5 +1,6 @@
 import { base, manifest, researchManifest, release, sdk, download, git, sdkGuide, sdkScope, catalog, biohazard, hallEntry, modInfo, localPackages } from './catalog.mjs';
-import { gameHall } from './brand.mjs';
+import { siteName, gameHall } from './brand.mjs';
+import { matchCost } from './match-cost.mjs';
 import { cardImage } from './card-image.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -125,6 +126,7 @@ export function home(ctx, design, links = replays) {
         <a class="hub-link" href="${deploy}">${t('See the setup guide','查看安装和连接步骤')}${arrow}</a>
       </div>
     </div>
+    ${matchCost(t)}
   </section>
 
   <section class="hub-block" id="games" aria-labelledby="games-title">
@@ -182,7 +184,7 @@ export function home(ctx, design, links = replays) {
     </details>
   </section>
 </main>
-<footer class="hub-footer"><a href="${ctx.home}">AI Player ↑</a><button data-cast="${ctx.designId}" aria-haspopup="dialog">${t('Illustrations & credits','角色插画与署名')}</button><a href="${deploy}">${t('Setup guide','新手指南')}</a><a href="/llms.txt">llms.txt</a><a href="${git}">GitHub ↗</a><a href="${locale}">${t('中文','English')}</a></footer>
+<footer class="hub-footer"><a href="${ctx.home}">${siteName(t)} ↑</a><button data-cast="${ctx.designId}" aria-haspopup="dialog">${t('Illustrations & credits','角色插画与署名')}</button><a href="${deploy}">${t('Setup guide','新手指南')}</a><a href="/llms.txt">llms.txt</a><a href="${git}">GitHub ↗</a><a href="${locale}">${t('中文','English')}</a></footer>
 ${ctx.gallery ? ctx.gallery(t,games,matches) : ''}
 <dialog class="hub-modal" id="hub-dialog" aria-labelledby="hub-modal-title">
   <button type="button" class="hub-close" aria-label="${t('Close','关闭')}">×</button>

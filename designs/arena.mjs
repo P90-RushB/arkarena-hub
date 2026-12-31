@@ -1,4 +1,4 @@
-import { wordmark } from '../scripts/brand.mjs';
+import { homeLabel, wordmark } from '../scripts/brand.mjs';
 import { cardImage } from '../scripts/card-image.mjs';
 
 export const theme = '#090e1c';
@@ -36,7 +36,7 @@ export function render({ zh, games, gameCount, playable, t, locale, deploy, home
   };
   return `<header class="ar-top">
     <div class="ar-wrap ar-bar">
-      <a class="ar-logo" href="${home}" aria-label="${t('AI Player home', 'AI Player 首页')}">
+      <a class="ar-logo" href="${home}" aria-label="${homeLabel(t)}">
         <img src="/favicon.svg" width="44" height="44" alt="">
         ${wordmark(t)}
       </a>

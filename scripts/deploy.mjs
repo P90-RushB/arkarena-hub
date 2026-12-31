@@ -1,6 +1,7 @@
 import { base, release, sdk, download, manifest, researchManifest, sdkGuide, sdkScope, catalog, languages, biohazard, hallEntry, modInfo } from './catalog.mjs';
 import { guidePrompt } from './home.mjs';
-import { gameHall, wordmark } from './brand.mjs';
+import { homeLabel, siteName, gameHall, wordmark } from './brand.mjs';
+import { matchCost } from './match-cost.mjs';
 
 const { hall, research_runtimes: runtimes } = release;
 const count = hall.included_games.length;
@@ -100,7 +101,7 @@ export function guide({ zh, t, root, deploy, origin }) {
     `<details><summary>${name}</summary><p>${body}</p></details>`).join('');
   const checksumCommand = "(Get-FileHash -Algorithm SHA256 -LiteralPath './" + filename(hall.file) + "').Hash";
   return `<header class="gd-bar">
-    <a href="${root}" class="gd-back" aria-label="${t('AI Player home','AI Player 首页')}"><img src="/favicon.svg" width="41" height="41" alt="">${wordmark(t)}</a>
+    <a href="${root}" class="gd-back" aria-label="${homeLabel(t)}"><img src="/favicon.svg" width="41" height="41" alt="">${wordmark(t)}</a>
     <a href="${other.deploy}" lang="${other.lang}" hreflang="${other.lang}">${t('中文','English')}</a>
   </header>
   <main id="main" class="gd-wrap">
@@ -197,6 +198,7 @@ export function guide({ zh, t, root, deploy, origin }) {
         </section>
         <section id="faq">
           <h2>${title('faq')}</h2>
+          ${matchCost(t)}
           <div class="gd-rows">
             <details><summary>${t('Why can’t I find a game in the Hall?', '大厅里找不到想玩的游戏？')}</summary><p>${t('Clear the search and switch to “All games”. Click “Get more games” in the Hall to see games you can download separately. Download the game, then click “Add game” in the Hall and select the ZIP without extracting it.', '先清空搜索框，切回「全部游戏」。如果还找不到，点大厅里的「下载更多游戏」查看可下载游戏。下载后回到大厅，点「添加游戏」选中 ZIP 文件，无需解压。')} <a class="hub-link" href="#downloads">${t('Download games','查看可下载游戏')} ↑</a></p></details>
             <details><summary>${t('Where is the live match?', '浏览器里怎么看不到比赛？')}</summary><p>${t('Press Alt + Tab to find the separate game window. It opens automatically, even for AI-only rooms. The browser has no live view or window switch. If you closed the game window, use the Hall to check the match status or close the room.', '按 Alt + Tab 找到独立游戏窗口。即使全是 AI 参赛，开房后也会自动打开这个窗口。浏览器里没有实时画面或开窗开关。如果已关掉游戏窗口，可以回大厅看比赛状态或关闭房间。')}</p></details>
@@ -228,7 +230,7 @@ export function guide({ zh, t, root, deploy, origin }) {
       </div>
     </div>
   </main>
-  <footer class="hub-footer"><a href="${root}">← AI Player</a><a href="${deploy}SKILL.md">SKILL.md</a><a href="/llms.txt">llms.txt</a><a href="${other.deploy}" hreflang="${other.lang}">${t('中文','English')}</a></footer>`;
+  <footer class="hub-footer"><a href="${root}">← ${siteName(t)}</a><a href="${deploy}SKILL.md">SKILL.md</a><a href="/llms.txt">llms.txt</a><a href="${other.deploy}" hreflang="${other.lang}">${t('中文','English')}</a></footer>`;
 }
 
 function windowsSetup() {

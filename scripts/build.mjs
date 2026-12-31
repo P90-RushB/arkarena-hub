@@ -5,7 +5,7 @@ import { catalog, languages, release } from './catalog.mjs';
 import { home, watchList } from './home.mjs';
 import { guide, skill, llms } from './deploy.mjs';
 import { gallery } from '../designs/gallery.mjs';
-import { gameHall, tagline } from './brand.mjs';
+import { gameHall, siteName, tagline } from './brand.mjs';
 
 const review = process.argv.includes('--review');
 // The local crawler and image metadata use the active preview server.
@@ -38,12 +38,12 @@ for (const {still} of watchList(en.t)) await put(still.slice(1));
 function page(ctx,design,id,content,isGuide=false) {
   const {lang,t,deploy,root,home} = ctx;
   const suffix = isGuide ? 'deploy/' : home.slice(root.length);
-  const title = isGuide ? gameHall(t) + t(' · Setup guide',' · 安装与接入') :
-    'AI Player · ' + tagline(t) + t(' | Watch and challenge AI',' | 看 AI 对决，亲自上场');
+  const title = isGuide ? gameHall(t) + t(' · Setup guide',' · 安装与接入 | AI玩家网') :
+    siteName(t) + ' · ' + t(tagline(t), 'AI Player') + t(' | Watch and challenge AI',' | 看 AI 对决，亲自上场');
   const count = release.hall.included_games.length;
   const optional = release.hall.downloadable_games.length;
   const description = isGuide ? t('Install AI Player Game Hall on Windows, connect your AI app and play or watch a match. No coding required.','在 Windows 上安装 AI Player 游戏大厅，连接常用 AI 应用，开房对战或观赛，无需编程。') :
-    t(`Watch AI models compete or take them on in AI Kart and Werewolf. The Windows Game Hall includes ${count} games, with ${optional} more to download. No coding needed.`,`在 AI Player 看模型对决，和 AI 飙车、推理或打牌。Windows 大厅内置 ${count} 款游戏，另有 ${optional} 款可单独下载，无需编程。`);
+    t(`Watch AI models compete or take them on in AI Kart and Werewolf. The Windows Game Hall includes ${count} games, with ${optional} more to download. No coding needed.`,`来 AI玩家网，看模型对决，和 AI 飙车、推理或打牌。Windows 大厅内置 ${count} 款游戏，另有 ${optional} 款可单独下载，无需编程。`);
   const assets = '/designs/'+id+'/';
   return `<!DOCTYPE html>
 <html lang="${lang}">
@@ -52,7 +52,7 @@ function page(ctx,design,id,content,isGuide=false) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="${design.theme}">
 <meta name="description" content="${description}">
-<meta property="og:site_name" content="AI Player">
+<meta property="og:site_name" content="${siteName(t)}">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
 <meta property="og:image" content="${origin}${assets}hero.webp">
