@@ -351,9 +351,11 @@ test('seat invitations choose the protocol even for a single Gomoku or Bomberman
     assert.doesNotMatch(skill,/^- \*\*(?:Gomoku|Bomberman|五子棋|炸弹超人)\*\*/m);
     const sections = skill.split(/^- \*\*(?=join_)/m).slice(1);
     assert.equal(sections.length,3);
+    assert.ok(skill.includes('action_ready'));
+    assert.ok(skill.includes(dir?'用新 decision_id':'the new decision_id'));
     const [task,match,bomberman] = sections;
     for(const field of ['join_task','get_task_observation','after_revision=0','wait_seconds','decision_id',
-      'call_task_function','name','place','arguments','submit_task_action','submit_task_script']) {
+      'call_task_function','name','place','arguments','observation.state.size - 1','submit_task_action','submit_task_script']) {
       assert.ok(task.includes(field),field);
     }
     assert.doesNotMatch(task,/\b(turn_id|submit_action)\b/);
