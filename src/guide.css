@@ -38,6 +38,9 @@
 .gd-content section + section {margin-top:40px;padding-top:40px;border-top:1px solid var(--line)}
 .gd-content h2 {font-size:clamp(25px,2.35vw,32px);letter-spacing:-.03em;line-height:1.25;margin-bottom:14px}
 .gd-content h3 {margin-block:24px 6px;font-size:19px}
+.gd-release {margin-top:24px;padding:16px 20px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 5%,var(--surface));border-radius:0 var(--radius) var(--radius) 0}
+.gd-release h3 {margin:0 0 6px;color:var(--accent);font-size:16px}
+.gd-release p {margin:0;font-size:15px}
 .gd-mods {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px;list-style:none;padding:0;margin:20px 0}
 .gd-mods a {display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px 10px 10px;height:100%}
 .gd-mods a:is(:hover,:focus-visible) {border-color:var(--accent)}

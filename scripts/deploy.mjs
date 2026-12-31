@@ -5,6 +5,7 @@ import { matchCost } from './match-cost.mjs';
 
 const { hall, research_runtimes: runtimes } = release;
 const count = hall.included_games.length;
+const latestChanges = t => t(release.notes_en, release.notes_zh_CN);
 const humanCount = release.tasks.filter(game => hall.included_games.includes(game.id) && game.human !== false).length;
 const chatCount = release.tasks.filter(game => game.chat && hall.included_games.includes(game.id)).length;
 const modChats = release.tasks.filter(game => game.chat && hall.downloadable_games.some(mod=>mod.id===game.id)).length;
@@ -26,8 +27,8 @@ function clients(t, technical = false) {
   const { pluginName } = hallEntry(t);
   return [
     [t('ChatGPT desktop · Codex', 'ChatGPT 桌面版 · Codex'),
-      t(`Choose ChatGPT desktop (Codex), select Connect in ChatGPT and install the ${pluginName} plugin. Open a new local Codex conversation. For a Codex client with manual MCP settings, use the Streamable HTTP method below.`,
-        `选择「ChatGPT 桌面版（Codex）」，点「在 ChatGPT 中连接」并安装 ${pluginName} 插件。新建本机 Codex 会话。支持手动配置 MCP 的 Codex 客户端也可以按下方 Streamable HTTP 方式接入。`)],
+      t(`Choose ChatGPT desktop (Codex), select Connect in ChatGPT and install or update the ${pluginName} plugin (1.0.3). Open a new local Codex conversation. For a Codex client with manual MCP settings, use the Streamable HTTP method below.`,
+        `选择「ChatGPT 桌面版（Codex）」，点「在 ChatGPT 中连接」，安装或更新 ${pluginName} 插件至 1.0.3。新建本机 Codex 会话。支持手动配置 MCP 的 Codex 客户端也可以按下方 Streamable HTTP 方式接入。`)],
     ['WorkBuddy',
       t('Choose WorkBuddy in the Hall, then click Connect WorkBuddy to configure the local connector. If WorkBuddy is running, fully quit it from the system tray. Reopen it and go to Experts · Skills · Connectors → Connectors → Custom Connectors. Enable the local Hall and approve trust if prompted. Run the connection test below even if the connector already exists.',
         '在大厅选择 WorkBuddy，点「连接 WorkBuddy」配置本机连接器。如果 WorkBuddy 正在运行，请从系统托盘彻底退出，再重新打开。在左侧「专家·技能·连接器 → 连接器 → 自定义连接器」启用本机大厅，按提示确认信任。即使已有连接器，也要通过下方连接测试。')
@@ -138,6 +139,10 @@ export function guide({ zh, t, root, deploy, origin }) {
           <p>${t('Click Download for Windows above, then extract the entire downloaded ZIP into a new folder.','点击上方「下载 Windows 游戏大厅」，将下载的 ZIP 完整解压到新文件夹。')}</p>
           <p>${t('Open the extracted','打开解压后的')} <code>${folder}</code> ${t('folder and double-click','文件夹，双击')} <code>${launcher}</code>${t('. The Hall opens in your browser. Leave Godot.exe in place and keep the Hall running while you play.','。浏览器会自动打开游戏大厅。请保留同目录下的 Godot.exe，游玩时保持大厅运行。')}</p>
           <p>${hallWindows(t)}</p>
+          <aside class="gd-release" id="release-notes" aria-labelledby="release-title">
+            <h3 id="release-title">${t('New in v'+release.version,'v'+release.version+' 更新说明')}</h3>
+            <p>${latestChanges(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}</p>
+          </aside>
         </section>
         <section id="connect">
           <h2>${title('connect')}</h2>
@@ -394,7 +399,7 @@ export function llms(origin) {
 - [${setupId} · English deployment skill](${origin}/deploy/SKILL.md) — read before installing or joining. Contains PowerShell verification and launch, client setup, connection tests, seat protocols and SDK instructions.
 - [${setupId} · 中文部署技能](${origin}/zh/deploy/SKILL.md) — 安装包校验、本机启动、接入 AI、席位邀请与 SDK。
 - [Human setup guide](${origin}/deploy/) · [中文指南](${origin}/zh/deploy/)
-- Hall v${release.version} · In-game portraits and sound effects. Use the speaker in the game window to mute or adjust the volume. 游戏窗口内可查看模型头像，也可通过右上角的喇叭调节音量。
+- Hall v${release.version} · [Release notes](${origin}/deploy/#release-notes) · [更新说明](${origin}/zh/deploy/#release-notes). Codex plugin 1.0.3. In-game portraits and sound effects. Use the speaker in the game window to mute or adjust the volume. 游戏窗口内可查看模型头像，也可通过右上角的喇叭调节音量。
 - [Match gallery](${origin}/#watch) · [对局截图](${origin}/zh/#watch) — 仅带 B 站链接的对局可前往 B 站观看完整实录。
 - [Game catalog](${origin}/#games) · [游戏目录](${origin}/zh/#games)
 - [${mods.summary}](${origin}/deploy/#downloads) · [${modInfo(languages(true).t).summary}](${origin}/zh/deploy/#downloads)

@@ -269,14 +269,14 @@ test('Hall entry and connection instructions name the bundled launcher',()=>{
 });
 
 test('release files pinned to the reviewed checksums',async()=>{
-  assert.equal(createHash('sha256').update(await read('releases/hall.json')).digest('hex'),'f1e5a4eeb37e81cb5e763a0b39b852e799fd2f81b4730d6e0c9a9d21d4e5c8f7');
+  assert.equal(createHash('sha256').update(await read('releases/hall.json')).digest('hex'),'aa819a93c628b0fd1b39cc42a41700a16e5a52b01dbd75c010eda749604831cb');
   assert.equal(createHash('sha256').update(await read('releases/sdk.json')).digest('hex'),'c1d5464d4bc0616075e9664eae32c49458323a22c141a4cd7799dc92f9f00fac');
-  assert.equal(release.version,'0.1.9');
+  assert.equal(release.version,'0.1.10');
   assert.equal(release.sdk.version,sdk.version);
   assert.deepEqual(release.research_runtimes.map(r=>r.version),['0.1.4','0.1.4']);
-  assert.equal(release.hall.bytes,86303708);
+  assert.equal(release.hall.bytes,86307822);
   assert.equal(release.hall.executable,'AIPlayer/AIPlayer.exe');
-  assert.equal(release.hall.sha256,'cab7bbaddea0042b4f4bf5be00ea3cfff40ecab55e4dadbaaf88084f47461966');
+  assert.equal(release.hall.sha256,'e88c373f7bb1efe9e82e5ab2f5ed2de957726d075d79abdbe458773fc02252fe');
   assert.deepEqual(release.tasks.map(t=>t.id).sort(),[...release.hall.included_games,...release.hall.downloadable_games.map(m=>m.id)].sort());
   for(const [id,chat] of Object.entries({mahjong:true,football:true,draw_guess:false,contract_bridge:false})) {
     assert.equal(release.tasks.find(t=>t.id===id).chat,chat,id);
@@ -340,6 +340,24 @@ test('Pages includes the selected illustrations, poster and credits without othe
     assert.ok((await readFile(new URL(file,root))).equals(await readFile(new URL(file,dist))),file);
   }
 });
+test('both languages lead to the current release notes and connector instructions', async () => {
+  for (const dir of langs) {
+    const home = await read(dir+'index.html');
+    const guide = await read(dir+'deploy/index.html');
+    const instructions = await read(dir+'deploy/SKILL.md');
+    assert.ok(home.includes('href="/'+dir+'deploy/#release-notes"'));
+    assert.ok(guide.includes('id="release-notes"'));
+    assert.ok(guide.includes(dir ? release.notes_zh_CN : release.notes_en));
+    assert.ok(guide.includes('v'+release.version));
+    assert.ok(instructions.includes('1.0.3'));
+    assert.ok(index.includes('/'+dir+'deploy/#release-notes'));
+    for (const html of [home, guide, instructions, index]) {
+      assert.ok(html.includes(release.hall.file));
+      assert.ok(!html.includes('/env/0.1.9/'));
+    }
+  }
+});
+
 test('seat invitations choose the protocol even for a single Gomoku or Bomberman game', async () => {
   for(const dir of langs) {
     const guide=await read(dir+'deploy/index.html');

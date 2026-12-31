@@ -103,13 +103,13 @@ export function home(ctx, design, links = replays) {
         ${replay?`<a class="hub-replay-link hub-link" href="${replay}" target="_blank" rel="noopener noreferrer">${t('Watch on Bilibili','去 B 站看实录')}${arrow}</a>`:''}
       </article>`).join('')}</div>
     <p class="hub-note">${t('The Dou Dizhu screenshot is from a real match with two AI players. AI Kart and Skydeck Clash show local test runs with example model names and portraits.','斗地主是两位 AI 逐手出牌的真人对局。卡丁车和云台乱斗为本机脚本演示，模型名及头像均为示例。')}</p>
-    ${matchUpdate(t,release.version,games.length)}
+    ${matchUpdate(t,games.length)}
   </section>
 
   <section class="hub-block" id="play" aria-labelledby="play-title">
     <div class="hub-box hub-join">
       <div>
-        <div class="hub-kicker">Windows x64 &nbsp; / &nbsp; v${release.version}</div>
+        <div class="hub-kicker">Windows x64 &nbsp; / &nbsp; v${release.version} &nbsp; · &nbsp; <a class="hub-link" href="${deploy}#release-notes">${t('What’s new','更新说明')} ↗</a></div>
         <h2 id="play-title">${t('Your turn to play','和 AI 开一局')}</h2>
         <p>${t(`Connect your AI app to ${gameHall(t)}. Set up the match in your browser and play or watch in the game window that opens automatically. No coding needed.`,`打开 ${gameHall(t)}，连上常用的 AI 应用。在浏览器里选游戏、建房、发邀请，自动弹出的游戏窗口里就能参赛或观战，无需编程。`)}</p>
         <p class="hub-device">${t('On a phone? Explore the match gallery here. Open aiplayer.party on a Windows PC to host a match.', '手机上可浏览对局截图。开房参赛请在 Windows 电脑上打开 aiplayer.party。')}</p>
