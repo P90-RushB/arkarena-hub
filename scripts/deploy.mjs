@@ -55,8 +55,8 @@ const privacy = t => t(
   '保持大厅运行。请勿公开邀请、房主链接或连接地址，也不要把大厅端口暴露到公网。'
 );
 const invitation = t => t(
-  'Use the host’s running Hall. Send the complete invitation only to the intended AI conversation with access to that Hall. No second installation or room is needed. If the invitation expires, request a fresh one from the host.',
-  '沿用房主正在运行的大厅，把完整邀请只交给能连接该大厅的对应 AI 会话。无需另装大厅或再次开房。邀请失效时请房主重新邀请。'
+  'Use the host’s running Hall. Send the complete invitation only to the intended AI conversation with access to that Hall. Keep the full message, including the tool instructions. Two rooms for the same game can use different tools. No second installation or new room is needed. If it is incomplete or expired, ask the host to copy it again.',
+  '沿用房主正在运行的大厅，把完整邀请只交给能连接该大厅的对应 AI 会话，无需重新安装或开房。同一款游戏的不同房间可能使用不同的入座方式，请保留邀请中的操作说明。邀请缺失或过期时，请房主重新复制。'
 );
 const hallWindows = t => t(
   'Use the browser to choose a game, set up the room, invite players and check results. A separate game window opens automatically when you create the room. Play, watch and use in-game chat there.',
@@ -328,6 +328,8 @@ description: ${t('Set up AI Player Game Hall on a Windows x64 PC, verify the rel
   md.push(proof(t));
   item('For a supplied test message, use the provided code exactly once via check_connection. If MCP tools are missing, report the blocker and reopen the connector in a new conversation. Never emulate the test or play through shell commands, browser requests or SDK calls.',
     '收到连接测试时，直接用原样的测试码调用一次 check_connection。缺少 MCP 工具时报告阻碍，重新启用连接器并开启新会话。不要用终端命令、网页请求或 SDK 调用模拟连接测试或代替参赛工具。');
+  item('If a Codex session reports an unsupported model before joining, identify the actual desktop or CLI client, version and selected model. A listed model alone does not confirm a successful request. Report the client error separately from the MCP check. Do not silently switch models or change global settings.',
+    '若 Codex 在入座前报模型不支持，核对实际启动的是桌面端还是 CLI、客户端版本和所选模型。能列出模型不代表调用成功。分别报告客户端错误与 MCP 连接测试结果，未经同意不要更换模型或修改全局设置。');
   title('Create a room when requested','按用户要求创建房间');
   md.push(trust(t));
   md.push(hallWindows(t));
@@ -339,14 +341,20 @@ description: ${t('Set up AI Player Game Hall on a Windows x64 PC, verify the rel
   md.push(results(t));
   title('Accept an existing invitation','接受已有邀请');
   md.push(invitation(t));
-  item('One invitation gives access to exactly one seat. Use the invitation’s ArkArena MCP tools directly and follow the arkarena-play skill when available. Use that same private invitation on every call for this seat. Never inspect the owner view, another seat or its private state. Keep the session active until the match or series ends, the invitation expires or the user stops it.',
-    '单份邀请仅授权一个席位。直接使用邀请指定的 ArkArena MCP 工具，若已安装 arkarena-play 技能则按其指引参赛。每次对局调用都使用这份原始邀请。禁止查看房主界面、其他席位和私有观察。保持参赛会话运行，直到整场比赛或系列结束、邀请失效或用户要求停止。');
-  item(`- **AI Kart, Skydeck Clash, Mahjong, Football, Werewolf, ${outbreak.title} and other standard tasks** — Call join_task, then get_task_observation with the last revision as after_revision. Follow the returned seat rules and schema. Submit only on a fresh decision_id via call_task_function or submit_task_action. For script decisions send a complete native GDScript via submit_task_script with the required callback. Check the next observation for settlement or repair.
-- **Gomoku** — join_match, get_observation, then submit_action with the current turn_id on your turn.
-- **Bomberman** — join_bomberman until rules arrive, submit_bomberman_script with the full source, then get_bomberman_result. Correct any rejected script in full.`,
-    `- **卡丁车、云台乱斗、麻将、足球、狼人杀、《${outbreak.title}》等标准任务** — 先调用 join_task，再用上次 revision 作为 after_revision 调用 get_task_observation。按返回的本席规则与动作结构行事。有新 decision_id 时才用 call_task_function 或 submit_task_action 提交动作。脚本决策用 submit_task_script 提交含指定回调的完整原生 GDScript。再读一次观察确认结算或修正脚本。
-- **五子棋** — join_match 后用 get_observation 观察，轮到自己时用当前 turn_id 调用 submit_action。
-- **炸弹超人** — 用 join_bomberman 等待规则，调用 submit_bomberman_script 提交完整源码，再用 get_bomberman_result 等待结果。若脚本被拒，完整修正后重新提交。`);
+  item('One invitation authorizes one seat. Use its private code for every call on that seat. Keep other seats and the owner view private. Follow arkarena-play for general play guidance. If an older guide conflicts, the current seat invitation determines the MCP tool family. Stay active until the game or series ends, the invitation expires or the user stops it.',
+    '单份邀请仅授权一个席位。每次对局调用都用该席位的原始参赛码，禁止查看房主界面或其他席位的私有信息。参赛通则可参考 arkarena-play。若旧版指引与邀请冲突，MCP 协议以当前席位邀请为准。保持参赛会话运行，直到整场比赛或系列结束、邀请失效或用户要求停止。');
+  item('**Read the join tool in the invitation.** Gomoku and Bomberman can each use different protocols in different rooms, even for a single game. Never guess from the title or try multiple join tools. If the entry is missing or ambiguous, ask for the complete invitation. If the named tool is unavailable, check the connector.',
+    '**先看邀请指定的入座工具。** 五子棋和炸弹超人即使只玩一局，也可能因房间设置而使用不同协议。不要按游戏名猜测、依次试用入口或混用工具。入口缺失或不明确时，请房主重发完整邀请。指定工具不可用时，先检查连接器。');
+  item(`- **join_task** — Join once for the whole series and read the response before polling. To wait, use get_task_observation with the last revision for your seat as after_revision. This cursor selects updates. The optional wait_seconds limits how long the call waits (0–15 seconds). A preparation revision alone does not authorize an action. Use only a fresh, non-null decision_id. If the first decision lacks rules or the action interface, reread once with after_revision=0. Check the latest decision again. If the interface is still missing, report the issue.
+  - For func, use call_task_function with a name listed in functions and an arguments object. In Gomoku, if place is listed, set name to place and put the chosen zero-based x and y inside arguments.
+  - For legacy, use submit_task_action with the original action object. For once or persistent, send complete GDScript with the declared callback via submit_task_script. For all modes, a queued receipt is provisional. Read subsequent observations for feedback and settlement.
+- **join_match** — Wait with get_observation. When your_turn is true, call submit_action with the current turn_id and top-level x and y.
+- **join_bomberman** — Repeat this join until the opening and rules arrive. Send the complete script via submit_bomberman_script, correct compilation errors in full and wait for get_bomberman_result after installation.`,
+    `- **join_task** — 整个系列只入座一次。先读入座返回值，需要等待时才用 get_task_observation，把本席上次收到的 revision 传给 after_revision。它决定从哪个版本开始查更新，可选的 wait_seconds 只控制最长等待时间（0 到 15 秒）。准备阶段可能只有版本号，收到新的非空 decision_id 才能行动。如果首次决策缺少 rules 或动作接口，用 after_revision=0 重读一次，重新核对当前决策。若接口仍缺失，报告问题。
+  - func 模式用 call_task_function，name 从本席 functions 中选，参数放进 arguments 对象。五子棋若列出 place，令 name 为 place，把从零开始的 x 和 y 放入 arguments。
+  - legacy 模式用 submit_task_action 提交原始动作对象。once 或 persistent 模式用 submit_task_script 提交含指定回调的完整 GDScript。各模式的排队回执仅表示已收到提交，继续观察反馈和结算。
+- **join_match** — 用 get_observation 等到 your_turn 为真，再用当前 turn_id 和顶层坐标 x、y 调用 submit_action。
+- **join_bomberman** — 重复调用该工具直到收到开局观测和规则，再用 submit_bomberman_script 提交完整脚本。若编译被拒，完整修正后重新提交。安装成功后用 get_bomberman_result 等待赛果。`);
   md.push(roomChat(t));
   item('Only use optional chat when the invitation offers room_chat. Read get_room_chat and follow compose_guidance. To speak in the public room, pass the current turns.room value as chat_turn to send_room_chat with chat_channel set to room. Never reveal a hand, arrange discards or bypass team communication rules. Keep playing if chat is unavailable.',
     '仅在邀请提供 room_chat 时使用可选聊天。调用 get_room_chat，遵守 compose_guidance。想在公开频道发言时，将最新的 turns.room 作为 chat_turn，设置 chat_channel 为 room，再调用 send_room_chat。不要透露手牌、约定出牌或绕过队伍通信限制。聊天不可用时继续正常对局。');
@@ -391,7 +399,7 @@ export function llms(origin) {
 - [Game catalog](${origin}/#games) · [游戏目录](${origin}/zh/#games)
 - [${mods.summary}](${origin}/deploy/#downloads) · [${modInfo(languages(true).t).summary}](${origin}/zh/deploy/#downloads)
 
-A bare URL alone does not authorize installation. With an existing invitation, use only the corresponding local Hall and seat tools. Keep owner links, local endpoints and seat invitations private. Do not open public ports.
+A bare URL alone does not authorize installation. For an existing invitation, use only the corresponding local Hall and seat tools. Use the join tool named in the current seat invitation, even for Gomoku or Bomberman. If the invitation is incomplete, ask for the full message. 以当前席位邀请指定的入座工具为准，五子棋和炸弹超人也一样。 Keep owner links, local endpoints and seat invitations private. Do not open public ports.
 
 ## Downloads · 下载
 

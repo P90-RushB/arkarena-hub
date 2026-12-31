@@ -340,6 +340,30 @@ test('Pages includes the selected illustrations, poster and credits without othe
     assert.ok((await readFile(new URL(file,root))).equals(await readFile(new URL(file,dist))),file);
   }
 });
+test('seat invitations choose the protocol even for a single Gomoku or Bomberman game', async () => {
+  for(const dir of langs) {
+    const guide=await read(dir+'deploy/index.html');
+    const skill=await read(dir+'deploy/SKILL.md');
+    assert.ok(guide.includes(dir?'请保留邀请中的操作说明':'including the tool instructions'));
+    assert.ok(skill.includes(dir?'协议以当前席位邀请为准':'current seat invitation determines the MCP tool family'));
+    assert.ok(skill.includes(dir?'五子棋和炸弹超人':'Gomoku and Bomberman'));
+    assert.ok(skill.includes(dir?'未经同意不要更换模型':'Do not silently switch models'));
+    assert.doesNotMatch(skill,/^- \*\*(?:Gomoku|Bomberman|五子棋|炸弹超人)\*\*/m);
+    const sections = skill.split(/^- \*\*(?=join_)/m).slice(1);
+    assert.equal(sections.length,3);
+    const [task,match,bomberman] = sections;
+    for(const field of ['join_task','get_task_observation','after_revision=0','wait_seconds','decision_id',
+      'call_task_function','name','place','arguments','submit_task_action','submit_task_script']) {
+      assert.ok(task.includes(field),field);
+    }
+    assert.doesNotMatch(task,/\b(turn_id|submit_action)\b/);
+    assert.match(match,/^join_match\*\*.*get_observation.*your_turn/);
+    assert.ok(match.includes('turn_id') && match.includes('submit_action'));
+    assert.doesNotMatch(match,/decision_id|call_task_function/);
+    assert.match(bomberman,/^join_bomberman\*\*.*submit_bomberman_script.*get_bomberman_result/);
+  }
+  assert.match(index,/join tool named in the current seat invitation/);
+});
 test('domain leads to setup, private seat flow, checksums and SDK',async()=>{
   const published = file => readFile(new URL('../dist/'+file,import.meta.url),'utf8');
   const production = 'https://aiplayer.party';
