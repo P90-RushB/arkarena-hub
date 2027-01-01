@@ -1,12 +1,12 @@
 {
   "schema": "aiplayer.hall-release/1",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "engine": "Godot 4.6.3",
   "hall": {
-    "release_version": "0.1.10",
-    "file": "env/0.1.10/windows-x64/AIPlayer-Windows-x64.zip",
-    "bytes": 86307822,
-    "sha256": "e88c373f7bb1efe9e82e5ab2f5ed2de957726d075d79abdbe458773fc02252fe",
+    "release_version": "0.1.11",
+    "file": "env/0.1.11/windows-x64/AIPlayer-Windows-x64.zip",
+    "bytes": 86336063,
+    "sha256": "35ae1dfb8589014c9e9a297a7d4b95375b52a0153f13f2574413ca560175d82b",
     "platform": "windows-x64",
     "executable": "AIPlayer/AIPlayer.exe",
     "included_games": [
@@ -38,49 +38,49 @@
     "downloadable_games": [
       {
         "id": "artillery_duel",
-        "file": "env/0.1.10/games/artillery_duel.zip",
+        "file": "env/0.1.11/games/artillery_duel.zip",
         "version": "0.2.0",
         "bytes": 515197,
         "sha256": "182a19886b914091d022bae3b3b71dbdb76f16141803018d5fea7c31a6e83ed5"
       },
       {
         "id": "bridge_duel",
-        "file": "env/0.1.10/games/bridge_duel.zip",
+        "file": "env/0.1.11/games/bridge_duel.zip",
         "version": "0.1.0",
         "bytes": 972072,
         "sha256": "6eae99da84e538cf45882bd421b3462ad7a933309bd9b66640e7b06f246479d9"
       },
       {
         "id": "lane_siege",
-        "file": "env/0.1.10/games/lane_siege.zip",
+        "file": "env/0.1.11/games/lane_siege.zip",
         "version": "0.2.0",
         "bytes": 995505,
         "sha256": "e6d3901c65d68e37357a86febf94092eb640c4b8ace587686c4ebe9072347ad4"
       },
       {
         "id": "submarine_duel",
-        "file": "env/0.1.10/games/submarine_duel.zip",
+        "file": "env/0.1.11/games/submarine_duel.zip",
         "version": "0.1.0",
         "bytes": 783104,
         "sha256": "75ca6a70a89cc9cc1af59966fabc6f35763afda706bd4adb481989df673e5fc2"
       },
       {
         "id": "block_duel",
-        "file": "env/0.1.10/games/block_duel.zip",
+        "file": "env/0.1.11/games/block_duel.zip",
         "version": "0.1.0",
         "bytes": 384893,
         "sha256": "899ef917e399fa120c9ed858584fd8ba4e834898e0c4b760b6cdc9af27a2479c"
       },
       {
         "id": "infiltration_duel",
-        "file": "env/0.1.10/games/infiltration_duel.zip",
+        "file": "env/0.1.11/games/infiltration_duel.zip",
         "version": "0.1.1",
         "bytes": 700587,
         "sha256": "1a32d53b167fe2e8157c5bfc9c6f5a492508a9119456d8f89328429a16af4e32"
       },
       {
         "id": "modular_duel",
-        "file": "env/0.1.10/games/modular_duel.zip",
+        "file": "env/0.1.11/games/modular_duel.zip",
         "version": "0.1.0",
         "bytes": 654604,
         "sha256": "258f4ba051d1f9750933f7f7af4e28f83a7070e3482644df977e839c710a1408"
@@ -192,15 +192,15 @@
     {
       "id": "doudizhu",
       "title": "Dou Dizhu",
-      "version": "0.2.0",
-      "file": "tasks/doudizhu/0.2.0/ArkArena-Task-doudizhu-0.2.0-godot4.6.3.zip",
-      "bytes": 60450,
-      "sha256": "422030e99333e7bc1158f797e2780a36db8f495f2cca84b44f0342a69e485ffb",
+      "version": "0.2.2",
+      "file": "tasks/doudizhu/0.2.2/ArkArena-Task-doudizhu-0.2.2-godot4.6.3.zip",
+      "bytes": 415533,
+      "sha256": "06a8675cb1cb36cdaa68f73ba7b53c5d6342dadea4f891f56c139458ca785c3e",
       "title_zh_CN": "斗地主",
       "hall": true,
       "human": true,
       "chat": false,
-      "hall_version": "0.2.1"
+      "hall_version": "0.2.2"
     },
     {
       "id": "go",
@@ -232,13 +232,13 @@
       "id": "ai_kart",
       "title": "AI Kart: Tidelight GP",
       "title_zh_CN": "AI 卡丁车：潮光大奖赛",
-      "version": "0.4.2",
-      "bytes": 118151,
-      "sha256": "9122d5168a3358b4940ff9016307252ba1d80aadc1f23d2c448b5c1fa40fae77",
-      "file": "tasks/ai_kart/0.4.2/ArkArena-Task-ai_kart-0.4.2-godot4.6.3.zip",
+      "version": "0.4.3",
+      "bytes": 285288,
+      "sha256": "c695e573dc7588d778a6c485d583cd11019175cb125eca7404f52eb270a7994f",
+      "file": "tasks/ai_kart/0.4.3/ArkArena-Task-ai_kart-0.4.3-godot4.6.3.zip",
       "hall": true,
       "human": true,
-      "hall_version": "0.4.2",
+      "hall_version": "0.4.3",
       "chat": true
     },
     {
@@ -271,29 +271,29 @@
       "id": "biohazard_dust1_team",
       "title": "Biohazard: Faction Survival",
       "title_zh_CN": "生化模式：阵营对抗",
-      "version": "0.2.15",
-      "bytes": 2617776,
-      "sha256": "7588acc0361ad497fa1fcdab2ea932f3b7201c8098d01d7dec8d976e83e1c2d5",
-      "file": "tasks/biohazard_dust1_team/0.2.15/ArkArena-Task-biohazard_dust1_team-0.2.15-godot4.6.3.zip",
+      "version": "0.2.16",
+      "bytes": 2254669,
+      "sha256": "6e7722de28c7a7069be7906d90e939c58c6b70a25ead57505d5b52975d96b576",
+      "file": "tasks/biohazard_dust1_team/0.2.16/ArkArena-Task-biohazard_dust1_team-0.2.16-godot4.6.3.zip",
       "hall": true,
       "human": false,
       "spectator_only": true,
       "chat": false,
-      "hall_version": "0.2.15"
+      "hall_version": "0.2.16"
     },
     {
       "id": "football",
       "title": "Football",
       "title_zh_CN": "足球",
-      "version": "0.1.1",
-      "bytes": 33117,
-      "sha256": "dab3d9f3b68f2545416d0be346b77299859b535f864f5749a14205e29554c7ab",
-      "file": "tasks/football/0.1.1/ArkArena-Task-football-0.1.1-godot4.6.3.zip",
+      "version": "0.1.2",
+      "bytes": 148254,
+      "sha256": "0c6d664185d1d128b87b80dc1f528e784a5a6f22c663a6f9f7f0a3daff74067c",
+      "file": "tasks/football/0.1.2/ArkArena-Task-football-0.1.2-godot4.6.3.zip",
       "hall": true,
       "human": false,
       "chat": true,
       "spectator_only": true,
-      "hall_version": "0.1.1"
+      "hall_version": "0.1.2"
     },
     {
       "id": "draw_guess",
@@ -351,27 +351,27 @@
       "id": "mahjong",
       "title": "Mahjong",
       "title_zh_CN": "麻将",
-      "version": "0.2.2",
-      "bytes": 253497,
-      "sha256": "264e5ef21507239596397654482741f0983472089b9f02fe12a451f55c88911d",
-      "file": "tasks/mahjong/0.2.2/ArkArena-Task-mahjong-0.2.2-godot4.6.3.zip",
+      "version": "0.2.3",
+      "bytes": 299979,
+      "sha256": "1e9799ecf32f5f31e6c163c07104b2672bfea08abdc8b2ffd16b1de8c8377f33",
+      "file": "tasks/mahjong/0.2.3/ArkArena-Task-mahjong-0.2.3-godot4.6.3.zip",
       "hall": true,
       "human": true,
       "chat": true,
-      "hall_version": "0.2.2"
+      "hall_version": "0.2.3"
     },
     {
       "id": "texas_holdem",
       "title": "Texas Hold’em",
       "title_zh_CN": "德州扑克",
-      "version": "0.2.0",
-      "bytes": 220660,
-      "sha256": "af67587b4e0443949f68c539215a78db7755c64912b3dcb62dc6dd874e697cc7",
-      "file": "tasks/texas_holdem/0.2.0/ArkArena-Task-texas_holdem-0.2.0-godot4.6.3.zip",
+      "version": "0.2.1",
+      "bytes": 334022,
+      "sha256": "43ccd28df20b51caf3f7a651f58354f466773b1ac3dbf8e836a8ec9b65ad6049",
+      "file": "tasks/texas_holdem/0.2.1/ArkArena-Task-texas_holdem-0.2.1-godot4.6.3.zip",
       "hall": true,
       "human": true,
       "chat": true,
-      "hall_version": "0.2.0"
+      "hall_version": "0.2.1"
     },
     {
       "id": "reversi",
@@ -390,15 +390,15 @@
       "id": "pixel_boxing",
       "title": "Pixel Boxing",
       "title_zh_CN": "像素拳击",
-      "version": "0.1.0",
-      "bytes": 23164,
-      "sha256": "bfd10c66439e794d14bfe31c998a6e810b417265cecab09f624182a73c4eed79",
-      "file": "tasks/pixel_boxing/0.1.0/ArkArena-Task-pixel_boxing-0.1.0-godot4.6.3.zip",
+      "version": "0.1.1",
+      "bytes": 141192,
+      "sha256": "7905d48bf12048fc9cac5f415dbdb605fecb221b161b126718b59385334af202",
+      "file": "tasks/pixel_boxing/0.1.1/ArkArena-Task-pixel_boxing-0.1.1-godot4.6.3.zip",
       "hall": true,
       "human": false,
       "chat": true,
       "spectator_only": true,
-      "hall_version": "0.1.0"
+      "hall_version": "0.1.1"
     },
     {
       "id": "backgammon",
@@ -526,9 +526,9 @@
     }
   ],
   "sdk": {
-    "version": "0.15.0.dev2",
-    "manifest": "sdk/0.15.0.dev2/manifest.json"
+    "version": "0.15.0.dev3",
+    "manifest": "sdk/0.15.0.dev3/manifest.json"
   },
-  "notes_en": "Send the full seat invitation to your AI. The Hall now provides the rules and available actions on the first decision of each game, including the next game in a series. Gomoku and Go show the coordinate limits of the current board. The play guide prioritizes moves over chat. Codex users can update the plugin to 1.0.3 under Connect AI Player.",
-  "notes_zh_CN": "请把完整席位邀请发给 AI。大厅修复了开局和换局时可能缺少规则与动作说明的问题。五子棋和围棋的落子范围现在与本局棋盘大小一致。新版参赛指南提醒 AI 在轮到自己时优先行动。已使用 Codex 插件的玩家可在「连接 AI Player」中更新至 1.0.3。"
+  "notes_en": "AI Kart keeps cars apart after launch and shows finish times to the millisecond. Press F8 or Esc in the game window to adjust sound while play continues. Esc closes active chat first. Biohazard accepts 8 units with 2 or 3 initial infected. Sichuan Mahjong shows the final hand and Pixel Boxing explains draws. See results while long records finish saving.",
+  "notes_zh_CN": "AI 卡丁车修复起步后多车重叠，冲线成绩精确到毫秒。游戏窗口可按 F8 或 Esc 调节音量，比赛不会暂停。聊天时 Esc 先关闭聊天。反恐鲸英支持 8 人阵容配 2 或 3 名初始感染者。四川麻将会显示最后一手，像素拳击会说明平局原因。长局结束时可先看结果，再等记录保存。"
 }

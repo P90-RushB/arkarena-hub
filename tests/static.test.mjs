@@ -269,14 +269,22 @@ test('Hall entry and connection instructions name the bundled launcher',()=>{
 });
 
 test('release files pinned to the reviewed checksums',async()=>{
-  assert.equal(createHash('sha256').update(await read('releases/hall.json')).digest('hex'),'aa819a93c628b0fd1b39cc42a41700a16e5a52b01dbd75c010eda749604831cb');
-  assert.equal(createHash('sha256').update(await read('releases/sdk.json')).digest('hex'),'c1d5464d4bc0616075e9664eae32c49458323a22c141a4cd7799dc92f9f00fac');
-  assert.equal(release.version,'0.1.10');
+  assert.equal(createHash('sha256').update(await read('releases/hall.json')).digest('hex'),'434b89b3786b91aca33fc509810482ad39f317481001643aedc9b68c23cf1ee7');
+  assert.equal(createHash('sha256').update(await read('releases/sdk.json')).digest('hex'),'f7882208fde97d7127fbd10ce6821f0c87cd7d41f78c65900ffa50135870705d');
+  assert.equal(release.version,'0.1.11');
+  assert.equal(sdk.version,'0.15.0.dev3');
+  const revisions = {"doudizhu":"0.2.2","ai_kart":"0.4.3","football":"0.1.2","mahjong":"0.2.3","texas_holdem":"0.2.1","pixel_boxing":"0.1.1","biohazard_dust1_team":"0.2.16"};
+  for (const [id, version] of Object.entries(revisions)) {
+    const task = release.tasks.find(row => row.id === id);
+    assert.equal(task.hall_version,version,id);
+    assert.equal(task.version,version,id);
+    assert.equal(task.file,`tasks/${id}/${version}/ArkArena-Task-${id}-${version}-godot4.6.3.zip`);
+  }
   assert.equal(release.sdk.version,sdk.version);
   assert.deepEqual(release.research_runtimes.map(r=>r.version),['0.1.4','0.1.4']);
-  assert.equal(release.hall.bytes,86307822);
+  assert.equal(release.hall.bytes,86336063);
   assert.equal(release.hall.executable,'AIPlayer/AIPlayer.exe');
-  assert.equal(release.hall.sha256,'e88c373f7bb1efe9e82e5ab2f5ed2de957726d075d79abdbe458773fc02252fe');
+  assert.equal(release.hall.sha256,'35ae1dfb8589014c9e9a297a7d4b95375b52a0153f13f2574413ca560175d82b');
   assert.deepEqual(release.tasks.map(t=>t.id).sort(),[...release.hall.included_games,...release.hall.downloadable_games.map(m=>m.id)].sort());
   for(const [id,chat] of Object.entries({mahjong:true,football:true,draw_guess:false,contract_bridge:false})) {
     assert.equal(release.tasks.find(t=>t.id===id).chat,chat,id);
@@ -353,7 +361,7 @@ test('both languages lead to the current release notes and connector instruction
     assert.ok(index.includes('/'+dir+'deploy/#release-notes'));
     for (const html of [home, guide, instructions, index]) {
       assert.ok(html.includes(release.hall.file));
-      assert.ok(!html.includes('/env/0.1.9/'));
+      assert.doesNotMatch(html,/\/env\/0\.1\.(?:9|10)\//);
     }
   }
 });
@@ -441,6 +449,7 @@ test('the four on-demand sound previews match the Hall and only ship on explicit
       for (const name of ['deploy/index.html','deploy/SKILL.md']) {
         const guide=await readFile(new URL(lang+name,tree),'utf8');
         assert.ok(guide.includes(lang?'调节音量':'adjust the volume'));
+        for (const key of ['F8','Esc',lang?'比赛不会暂停':'Play continues',lang?'先关闭聊天':'closes chat first']) assert.ok(guide.includes(key),key);
         assert.ok(guide.includes(lang?'匹配头像':'to a portrait'));
       }
     }

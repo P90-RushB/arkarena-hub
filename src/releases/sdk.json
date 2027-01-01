@@ -1,18 +1,18 @@
 {
   "schema": "arkarena.sdk_release/1",
-  "version": "0.15.0.dev2",
+  "version": "0.15.0.dev3",
   "files": [
     {
-      "file": "sdk/0.15.0.dev2/agentark_godot-0.15.0.dev2-py3-none-any.whl",
-      "bytes": 600983,
-      "sha256": "10dd3a60ea0a6992d2b1550b84ae2906e6f98ace0c77560853a04928172e24e4"
+      "file": "sdk/0.15.0.dev3/agentark_godot-0.15.0.dev3-py3-none-any.whl",
+      "bytes": 616926,
+      "sha256": "60f98d17c66136f7e20f901f081314e9108dd2747dbfe00571637ee72a78fa40"
     },
     {
-      "file": "sdk/0.15.0.dev2/agentark_godot-0.15.0.dev2.tar.gz",
-      "bytes": 559891,
-      "sha256": "7cf7b38f46da10f686cc8d3dd7daebda87b1f48468e9a6f860d21ad228b1561d"
+      "file": "sdk/0.15.0.dev3/agentark_godot-0.15.0.dev3.tar.gz",
+      "bytes": 579742,
+      "sha256": "1016ed202e27a5bd5c1c02f53df6d25b717dffe01968c2614d62d7e689f3085b"
     }
   ],
-  "source": "https://github.com/P90-RushB/ArkArena/commit/4190e8272c323ce1966167eb8d306073fed41fd8",
+  "source": "https://github.com/P90-RushB/ArkArena/commit/a813e33cf1f1471322af04dfeb843e3762daff35",
   "license": "Apache-2.0"
 }

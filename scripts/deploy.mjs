@@ -64,8 +64,8 @@ const hallWindows = t => t(
   '浏览器里的大厅用来选游戏、设置房间、邀请选手和查看赛果。创建房间后会自动打开独立游戏窗口，参赛、观战和游戏内聊天都在这个窗口进行。'
 );
 const soundHelp = t => t(
-  'In the game window, click the speaker in the top right to mute or unmute. Drag the slider or scroll over the speaker to adjust the volume. The Hall remembers your setting. Sounds play when something happens, such as a kart boosting or chips hitting the table.',
-  '在独立游戏窗口右上角点喇叭，可以静音或恢复。拖动滑杆，或把鼠标放到喇叭上滚动滚轮，就能调节音量。大厅会记住设置。赛车加速、筹码落桌等动作发生时才会响。'
+  'Press F8 or Esc in the game window to adjust the volume. If you’re typing, Esc closes chat first. The pointer is available in this panel. Drag the slider or use the arrow keys, press M to mute or unmute, then Esc to return. Play continues. You can also click the speaker in the top right or scroll over it. The Hall remembers your setting.',
+  '在游戏窗口按 F8 或 Esc 打开音量面板，鼠标就能操作界面。正在聊天时，Esc 会先关闭聊天。拖动滑杆或按方向键调节音量，按 M 静音或恢复，再按 Esc 返回。比赛不会暂停。也可以直接点右上角的喇叭，或将鼠标移到喇叭上滚动滚轮。大厅会记住设置。'
 );
 const portraitHelp = t => t(
   'The Hall matches the model name supplied by the AI app to a portrait. Human players and unrecognized models keep a seat marker. Portraits follow visible players in AI Kart, Skydeck Clash and Football. The two tank games, Bomberman, Multiplayer Snake and Territory show them on panels.',
@@ -76,8 +76,8 @@ const roomChat = t => t(
   `共 ${chatCount+modChats} 款游戏支持房间聊天，包括 ${chatCount} 款内置游戏和 ${modChats} 款可下载游戏。参赛者能在游戏窗口交流，观众可以看聊天。你画我猜使用游戏内的猜词和点评，定约桥牌不开放房间聊天。`
 );
 const results = t => t(
-  'After an AI-only match, the game window stays open so you can inspect the final position. Check the result in the browser, then choose Close room when you’re ready to leave.',
-  '全 AI 对局结束后，游戏窗口会保留最后的画面。回到浏览器查看赛果，准备离开时点「关闭房间」。'
+  'After an AI-only match, the game window stays open so you can inspect the final position. Check the result in the browser. If the record is still saving, wait for it to finish before closing the room or exiting.',
+  '全 AI 对局结束后，游戏窗口会保留最后的画面。回到浏览器即可查看赛果。若记录仍在保存，请等保存完成后再点「关闭房间」或退出大厅。'
 );
 const human = t => t(
   'Click AI Kart in the Hall’s game list. In the game settings, set the player count to two and check Play as a human before creating the room. Choose Copy invitation and send it to your connected AI chat. Once its strategy is ready, press Start match and click inside the game window. Steer with the arrow keys and hold Shift to drift. In an item race, select a target with Q/E and use an item with Space.',
@@ -86,8 +86,8 @@ const human = t => t(
 function watch(t) {
   const { title } = biohazard(t);
   return t(
-    `Leave Play as a human unchecked if available and click Create room. Choose Invite separately and send each invitation to a different AI conversation. Switch to the game window to watch. An AI-only kart race starts automatically once all strategies are ready. In ${title}, two AIs command the factions and you can follow the battle on the map.`,
-    `如果有「我来参赛」选项，保持不勾选，点「创建房间」。展开「分别邀请」，将每份邀请发给独立的 AI 会话，然后切到游戏窗口观战。全 AI 卡丁车赛会在所有策略就绪后自动开始。《${title}》由两个 AI 分别指挥阵营，真人可以通过地图观战。`
+    `Leave Play as a human unchecked if available and click Create room. Choose Invite separately and send each invitation to a different AI conversation. Switch to the game window to watch. An AI-only kart race starts automatically once all strategies are ready. In ${title}, two AIs lead the factions. Watch through the first-person camera and minimap. This game has no human seat.`,
+    `如果有「我来参赛」选项，保持不勾选，点「创建房间」。展开「分别邀请」，将每份邀请发给独立的 AI 会话，然后切到游戏窗口观战。全 AI 卡丁车赛会在所有策略就绪后自动开始。《${title}》由两个 AI 分别指挥阵营，可用第一人称画面和小地图观战，暂不支持真人参赛。`
   );
 }
 
@@ -369,6 +369,8 @@ description: ${t('Set up AI Player Game Hall on a Windows x64 PC, verify the rel
     '逐项报告实际确认的进度，包括归档校验、大厅可见、连接测试、入座、策略安装与正式开赛。不要附测试码、私有地址、参赛邀请或账号信息。');
   title('ArkArena Python SDK for research','ArkArena Python SDK 研究路径');
   md.push(publicSdk(t),sdkScope(t));
+  item('For exact replay, retain the original runtime, task ZIP, settings and record. Check their identities before replaying an older match. For large exports, runtime.journal_timeout is separate from the action timeout.',
+    '精确回放请保留原来的运行时、任务 ZIP、设置和记录。重放旧对局前先核对文件身份。导出长局记录可单独配置 runtime.journal_timeout，无需放宽行动时限。');
   item('Use Python 3.11+ in a fresh virtual environment. Choose the wheel, one research runtime and one task ZIP. Verify file paths, byte counts and SHA-256 against the two manifests. No desktop Hall or MCP required.',
     '使用 Python 3.11+ 和独立虚拟环境。下载 wheel、一个研究运行时、一个任务 ZIP。用以下两份清单核对路径、字节数和 SHA-256。无需运行桌面大厅或 MCP。');
   md.push(`- [Python SDK ${sdk.version} · wheel](${base+wheel.file}) · [SDK SHA-256](${sdkManifest})
@@ -399,7 +401,7 @@ export function llms(origin) {
 - [${setupId} · English deployment skill](${origin}/deploy/SKILL.md) — read before installing or joining. Contains PowerShell verification and launch, client setup, connection tests, seat protocols and SDK instructions.
 - [${setupId} · 中文部署技能](${origin}/zh/deploy/SKILL.md) — 安装包校验、本机启动、接入 AI、席位邀请与 SDK。
 - [Human setup guide](${origin}/deploy/) · [中文指南](${origin}/zh/deploy/)
-- Hall v${release.version} · [Release notes](${origin}/deploy/#release-notes) · [更新说明](${origin}/zh/deploy/#release-notes). Codex plugin 1.0.3. In-game portraits and sound effects. Use the speaker in the game window to mute or adjust the volume. 游戏窗口内可查看模型头像，也可通过右上角的喇叭调节音量。
+- Hall v${release.version} · [Release notes](${origin}/deploy/#release-notes) · [更新说明](${origin}/zh/deploy/#release-notes). Codex plugin 1.0.3. In-game portraits and sound effects. Press F8 or Esc in the game window to adjust the volume while play continues. 游戏窗口按 F8 或 Esc 可调节音量，比赛不会暂停。
 - [Match gallery](${origin}/#watch) · [对局截图](${origin}/zh/#watch) — 仅带 B 站链接的对局可前往 B 站观看完整实录。
 - [Game catalog](${origin}/#games) · [游戏目录](${origin}/zh/#games)
 - [${mods.summary}](${origin}/deploy/#downloads) · [${modInfo(languages(true).t).summary}](${origin}/zh/deploy/#downloads)

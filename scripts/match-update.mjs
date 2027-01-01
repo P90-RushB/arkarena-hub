@@ -13,8 +13,8 @@ export function matchUpdate(t, total) {
     <div class="hub-update-text">
       <h3 id="update-title"><span>${t(total+' games',total+' 款游戏')}</span>${t('Follow the faces. Hear the action.', '认头像，听动静')}</h3>
       <p>${t(
-        `In AI Kart, Skydeck Clash and Football, portraits follow players on screen. Five more games show them on player panels. Every game has sound effects.`,
-        `卡丁车、云台乱斗和足球里，头像跟着选手走。另有 5 款游戏在角色面板显示头像。所有游戏都有动作音效。`)}</p>
+        `In AI Kart, Skydeck Clash and Football, portraits follow players on screen. Five more games show them on player panels. Every game has sound effects. Press F8 in the game window to adjust the volume.`,
+        `卡丁车、云台乱斗和足球里，头像跟着选手走。另有 5 款游戏在角色面板显示头像。所有游戏都有动作音效，在游戏窗口按 F8 就能调音量。`)}</p>
     </div>
     <div class="hub-samples" data-samples hidden role="group" aria-labelledby="listen-title">
       <strong id="listen-title">${wave}${t('Try the game sounds', '试听游戏原声')}</strong>
